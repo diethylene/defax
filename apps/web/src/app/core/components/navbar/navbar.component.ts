@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeftRight,
@@ -10,16 +10,16 @@ import {
 } from '@ng-icons/lucide';
 import { getRouterSelectors } from '@ngrx/router-store';
 import { type Action, Store } from '@ngrx/store';
+import { ReceiveActions } from '@web/store/receive/receive.actions';
+import { receiveFeature } from '@web/store/receive/receive.reducer';
+import type { ReceiveStatus } from '@web/store/receive/receive-transitions';
+import { SendActions } from '@web/store/send/send.actions';
+import { selectSendStatus } from '@web/store/send/send.selectors';
+import type { SendStatus } from '@web/store/send/send-transitions';
 import * as Match from 'effect/Match';
 import { map } from 'rxjs';
 import { NavComponent } from '../../../shared/components/nav/nav.component';
 import type { NavItem } from '../../../shared/components/nav/nav-item.interface';
-import { ReceiveActions } from '../../../store/receive/receive.actions';
-import { receiveFeature } from '../../../store/receive/receive.reducer';
-import type { ReceiveStatus } from '../../../store/receive/receive-transitions';
-import { SendActions } from '../../../store/send/send.actions';
-import { selectSendStatus } from '../../../store/send/send.selectors';
-import type { SendStatus } from '../../../store/send/send-transitions';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 
 /** Router selectors shared by the navbar. */
@@ -50,7 +50,7 @@ const isPlainClick = (
 /** Top navigation with the primary routes and the theme toggle. */
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, NgIcon, NavComponent, ThemeToggleComponent],
+  imports: [NgIcon, NavComponent, ThemeToggleComponent],
   providers: [
     provideIcons({
       lucideArrowLeftRight,

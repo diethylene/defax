@@ -5,15 +5,15 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { roomIdFromValue } from '@contract/signal/room-id.model';
 import { Store } from '@ngrx/store';
+import { ReceiveActions } from '@web/store/receive/receive.actions';
+import { initialReceiveState } from '@web/store/receive/receive.reducer';
+import type { ReceiveStatus } from '@web/store/receive/receive-transitions';
+import { SendActions } from '@web/store/send/send.actions';
+import { initialSendState } from '@web/store/send/send.reducer';
+import { selectSendStatus } from '@web/store/send/send.selectors';
+import type { SendStatus } from '@web/store/send/send-transitions';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { ReceiveActions } from '../../../store/receive/receive.actions';
-import { initialReceiveState } from '../../../store/receive/receive.reducer';
-import type { ReceiveStatus } from '../../../store/receive/receive-transitions';
-import { SendActions } from '../../../store/send/send.actions';
-import { initialSendState } from '../../../store/send/send.reducer';
-import { selectSendStatus } from '../../../store/send/send.selectors';
-import type { SendStatus } from '../../../store/send/send-transitions';
 import { NavbarComponent } from './navbar.component';
 
 const metadata: FileMetadata = {
@@ -145,25 +145,27 @@ describe('NavbarComponent', () => {
     });
 
     it('starts the send flow from the logo on a plain click', () => {
-      const { fixture, dispatch } = setup(sendDone, initialReceiveState.status);
+      const { fixture, dispatch, navigate } = setup(sendDone, initialReceiveState.status);
 
       logo(fixture.nativeElement)?.dispatchEvent(
         new MouseEvent('click', { bubbles: true, button: 0 }),
       );
 
       expect(dispatch).toHaveBeenCalledWith(SendActions.reset());
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 
   describe('invariants', () => {
     it('leaves a modified logo click to the browser', () => {
-      const { fixture, dispatch } = setup(sendDone, initialReceiveState.status);
+      const { fixture, dispatch, navigate } = setup(sendDone, initialReceiveState.status);
 
       logo(fixture.nativeElement)?.dispatchEvent(
         new MouseEvent('click', { bubbles: true, button: 0, ctrlKey: true }),
       );
 
       expect(dispatch).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 });
