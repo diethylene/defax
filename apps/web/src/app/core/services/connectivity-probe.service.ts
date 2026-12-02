@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import type { IceServer } from '@contract/turn/ice-servers.model';
+import type { GatheredCandidate } from '@web/core/interfaces/gathered-candidate.interface';
 import type { Readiness } from '@web/store/connectivity/connectivity-status.type';
 import * as EffectArray from 'effect/Array';
 import { pipe } from 'effect/Function';
@@ -23,6 +24,10 @@ const LocalCandidateStat = Schema.Struct({
   type: Schema.String,
   /** ICE candidate kind, such as `host`, `srflx`, or `relay`. */
   candidateType: Schema.optional(Schema.String),
+  /** Mapped address, present on server-reflexive candidates. */
+  address: Schema.optional(Schema.String),
+  /** Mapped port, present on server-reflexive candidates. */
+  port: Schema.optional(Schema.Number),
 });
 
 /**
@@ -37,27 +42,36 @@ const toRtcIceServer = (server: IceServer): RTCIceServer => ({
 });
 
 /**
- * Reads one stat entry as a local candidate type.
+ * Reads one stat entry as a gathered candidate.
  * @param stat Raw stat entry from `getStats`.
- * @returns The candidate type, or none when the entry is not a local candidate.
+ * @returns The candidate, or none when the entry is not a local candidate.
  */
-const localCandidateType = (stat: unknown): Option.Option<string> =>
+const localCandidate = (stat: unknown): Option.Option<GatheredCandidate> =>
   pipe(
     Schema.decodeUnknownOption(LocalCandidateStat)(stat),
     Option.filter((entry) => entry.type === 'local-candidate'),
-    Option.flatMap((entry) => Option.fromUndefinedOr(entry.candidateType)),
+    Option.flatMap((entry) =>
+      pipe(
+        Option.fromUndefinedOr(entry.candidateType),
+        Option.map((candidateType) => ({
+          candidateType,
+          ...(entry.address === undefined ? {} : { address: entry.address }),
+          ...(entry.port === undefined ? {} : { port: entry.port }),
+        })),
+      ),
+    ),
   );
 
 /**
- * Collects the candidate types gathered by a peer connection.
+ * Collects the local candidates gathered by a peer connection.
  * @param report Stats snapshot from `getStats`.
- * @returns Every local candidate type in the snapshot.
+ * @returns Every local candidate in the snapshot.
  */
-const candidateTypesOf = (report: ReadonlyMap<string, unknown>): readonly string[] =>
+const candidatesOf = (report: ReadonlyMap<string, unknown>): readonly GatheredCandidate[] =>
   pipe(
     report.values(),
     EffectArray.fromIterable,
-    EffectArray.map(localCandidateType),
+    EffectArray.map(localCandidate),
     EffectArray.getSomes,
   );
 
@@ -92,7 +106,11 @@ export class ConnectivityProbeService {
     return this.turnCredentials.getIceServers(environment.apiBaseUrl).pipe(
       switchMap((result) =>
         Result.match(result, {
-          onSuccess: ({ iceServers }) => this.gather(iceServers.map(toRtcIceServer)),
+          onSuccess: ({ iceServers }) =>
+            this.gather([
+              ...iceServers.map(toRtcIceServer),
+              { urls: [...environment.rtc.probeStunUrls] },
+            ]),
           onFailure: () => of<Readiness>({ _tag: 'Offline' }),
         }),
       ),
@@ -113,7 +131,7 @@ export class ConnectivityProbeService {
       const channel = peer.createDataChannel(PROBE_CHANNEL_LABEL);
       return this.startGathering(peer).pipe(
         switchMap(() => from(peer.getStats())),
-        map(candidateTypesOf),
+        map(candidatesOf),
         map(readinessFromCandidates),
         finalize(() => {
           channel.close();
