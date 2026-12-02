@@ -28,7 +28,9 @@ const receiveGuards = createPhaseRouteGuard<ReceiveStatus, ReceivePhase>({
   selectStatus: receiveFeature.selectStatus,
   phaseForStatus,
   routeForPhase,
+  idleRoute: routeForPhase('idle'),
   disconnect: ReceiveActions.disconnect,
+  reset: ReceiveActions.reset,
   isSafeToLeave,
 });
 

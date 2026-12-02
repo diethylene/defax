@@ -6,6 +6,8 @@ export interface Environment {
   readonly rtc: {
     /** STUN server URLs for the fallback peer connection. */
     readonly stunUrls: readonly string[];
+    /** Second STUN server for the symmetric-NAT readiness probe. */
+    readonly probeStunUrls: readonly string[];
   };
   /** Data-channel tuning for file transfers. */
   readonly transfer: {

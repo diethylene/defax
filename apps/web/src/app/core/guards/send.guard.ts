@@ -23,7 +23,9 @@ const sendGuards = createPhaseRouteGuard<SendStatus, SendPhase>({
   selectStatus: selectSendStatus,
   phaseForStatus: (status) => phaseForStatus[status._tag],
   routeForPhase,
+  idleRoute: routeForPhase('idle'),
   disconnect: SendActions.disconnect,
+  reset: SendActions.reset,
   isSafeToLeave,
 });
 

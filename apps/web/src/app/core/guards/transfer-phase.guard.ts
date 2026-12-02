@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { type CanActivateFn, type CanDeactivateFn, Router } from '@angular/router';
 import { type Action, type Selector, Store } from '@ngrx/store';
+import * as Match from 'effect/Match';
 
 /** Warns the user that leaving cancels the transfer. */
 const cancelMessage = 'Leaving cancels the transfer and returns you to the start.';
@@ -13,8 +14,12 @@ export interface PhaseRouteGuardConfig<TStatus, TPhase extends string> {
   readonly phaseForStatus: (status: TStatus) => TPhase;
   /** Reads the route that shows a page. */
   readonly routeForPhase: (phase: TPhase) => string;
+  /** Route a finished flow restarts from. */
+  readonly idleRoute: string;
   /** Creates the action that cancels the transfer. */
   readonly disconnect: () => Action;
+  /** Creates the action that restarts a finished flow. */
+  readonly reset: () => Action;
   /** Tells whether leaving a status loses nothing. */
   readonly isSafeToLeave: (status: TStatus) => boolean;
 }
@@ -29,7 +34,7 @@ interface PhaseRouteGuards {
 
 /**
  * Builds the activate and deactivate guards for one transfer slice.
- * @param config Slice-specific status, phase, route and cancel wiring.
+ * @param config Slice-specific status, phase, route and reset wiring.
  * @returns The guard pair the route table registers.
  */
 export const createPhaseRouteGuard = <TStatus, TPhase extends string>(
@@ -40,7 +45,19 @@ export const createPhaseRouteGuard = <TStatus, TPhase extends string>(
     const router = inject(Router);
     const status = store.selectSignal(config.selectStatus)();
     const expected = config.routeForPhase(config.phaseForStatus(status));
-    return state.url === expected ? true : router.parseUrl(expected);
+    if (state.url === expected) {
+      return true;
+    }
+    if (state.url !== config.idleRoute) {
+      return router.parseUrl(expected);
+    }
+    return Match.value(status).pipe(
+      Match.when(config.isSafeToLeave, () => {
+        store.dispatch(config.reset());
+        return true;
+      }),
+      Match.orElse(() => router.parseUrl(expected)),
+    );
   },
   canDeactivate: (_component, _route, _state, nextState) => {
     const store = inject(Store);
