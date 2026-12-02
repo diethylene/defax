@@ -14,31 +14,40 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPhaseRouteGuard } from './transfer-phase.guard';
 
 /** Status the guard spec drives the fake store through. */
-type TestStatus = { readonly _tag: 'Idle' } | { readonly _tag: 'Running' };
+type TestStatus =
+  | { readonly _tag: 'Idle' }
+  | { readonly _tag: 'Running' }
+  | { readonly _tag: 'Done' };
 
 /** Page a test status can show. */
-type TestPhase = 'idle' | 'running';
+type TestPhase = 'idle' | 'running' | 'done';
 
 /** Page each test status shows. */
 const phaseForStatus = {
   Idle: 'idle',
   Running: 'running',
+  Done: 'done',
 } satisfies Record<TestStatus['_tag'], TestPhase>;
 
 /** Route that shows each test phase. */
 const routeForPhase = {
   idle: '/test',
   running: '/test/running',
+  done: '/test/done',
 } satisfies Record<TestPhase, string>;
 
 /** Whether leaving each test status loses nothing. */
 const safeToLeave = {
   Idle: true,
   Running: false,
+  Done: true,
 } satisfies Record<TestStatus['_tag'], boolean>;
 
 /** Action the guard dispatches when the user confirms leaving. */
 const disconnect = (): Action => ({ type: '[Test] Disconnect' });
+
+/** Action the guard dispatches when a finished flow restarts. */
+const reset = (): Action => ({ type: '[Test] Reset' });
 
 /** Route snapshot the guards never read. */
 const route = new ActivatedRouteSnapshot();
@@ -72,7 +81,9 @@ const setup = (status: TestStatus) => {
       selectStatus: () => status,
       phaseForStatus: (current) => phaseForStatus[current._tag],
       routeForPhase: (phase) => routeForPhase[phase],
+      idleRoute: '/test',
       disconnect,
+      reset,
       isSafeToLeave: (current) => safeToLeave[current._tag],
     }),
     dispatch,
@@ -112,6 +123,13 @@ describe('createPhaseRouteGuard', () => {
       expect(activate(guard.canActivate, '/test/running')).toBe(true);
     });
 
+    it('dispatches reset and allows when entering the idle route from a terminal status', () => {
+      const { guard, dispatch } = setup({ _tag: 'Done' });
+
+      expect(activate(guard.canActivate, '/test')).toBe(true);
+      expect(dispatch).toHaveBeenCalledWith(reset());
+    });
+
     it('redirects to the route the status owns', () => {
       const { guard } = setup({ _tag: 'Running' });
 
@@ -119,6 +137,18 @@ describe('createPhaseRouteGuard', () => {
 
       expect(result).toBeInstanceOf(UrlTree);
       expect(String(result)).toBe('/test/running');
+    });
+  });
+
+  describe('canActivate: invariants', () => {
+    it('redirects an in-flight status entering the idle route instead of resetting', () => {
+      const { guard, dispatch } = setup({ _tag: 'Running' });
+
+      const result = activate(guard.canActivate, '/test');
+
+      expect(result).toBeInstanceOf(UrlTree);
+      expect(String(result)).toBe('/test/running');
+      expect(dispatch).not.toHaveBeenCalled();
     });
   });
 

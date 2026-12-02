@@ -11,12 +11,6 @@ const items: NavItem[] = [
   { label: 'Receive', route: '/receive', icon: 'lucideDownload' },
 ];
 
-/** One item that acts instead of navigating, next to one that links. */
-const actionItems: NavItem[] = [
-  { label: 'Send', route: '/send', icon: 'lucideUpload', action: () => undefined },
-  { label: 'Receive', route: '/receive', icon: 'lucideDownload' },
-];
-
 /** Navigation bar with a router and icons. */
 const meta: Meta<NavComponent> = {
   title: 'Shared/Nav',
@@ -44,9 +38,4 @@ export const Default: Story = {};
 /** Receive link active. */
 export const ReceiveActive: Story = {
   args: { activeRoute: '/receive' },
-};
-
-/** Send acts as a button while Receive stays a link. */
-export const ActionItem: Story = {
-  args: { items: actionItems, activeRoute: '/receive' },
 };

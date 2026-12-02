@@ -1,30 +1,29 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import type { NavItem } from './nav-item.interface';
 
-/** Base classes shared by every nav link and button. */
+/** Base classes shared by every nav link. */
 const itemBase =
-  'cursor-pointer rounded-sm px-1.5 py-[2px] text-sm font-medium flex items-center gap-1.5 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50';
+  'rounded-sm px-1.5 py-[2px] text-sm font-medium flex items-center gap-1.5 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50';
 
-/** A nav item with its computed presentation. */
+/** A nav link with its computed presentation. */
 interface NavViewItem extends NavItem {
-  /** Classes for the link or button. */
+  /** Classes for the link. */
   readonly classes: string;
-  /** Whether the item matches the current route. */
+  /** Whether the link matches the current route. */
   readonly active: boolean;
 }
 
-/** Horizontal navigation bar built from a list of nav items. */
+/** Horizontal navigation bar built from a list of router links. */
 @Component({
   selector: 'app-nav',
-  imports: [RouterLink, NgIcon, NgTemplateOutlet],
+  imports: [RouterLink, NgIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './nav.component.html',
 })
 export class NavComponent {
-  /** Items rendered by the bar. */
+  /** Links rendered by the bar. */
   readonly items = input.required<NavItem[]>();
   /** Current router URL used to mark the active link. */
   readonly activeRoute = input('');

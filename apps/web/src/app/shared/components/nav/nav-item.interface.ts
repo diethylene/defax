@@ -10,6 +10,4 @@ export interface NavItem {
   exact?: boolean;
   /** Whether the label is hidden on small screens. */
   hideLabelOnMobile?: boolean;
-  /** Runs instead of navigating when the item acts rather than links. */
-  action?: () => void;
 }
