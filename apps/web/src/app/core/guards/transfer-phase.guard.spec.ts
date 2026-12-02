@@ -17,16 +17,18 @@ import { createPhaseRouteGuard } from './transfer-phase.guard';
 type TestStatus =
   | { readonly _tag: 'Idle' }
   | { readonly _tag: 'Running' }
-  | { readonly _tag: 'Done' };
+  | { readonly _tag: 'Done' }
+  | { readonly _tag: 'Failed' };
 
 /** Page a test status can show. */
-type TestPhase = 'idle' | 'running' | 'done';
+type TestPhase = 'idle' | 'running' | 'done' | 'failed';
 
 /** Page each test status shows. */
 const phaseForStatus = {
   Idle: 'idle',
   Running: 'running',
   Done: 'done',
+  Failed: 'failed',
 } satisfies Record<TestStatus['_tag'], TestPhase>;
 
 /** Route that shows each test phase. */
@@ -34,6 +36,7 @@ const routeForPhase = {
   idle: '/test',
   running: '/test/running',
   done: '/test/done',
+  failed: '/test/failed',
 } satisfies Record<TestPhase, string>;
 
 /** Whether leaving each test status loses nothing. */
@@ -41,6 +44,7 @@ const safeToLeave = {
   Idle: true,
   Running: false,
   Done: true,
+  Failed: true,
 } satisfies Record<TestStatus['_tag'], boolean>;
 
 /** Action the guard dispatches when the user confirms leaving. */
@@ -125,6 +129,20 @@ describe('createPhaseRouteGuard', () => {
 
     it('dispatches reset and allows when entering the idle route from a terminal status', () => {
       const { guard, dispatch } = setup({ _tag: 'Done' });
+
+      expect(activate(guard.canActivate, '/test')).toBe(true);
+      expect(dispatch).toHaveBeenCalledWith(reset());
+    });
+
+    it('lets an idle status enter the idle route without resetting', () => {
+      const { guard, dispatch } = setup({ _tag: 'Idle' });
+
+      expect(activate(guard.canActivate, '/test')).toBe(true);
+      expect(dispatch).not.toHaveBeenCalled();
+    });
+
+    it('dispatches reset when a failed status enters the idle route', () => {
+      const { guard, dispatch } = setup({ _tag: 'Failed' });
 
       expect(activate(guard.canActivate, '/test')).toBe(true);
       expect(dispatch).toHaveBeenCalledWith(reset());
