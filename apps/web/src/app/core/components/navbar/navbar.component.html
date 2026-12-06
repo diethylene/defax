@@ -20,17 +20,16 @@
       <app-nav [items]="primaryItems" ariaLabel="Primary" />
 
       <div class="ml-auto flex items-center gap-1 sm:gap-2">
-        <!-- biome-ignore lint/a11y/useValidAnchor: routerLink renders the href at runtime -->
         <a
           hlmBtn
           variant="ghost"
           size="sm"
           class="text-muted-foreground"
           routerLink="/help"
+          href="/help"
           routerLinkActive="text-foreground!"
           [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page"
-          role="link"
           aria-label="How it works"
         >
           <ng-icon name="lucideHelpCircle" size="16px" class="sm:hidden" />
