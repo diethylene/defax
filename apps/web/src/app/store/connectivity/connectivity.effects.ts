@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, fromEvent, map, merge, switchMap } from 'rxjs';
+import { filter, fromEvent, map, merge, switchMap, timestamp } from 'rxjs';
 import { ConnectivityProbeService } from '../../core/services/connectivity-probe.service';
 import { ReceiveActions } from '../receive/receive.actions';
 import { SendActions } from '../send/send.actions';
@@ -12,7 +12,12 @@ export const startCheck$ = createEffect(
     actions$.pipe(
       ofType(ConnectivityActions.check),
       switchMap(() =>
-        probe.check().pipe(map((readiness) => ConnectivityActions.checkSucceeded({ readiness }))),
+        probe.check().pipe(
+          timestamp(),
+          map(({ value: readiness, timestamp: checkedAt }) =>
+            ConnectivityActions.checkSucceeded({ readiness, checkedAt }),
+          ),
+        ),
       ),
     ),
   { functional: true },

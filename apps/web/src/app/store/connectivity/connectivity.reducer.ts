@@ -9,12 +9,15 @@ export interface ConnectivityState {
   readonly readiness: Readiness;
   /** Route of the active transfer, or undefined when there is none. */
   readonly liveRoute: TransferRoute | undefined;
+  /** When the last check finished, in milliseconds since the epoch. */
+  readonly checkedAt: number | undefined;
 }
 
 /** Slice state before the first check completes. */
 export const initialConnectivityState: ConnectivityState = {
   readiness: { _tag: 'Checking' },
   liveRoute: undefined,
+  checkedAt: undefined,
 };
 
 /** The connectivity feature: reducer plus generated selectors. */
@@ -28,7 +31,7 @@ export const connectivityFeature = createFeature({
     ),
     on(
       ConnectivityActions.checkSucceeded,
-      (state, { readiness }): ConnectivityState => ({ ...state, readiness }),
+      (state, { readiness, checkedAt }): ConnectivityState => ({ ...state, readiness, checkedAt }),
     ),
     on(
       ConnectivityActions.routeChanged,
