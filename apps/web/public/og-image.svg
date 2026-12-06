@@ -7,7 +7,7 @@
     <path d="m16 21 4-4-4-4" />
     <path d="M20 17H4" />
   </g>
-  <text x="600" y="382" text-anchor="middle" font-size="96" font-weight="600" fill="#0a0a0a">defax</text>
+  <text x="600" y="382" text-anchor="middle" font-size="96" font-weight="600" fill="#0a0a0a">Defax</text>
   <text x="600" y="472" text-anchor="middle" font-size="36" fill="#0a0a0a">Send any file from one device to another,</text>
   <text x="600" y="518" text-anchor="middle" font-size="36" fill="#0a0a0a">encrypted end to end, with no cloud in between.</text>
 </svg>
