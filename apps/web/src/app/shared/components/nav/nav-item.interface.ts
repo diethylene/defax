@@ -4,10 +4,6 @@ export interface NavItem {
   label: string;
   /** Router path the link points at. */
   route: string;
-  /** Icon name rendered before the label. */
-  icon?: string;
-  /** Whether only an exact path match counts as active. */
+  /** Whether only an exact path match counts as active. Defaults to true. */
   exact?: boolean;
-  /** Whether the label is hidden on small screens. */
-  hideLabelOnMobile?: boolean;
 }

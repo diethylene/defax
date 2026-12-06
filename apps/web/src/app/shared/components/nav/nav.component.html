@@ -1,19 +1,17 @@
-<nav [attr.aria-label]="ariaLabel()" [class]="containerClasses" data-slot="nav">
-  <ng-content select="[nav-leading]" />
-  @for (item of view(); track item.route) {
+<nav [attr.aria-label]="ariaLabel()" class="flex items-center gap-2" data-slot="nav">
+  @for (item of items(); track item.route) {
     <!-- biome-ignore lint/a11y/useValidAnchor: routerLink renders the href at runtime -->
     <a
+      hlmBtn
+      variant="ghost"
+      size="sm"
+      class="text-muted-foreground"
       [routerLink]="item.route"
-      [class]="item.classes"
-      [attr.aria-current]="item.active ? 'page' : null"
+      routerLinkActive="text-foreground!"
+      [routerLinkActiveOptions]="{ exact: item.exact ?? true }"
+      ariaCurrentWhenActive="page"
     >
-      @if (item.icon) {
-        <ng-icon [name]="item.icon" size="16px" />
-      }
-      <span [class.hidden]="item.hideLabelOnMobile" class="sm:inline">{{
-        item.label
-      }}</span>
+      {{ item.label }}
     </a>
   }
-  <ng-content select="[nav-trailing]" />
 </nav>
