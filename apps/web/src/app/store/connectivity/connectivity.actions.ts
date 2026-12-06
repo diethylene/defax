@@ -7,7 +7,7 @@ export const ConnectivityActions = createActionGroup({
   source: 'Connectivity',
   events: {
     Check: emptyProps(),
-    'Check Succeeded': props<{ readonly readiness: Readiness }>(),
+    'Check Succeeded': props<{ readonly readiness: Readiness; readonly checkedAt: number }>(),
     'Route Changed': props<{ readonly route: TransferRoute }>(),
     'Route Cleared': emptyProps(),
   },
