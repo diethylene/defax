@@ -19,7 +19,7 @@ import { applicationConfigFeature } from '../../../store/application-config/appl
       type="button"
       hlmBtn
       variant="ghost"
-      size="icon-xs"
+      size="sm"
       [attr.aria-label]="label()"
       (click)="toggle()"
     >
