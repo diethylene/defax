@@ -1,40 +1,42 @@
-<header class="flex items-center justify-between gap-4 px-4 py-3">
-  <app-nav
-    [items]="primaryItems"
-    [activeRoute]="activeRoute()"
-    ariaLabel="Primary"
-  >
-    <a
-      nav-leading
-      routerLink="/"
-      href="/"
-      class="mr-4 inline-flex items-center gap-2 rounded-sm pl-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-      aria-label="Defax home"
-    >
-      <span
-        class="inline-flex size-4 items-center justify-center rounded-sm bg-foreground text-background"
+<header class="backdrop-blur-sm sticky top-0 z-50 w-full">
+  <div class="px-6">
+    <div class="flex h-14 items-center gap-2">
+      <a
+        hlmBtn
+        variant="ghost"
+        class="h-fit p-1.5"
+        routerLink="/"
+        href="/"
+        aria-label="Defax home"
       >
-        <ng-icon name="lucideArrowLeftRight" size="10px" />
-      </span>
-      <span class="hidden text-sm font-semibold sm:inline">Defax</span>
-    </a>
-    <span
-      nav-leading
-      class="mr-2 hidden h-5 w-px bg-border sm:block"
-      aria-hidden="true"
-    ></span>
-  </app-nav>
+        <span
+          class="flex size-4 items-center justify-center rounded-sm bg-foreground text-background"
+        >
+          <ng-icon name="lucideArrowLeftRight" size="10px" />
+        </span>
+        <span class="sr-only">Defax home</span>
+      </a>
 
-  <app-nav
-    [items]="secondaryItems"
-    [activeRoute]="activeRoute()"
-    ariaLabel="Secondary"
-  >
-    <span
-      nav-trailing
-      class="ml-2 mr-1 hidden h-5 w-px bg-border sm:block"
-      aria-hidden="true"
-    ></span>
-    <app-theme-toggle nav-trailing />
-  </app-nav>
+      <app-nav [items]="primaryItems" ariaLabel="Primary" />
+
+      <div class="ml-auto flex items-center gap-1 sm:gap-2">
+        <!-- biome-ignore lint/a11y/useValidAnchor: routerLink renders the href at runtime -->
+        <a
+          hlmBtn
+          variant="ghost"
+          size="sm"
+          class="text-muted-foreground"
+          routerLink="/help"
+          routerLinkActive="text-foreground!"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          <ng-icon name="lucideHelpCircle" size="16px" class="sm:hidden" />
+          <span class="hidden sm:inline">How it works</span>
+        </a>
+        <hlm-separator orientation="vertical" class="h-4! self-center!" />
+        <app-theme-toggle />
+      </div>
+    </div>
+  </div>
 </header>
