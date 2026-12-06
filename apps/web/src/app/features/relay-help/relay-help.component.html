@@ -1,0 +1,32 @@
+<app-page-shell [heading]="copy().heading" [subheading]="copy().subheading">
+  <div hlmCard class="flex w-full flex-wrap items-center gap-3 p-4">
+    <div class="flex min-w-0 flex-col items-start gap-1">
+      <app-status-pill [state]="state()" />
+      @if (checkedLabel(); as checked) {
+        <p class="text-xs text-muted-foreground">{{ checked }}</p>
+      }
+    </div>
+    <button hlmBtn variant="outline" type="button" class="ml-auto" (click)="onCheckAgain()">
+      Check again
+    </button>
+  </div>
+
+  @if (needsRelay()) {
+    <div hlmCard class="w-full p-4">
+      <h3 hlmCardTitle>Is it still private?</h3>
+      <p hlmCardDescription class="mt-1">
+        Yes. The file is encrypted before it leaves your device. The relay passes along scrambled
+        data it can't read and doesn't keep. Transfers may be slower.
+      </p>
+    </div>
+
+    <div hlmCard class="w-full p-4">
+      <h3 hlmCardTitle>To get a direct connection</h3>
+      <ol class="mt-2 list-decimal space-y-1 pl-4 text-sm text-muted-foreground">
+        @for (step of steps; track step) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    </div>
+  }
+</app-page-shell>
