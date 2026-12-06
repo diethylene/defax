@@ -1,13 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="DejaVu Sans, sans-serif">
   <rect width="1200" height="630" fill="#ffffff" />
-  <rect x="520" y="106" width="160" height="160" rx="40" fill="#0a0a0a" />
-  <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(550 136) scale(4.1667)">
+  <rect x="520" y="177" width="160" height="160" rx="40" fill="#0a0a0a" />
+  <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(550 207) scale(4.1667)">
     <path d="M8 3 4 7l4 4" />
     <path d="M4 7h16" />
     <path d="m16 21 4-4-4-4" />
     <path d="M20 17H4" />
   </g>
-  <text x="600" y="382" text-anchor="middle" font-size="96" font-weight="600" fill="#0a0a0a">Defax</text>
-  <text x="600" y="472" text-anchor="middle" font-size="36" fill="#0a0a0a">Send any file from one device to another,</text>
-  <text x="600" y="518" text-anchor="middle" font-size="36" fill="#0a0a0a">encrypted end to end, with no cloud in between.</text>
+  <text x="600" y="453" text-anchor="middle" font-size="96" font-weight="600" fill="#0a0a0a">Defax</text>
 </svg>
