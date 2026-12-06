@@ -4,7 +4,7 @@ import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
 import { ConnectivityProbeService } from '@web/core/services/connectivity-probe.service';
 import { firstValueFrom, type Observable, of, take, toArray } from 'rxjs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReceiveActions } from '../receive/receive.actions';
 import { SendActions } from '../send/send.actions';
 import { ConnectivityActions } from './connectivity.actions';
@@ -43,15 +43,44 @@ const probeFor = (readiness: Readiness): Provider => ({
 });
 
 describe('startCheck$', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe('success', () => {
     it('dispatches the readiness the probe reports', async () => {
+      vi.setSystemTime(1_000);
+
       const emitted = await run(startCheck$, [
         actionsFor(ConnectivityActions.check()),
         probeFor({ _tag: 'DirectPossible' }),
       ]);
 
       expect(emitted).toEqual([
-        ConnectivityActions.checkSucceeded({ readiness: { _tag: 'DirectPossible' } }),
+        ConnectivityActions.checkSucceeded({
+          readiness: { _tag: 'DirectPossible' },
+          checkedAt: 1_000,
+        }),
+      ]);
+    });
+
+    it('stamps the check with the time the probe settles', async () => {
+      vi.setSystemTime(42_000);
+
+      const emitted = await run(startCheck$, [
+        actionsFor(ConnectivityActions.check()),
+        probeFor({ _tag: 'RelayRequired' }),
+      ]);
+
+      expect(emitted).toEqual([
+        ConnectivityActions.checkSucceeded({
+          readiness: { _tag: 'RelayRequired' },
+          checkedAt: 42_000,
+        }),
       ]);
     });
   });

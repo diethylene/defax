@@ -6,6 +6,9 @@ import {
   initialConnectivityState,
 } from './connectivity.reducer';
 
+/** Clock reading the fixtures treat as the last completed check. */
+const CHECKED_AT = 1_000;
+
 /**
  * Applies a list of actions onto a starting connectivity state.
  * @param state State to start from.
@@ -19,26 +22,45 @@ const reduce = (
 
 const routed: ConnectivityState = reduce(
   initialConnectivityState,
-  ConnectivityActions.checkSucceeded({ readiness: { _tag: 'DirectPossible' } }),
+  ConnectivityActions.checkSucceeded({
+    readiness: { _tag: 'DirectPossible' },
+    checkedAt: CHECKED_AT,
+  }),
   ConnectivityActions.routeChanged({ route: 'relay' }),
 );
 
 describe('connectivityFeature.reducer', () => {
   describe('success', () => {
-    it('starts checking with no live route', () => {
+    it('starts checking with no live route and no check time', () => {
       expect(initialConnectivityState).toEqual({
         readiness: { _tag: 'Checking' },
         liveRoute: undefined,
+        checkedAt: undefined,
       });
     });
 
     it('stores the readiness a check succeeded carries', () => {
       const next = reduce(
         initialConnectivityState,
-        ConnectivityActions.checkSucceeded({ readiness: { _tag: 'RelayRequired' } }),
+        ConnectivityActions.checkSucceeded({
+          readiness: { _tag: 'RelayRequired' },
+          checkedAt: CHECKED_AT,
+        }),
       );
 
       expect(next.readiness).toEqual({ _tag: 'RelayRequired' });
+    });
+
+    it('stores the check time a check succeeded carries', () => {
+      const next = reduce(
+        initialConnectivityState,
+        ConnectivityActions.checkSucceeded({
+          readiness: { _tag: 'DirectPossible' },
+          checkedAt: CHECKED_AT,
+        }),
+      );
+
+      expect(next.checkedAt).toBe(CHECKED_AT);
     });
 
     it('returns to checking on check while keeping the live route', () => {
@@ -65,6 +87,12 @@ describe('connectivityFeature.reducer', () => {
   });
 
   describe('invariants', () => {
+    it('keeps the previous check time while rechecking', () => {
+      const next = reduce(routed, ConnectivityActions.check());
+
+      expect(next.checkedAt).toBe(CHECKED_AT);
+    });
+
     it('keeps the readiness when the live route clears', () => {
       const next = reduce(routed, ConnectivityActions.routeCleared());
 
