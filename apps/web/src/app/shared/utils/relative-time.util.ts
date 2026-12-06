@@ -1,5 +1,8 @@
+/** One minute in milliseconds. */
 const MINUTE_MS = 60_000;
+/** One hour in milliseconds. */
 const HOUR_MS = 60 * MINUTE_MS;
+/** One day in milliseconds. */
 const DAY_MS = 24 * HOUR_MS;
 
 /** One whole unit the formatter can count. */

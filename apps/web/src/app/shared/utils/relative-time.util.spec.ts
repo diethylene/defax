@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { relativeTime } from './relative-time.util';
 
+/** Fixed "now" the tests measure from, in milliseconds since the epoch. */
 const NOW = 1_700_000_000_000;
 
-/** Describes how long ago a span of milliseconds was, relative to the fixed now. */
+/**
+ * Describes how long ago a span of milliseconds was, relative to the fixed now.
+ * @param elapsedMs Span in milliseconds before the fixed now.
+ * @return "just now" under a minute, else "N unit(s) ago".
+ */
 const ago = (elapsedMs: number): string => relativeTime(NOW, NOW - elapsedMs);
 
 describe('relativeTime', () => {

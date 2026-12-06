@@ -73,7 +73,7 @@ export class RelayHelpComponent {
   /** Tears down the label tick with the component. */
   private readonly destroyRef = inject(DestroyRef);
   /** Readiness predicted by the last self-check. */
-  protected readonly readiness = this.store.selectSignal(connectivityFeature.selectReadiness);
+  private readonly readiness = this.store.selectSignal(connectivityFeature.selectReadiness);
   /** When the last self-check finished, or undefined before the first one. */
   private readonly checkedAt = this.store.selectSignal(connectivityFeature.selectCheckedAt);
   /** Current time in milliseconds, advanced on every tick. */
