@@ -36,8 +36,10 @@ const idleHash = {
 
 /**
  * Builds a channel whose route and messages stay silent.
- * The silent route is what reproduces the bug: a synchronous route buffers
- * ahead of the merge's subscription and hides the dropped started event.
+ * A route that never completes keeps the shared stream connected, so the
+ * notifier consumes the synchronous started event before the merge subscribes
+ * and nothing replays it. A completing route would reset the share and let
+ * the merge see it, hiding the bug.
  * @returns Channel that emits nothing.
  */
 const silentChannel = (): RtcChannel => ({
