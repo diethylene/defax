@@ -167,18 +167,14 @@ export class TransferService {
       this.sendAccept();
       return this.webrtc.openResponder().pipe(
         switchMap((channel) => {
-          const transfer$ = concat(
-            of<TransferEvent>({
-              type: 'started',
-              total: input.metadata.size,
-            }),
-            this.receiveChunks(channel),
-            this.verifyAndFinish(input),
-          ).pipe(
+          const transfer$ = concat(this.receiveChunks(channel), this.verifyAndFinish(input)).pipe(
             finalize(() => channel.close()),
             share(),
           );
-          return merge(routeEventsOf(channel, transfer$), transfer$);
+          return concat(
+            of<TransferEvent>({ type: 'started', total: input.metadata.size }),
+            merge(routeEventsOf(channel, transfer$), transfer$),
+          );
         }),
       );
     });
