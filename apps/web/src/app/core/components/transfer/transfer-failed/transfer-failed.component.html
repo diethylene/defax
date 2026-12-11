@@ -1,0 +1,28 @@
+<app-page-shell heading="Something went wrong" [subheading]="subheading()">
+  <app-warning-artwork class="text-destructive" />
+
+  <div hlmCard role="alert" class="w-full bg-destructive/5 ring-destructive/30">
+    <div hlmCardContent class="flex flex-col gap-3">
+      <p class="text-base font-medium text-foreground">{{ error().message }}</p>
+
+      <details class="text-sm text-muted-foreground">
+        <summary
+          class="cursor-pointer font-medium text-destructive underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          Show details
+        </summary>
+        <p class="mt-2">{{ error().detail }}</p>
+      </details>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    hlmBtn
+    size="lg"
+    class="w-full sm:w-auto"
+    (click)="restart.emit()"
+  >
+    Start over
+  </button>
+</app-page-shell>

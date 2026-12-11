@@ -2,6 +2,7 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { createSelector } from '@ngrx/store';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import * as Match from 'effect/Match';
 import type { SendPhase } from '../../features/send/send-phase/send-phase.type';
 import { sendFeature } from './send.reducer';
@@ -27,21 +28,41 @@ export const selectSendPhase = createSelector(
   (status) => phaseForStatus[status._tag],
 );
 
-/** User-facing text for every reason a send can stop. */
-export const sendErrorMessages = {
-  'handshake-failed': 'Handshake failed',
-  'hash-failed': 'File hashing failed',
-  'room-failed': 'Could not create room',
-  'transfer-failed': 'Transfer failed',
-  'verification-failed': 'receiver verification failed',
-} satisfies Record<SendErrorTag, string>;
+/** Copy for every reason a send can stop. */
+export const sendErrorCopy = {
+  'handshake-failed': {
+    message: "Couldn't connect securely",
+    detail:
+      "The secure link to the other device couldn't be set up. Check that you both used the same code, then start over.",
+  },
+  'hash-failed': {
+    message: "Couldn't read the file",
+    detail:
+      "Your browser couldn't read the file to check it. Pick the file again, or try another browser.",
+  },
+  'room-failed': {
+    message: "Couldn't create a transfer code",
+    detail:
+      "The connection service didn't respond. Check your internet connection, then start over.",
+  },
+  'transfer-failed': {
+    message: 'The transfer was interrupted',
+    detail:
+      'The connection dropped before the file finished. Keep both devices online, then start over.',
+  },
+  'verification-failed': {
+    message: "The file didn't arrive intact",
+    detail:
+      "The receiver's copy didn't match yours, so it can't be trusted. Start over to send it again.",
+  },
+} satisfies Record<SendErrorTag, TransferErrorCopy>;
 
-/** Message for the current send failure, or undefined when there is none. */
-export const selectSendErrorMessage = createSelector(
+/** Copy for the current send failure, or undefined when there is none. */
+export const selectSendErrorCopy = createSelector(
   selectSendStatus,
-  (status): string | undefined =>
+  (status): TransferErrorCopy | undefined =>
     Match.value(status).pipe(
-      Match.tag('Failed', ({ error }) => sendErrorMessages[error]),
+      Match.tag('Failed', ({ error }) => sendErrorCopy[error]),
       Match.orElse(() => undefined),
     ),
 );
