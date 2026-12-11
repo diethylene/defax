@@ -13,9 +13,33 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="80" cy="80" r="74" stroke="currentColor" stroke-opacity="0.07" stroke-width="2" />
-      <circle cx="80" cy="80" r="60" stroke="currentColor" stroke-opacity="0.11" stroke-width="2" />
-      <circle cx="80" cy="80" r="46" stroke="currentColor" stroke-opacity="0.15" stroke-width="2" />
+      <circle
+        class="warning-ring warning-ring-outer"
+        cx="80"
+        cy="80"
+        r="74"
+        stroke="currentColor"
+        stroke-opacity="0.07"
+        stroke-width="2"
+      />
+      <circle
+        class="warning-ring warning-ring-middle"
+        cx="80"
+        cy="80"
+        r="60"
+        stroke="currentColor"
+        stroke-opacity="0.11"
+        stroke-width="2"
+      />
+      <circle
+        class="warning-ring warning-ring-inner"
+        cx="80"
+        cy="80"
+        r="46"
+        stroke="currentColor"
+        stroke-opacity="0.15"
+        stroke-width="2"
+      />
       <polygon
         points="80,44 122,116 38,116"
         fill="currentColor"
@@ -34,6 +58,42 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       />
       <circle cx="80" cy="97" r="4" fill="currentColor" fill-opacity="0.9" />
     </svg>
+  `,
+  styles: `
+    .warning-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .warning-ring-inner {
+      --ring-delay: 0ms;
+    }
+
+    .warning-ring-middle {
+      --ring-delay: 80ms;
+    }
+
+    .warning-ring-outer {
+      --ring-delay: 160ms;
+    }
+
+    @keyframes ring-grow {
+      from {
+        opacity: 0;
+        transform: scale(0.6);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .warning-ring {
+        animation: ring-grow 500ms ease-out var(--ring-delay) both;
+      }
+    }
   `,
 })
 export class WarningArtworkComponent {}

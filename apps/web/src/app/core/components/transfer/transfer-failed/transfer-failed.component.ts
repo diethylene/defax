@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
 import * as Match from 'effect/Match';
 import { WarningArtworkComponent } from '../../../../shared/components/warning-artwork/warning-artwork.component';
 import type { TransferMode } from '../../../interfaces/transfer.interface';
@@ -17,7 +16,7 @@ const subheadingFor = Match.type<TransferMode>().pipe(
 /** Failure screen with the error, its detail and a start-over action. */
 @Component({
   selector: 'app-transfer-failed',
-  imports: [PageShellComponent, WarningArtworkComponent, HlmButton, HlmCard, HlmCardContent],
+  imports: [PageShellComponent, WarningArtworkComponent, HlmButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transfer-failed.component.html',
 })
