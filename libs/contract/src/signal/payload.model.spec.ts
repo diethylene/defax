@@ -2,15 +2,7 @@ import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import {
-  Accept,
-  DisconnectNotice,
-  FileHash,
-  RtcAnswer,
-  RtcIce,
-  RtcOffer,
-  VerifyResult,
-} from './payload.model';
+import { Accept, DisconnectNotice, FileHash, RtcAnswer, RtcIce, RtcOffer } from './payload.model';
 
 /** A valid RTC ice payload with every field set. */
 const anIceCandidate = {
@@ -25,7 +17,6 @@ const decodeAccept = Schema.decodeUnknownResult(Accept);
 const decodeOffer = Schema.decodeUnknownResult(RtcOffer);
 const decodeAnswer = Schema.decodeUnknownResult(RtcAnswer);
 const decodeIce = Schema.decodeUnknownResult(RtcIce);
-const decodeVerify = Schema.decodeUnknownResult(VerifyResult);
 
 /** Drops one ice field to model a malformed wire value. */
 const withoutIceField = (field: keyof typeof anIceCandidate) =>
@@ -63,11 +54,6 @@ describe('payloads', () => {
 
       expect(decodeIce(withNulls)).toEqual(Result.succeed(withNulls));
       expect(decodeIce(anIceCandidate)).toEqual(Result.succeed(anIceCandidate));
-    });
-
-    it('decodes both verify result values', () => {
-      expect(decodeVerify({ ok: true })).toEqual(Result.succeed({ ok: true }));
-      expect(decodeVerify({ ok: false })).toEqual(Result.succeed({ ok: false }));
     });
   });
 
@@ -107,14 +93,6 @@ describe('payloads', () => {
       fc.assert(
         fc.property(fc.constantFrom('candidate', 'sdpMid', 'sdpMLineIndex'), (field) => {
           expect(Result.isFailure(decodeIce(withoutIceField(field)))).toBe(true);
-        }),
-      );
-    });
-
-    it('rejects a non-boolean ok', () => {
-      fc.assert(
-        fc.property(fc.constantFrom(null, 0, 1, 'true', 'false'), (ok) => {
-          expect(Result.isFailure(decodeVerify({ ok }))).toBe(true);
         }),
       );
     });

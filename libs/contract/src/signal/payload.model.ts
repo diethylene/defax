@@ -54,12 +54,3 @@ export const RtcIce = Schema.Struct({
 
 /** A validated RTC ICE payload. */
 export type RtcIce = typeof RtcIce.Type;
-
-/** Result of the sender's verification of the received file hash. */
-export const VerifyResult = Schema.Struct({
-  /** Whether the hash matched. */
-  ok: Schema.Boolean,
-});
-
-/** A validated verify result payload. */
-export type VerifyResult = typeof VerifyResult.Type;

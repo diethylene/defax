@@ -10,7 +10,6 @@ export const SealedKind = Schema.Literals([
   'rtc-offer',
   'rtc-answer',
   'rtc-ice',
-  'verify-result',
 ]);
 
 /** A validated sealed payload kind. */
