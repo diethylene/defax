@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { CHANNEL_HEARTBEAT } from '@contract/channel/channel-heartbeat.constant';
 import type { ControlFrame } from '@contract/channel/control-frame.model';
 import { Accept } from '@contract/signal/payload.model';
 import * as Match from 'effect/Match';
@@ -209,7 +210,7 @@ export class TransferService {
    * @returns Observable completing once the channel is done.
    */
   private awaitPeerClose(channel: RtcChannel): Observable<never> {
-    return race(channel.lost$, timer(environment.timeouts.idle)).pipe(ignoreElements());
+    return race(channel.lost$, timer(CHANNEL_HEARTBEAT.idleMs)).pipe(ignoreElements());
   }
 
   /**

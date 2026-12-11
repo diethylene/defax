@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { encodeBase64Url } from '@contract/signal/base64url.util';
 import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
+import { RELAY_KEEPALIVE } from '@contract/signal/relay-keepalive.constant';
 import type { RoomCreated } from '@contract/signal/room-created.model';
 import { roomIdFromValue } from '@contract/signal/room-id.model';
 import { type Sid, sidFromBytes } from '@contract/signal/sid.model';
 import * as Result from 'effect/Result';
 import { firstValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { environment } from '../../../environments/environment';
 import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import { RoomsApiService } from '../api/rooms-api.service';
 import type { RoomsApiError } from '../api/rooms-api-errors.model';
@@ -286,11 +286,11 @@ describe('ServerTransport lost$', () => {
   });
 
   describe('invariants', () => {
-    it('reports relay-lost when no frame arrives within relayIdle', async () => {
+    it('reports relay-lost when no frame arrives within the stale window', async () => {
       const { transport } = await hostTransport();
       const losses = lossesOf(transport);
 
-      await vi.advanceTimersByTimeAsync(environment.timeouts.relayIdle);
+      await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.staleMs);
 
       expect(losses).toEqual(['relay-lost']);
     });
@@ -299,9 +299,9 @@ describe('ServerTransport lost$', () => {
       const { transport, socket } = await hostTransport();
       const losses = lossesOf(transport);
 
-      await vi.advanceTimersByTimeAsync(environment.timeouts.relayIdle - 1);
+      await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.staleMs - 1);
       socket.receiveText('pong');
-      await vi.advanceTimersByTimeAsync(environment.timeouts.relayIdle - 1);
+      await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.staleMs - 1);
 
       expect(losses).toEqual([]);
     });
@@ -350,12 +350,12 @@ describe('ServerTransport keepalive', () => {
   });
 
   describe('success', () => {
-    it('pings on entering the room and every relayHeartbeat after', async () => {
+    it('pings on entering the room and every ping interval after', async () => {
       const { socket } = await hostTransport();
 
       await vi.advanceTimersByTimeAsync(1);
       const onEntry = pingsOf(socket);
-      await vi.advanceTimersByTimeAsync(environment.timeouts.relayHeartbeat);
+      await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.pingMs);
 
       expect(onEntry).toBe(1);
       expect(pingsOf(socket)).toBe(2);
@@ -396,7 +396,7 @@ describe('ServerTransport keepalive', () => {
       await vi.advanceTimersByTimeAsync(1);
 
       transport.close();
-      await vi.advanceTimersByTimeAsync(environment.timeouts.relayHeartbeat * 2);
+      await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.pingMs * 2);
 
       expect(pingsOf(socket)).toBe(1);
     });
@@ -407,7 +407,7 @@ describe('ServerTransport keepalive', () => {
       await vi.advanceTimersByTimeAsync(1);
 
       socket.receive({ type: 'error', code: 'peer-failed' });
-      await vi.advanceTimersByTimeAsync(environment.timeouts.relayHeartbeat * 3);
+      await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.pingMs * 3);
 
       expect(losses).toEqual(['peer-left']);
       expect(pingsOf(socket)).toBe(1);

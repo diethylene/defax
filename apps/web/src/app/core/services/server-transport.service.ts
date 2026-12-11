@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import type { ErrorCode } from '@contract/signal/error-code.model';
 import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
+import { RELAY_KEEPALIVE } from '@contract/signal/relay-keepalive.constant';
 import type { RoomCreated } from '@contract/signal/room-created.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { Sid } from '@contract/signal/sid.model';
@@ -235,9 +236,9 @@ export class ServerTransport extends SignalTransport {
   private enterRoom(): void {
     this.leaveRoom();
     const keepalive = new Subscription();
-    keepalive.add(timer(0, environment.timeouts.relayHeartbeat).subscribe(() => this.ping()));
+    keepalive.add(timer(0, RELAY_KEEPALIVE.pingMs).subscribe(() => this.ping()));
     keepalive.add(
-      this.frames.pipe(idleAfter(environment.timeouts.relayIdle)).subscribe(() => {
+      this.frames.pipe(idleAfter(RELAY_KEEPALIVE.staleMs)).subscribe(() => {
         this.report('relay-lost');
       }),
     );

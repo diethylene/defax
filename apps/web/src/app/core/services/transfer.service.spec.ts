@@ -1,4 +1,5 @@
 import { Injector } from '@angular/core';
+import { CHANNEL_HEARTBEAT } from '@contract/channel/channel-heartbeat.constant';
 import type { ControlFrame } from '@contract/channel/control-frame.model';
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import { EMPTY, NEVER, of, Subject } from 'rxjs';
@@ -296,7 +297,7 @@ describe('TransferService', () => {
       transfer.receive({ metadata: aMetadata(10), digest: DIGEST }).subscribe(() => undefined);
 
       channel.messages.next(aChunk(10));
-      await vi.advanceTimersByTimeAsync(environment.timeouts.idle);
+      await vi.advanceTimersByTimeAsync(CHANNEL_HEARTBEAT.idleMs);
 
       expect(channel.isClosed()).toBe(true);
     });

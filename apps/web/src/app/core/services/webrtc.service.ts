@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { CHANNEL_HEARTBEAT } from '@contract/channel/channel-heartbeat.constant';
 import { ControlFrame } from '@contract/channel/control-frame.model';
 import { RtcAnswer, RtcIce, RtcOffer } from '@contract/signal/payload.model';
 import type { SealedKind } from '@contract/signal/sealed-kind.model';
@@ -335,9 +336,9 @@ export class WebRtcService {
     };
 
     lifecycle.add(fromEvent<MessageEvent>(channel, 'message').subscribe(readFrame));
-    lifecycle.add(frames.pipe(idleAfter(environment.timeouts.idle)).subscribe(() => reportLost()));
+    lifecycle.add(frames.pipe(idleAfter(CHANNEL_HEARTBEAT.idleMs)).subscribe(() => reportLost()));
     lifecycle.add(
-      interval(environment.timeouts.heartbeat).subscribe(() =>
+      interval(CHANNEL_HEARTBEAT.pingMs).subscribe(() =>
         this.sendControl(channel, { type: 'ping' }),
       ),
     );
