@@ -24,7 +24,6 @@ import {
   takeUntil,
   tap,
 } from 'rxjs';
-import { SignalTransport } from '../../shared/interfaces/signal-transport';
 import { open, seal } from '../../shared/utils/aead.util';
 import { decodeJson } from '../../shared/utils/decode-json.util';
 import { generatePassword } from '../../shared/utils/password.util';
@@ -36,6 +35,7 @@ import type {
 } from '../interfaces/signaling-connection.interface';
 import type { Connection, EstablishedConnection } from '../types/connection.type';
 import { HandshakeService } from './handshake.service';
+import { SignalTransport } from './signal-transport.service';
 
 /** Sealed message carrying one kind of signalling payload. */
 type SealedMessage = Extract<SignalMessage, { type: 'sealed' }>;

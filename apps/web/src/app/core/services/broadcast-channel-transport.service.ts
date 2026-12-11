@@ -15,11 +15,11 @@ import { type RoomId, randomRoomId } from '@contract/signal/room-id.model';
 import { randomSid, type Sid } from '@contract/signal/sid.model';
 import * as Match from 'effect/Match';
 import { Observable, of, Subject } from 'rxjs';
-import { SignalTransport } from '../../shared/interfaces/signal-transport';
 import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import { parseSignalMessage } from '../../shared/utils/signal-message.util';
 import type { HostPhase, IdlePhase, Phase } from '../types/transport-phase.type';
+import { SignalTransport } from './signal-transport.service';
 
 /** Initial phase before any room is created or joined. */
 const IDLE: IdlePhase = { _tag: 'idle' };

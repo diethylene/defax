@@ -11,13 +11,13 @@ import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import { map, Observable, Subject, Subscription, switchMap, throwError, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { SignalTransport } from '../../shared/interfaces/signal-transport';
 import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import { idleAfter } from '../../shared/utils/idle-after.util';
 import { parseSignalMessage, type SignalMessage } from '../../shared/utils/signal-message.util';
 import { websocketBaseFrom } from '../../shared/utils/websocket-base.util';
 import { RoomsApiService } from '../api/rooms-api.service';
 import type { IdlePhase, Phase } from '../types/transport-phase.type';
+import { SignalTransport } from './signal-transport.service';
 import type { TransportSocket } from './web-socket-constructor.token';
 import { WEB_SOCKET_CONSTRUCTOR } from './web-socket-constructor.token';
 

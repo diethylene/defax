@@ -4,9 +4,9 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { firstValueFrom, timeout } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SignalTransport } from '../../shared/interfaces/signal-transport';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
 import { HandshakeService } from './handshake.service';
+import { SignalTransport } from './signal-transport.service';
 import { SignalingService } from './signaling.service';
 
 const initiatorIdentity: Identity = {

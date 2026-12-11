@@ -14,7 +14,6 @@ import {
   take,
   tap,
 } from 'rxjs';
-import type { SignalTransport } from '../../shared/interfaces/signal-transport';
 import {
   deriveGeneratorString,
   derivePublicKey,
@@ -29,6 +28,7 @@ import { parsePasscode } from '../../shared/utils/passcode.util';
 import { normalizePassword } from '../../shared/utils/password.util';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { HandshakeResult, InitiatorSession } from '../interfaces/handshake.interface';
+import type { SignalTransport } from './signal-transport.service';
 
 /** PAKE message carrying the sender's public key. */
 type PakeMessage = Extract<SignalMessage, { type: 'pake' }>;
