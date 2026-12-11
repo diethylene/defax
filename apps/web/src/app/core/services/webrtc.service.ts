@@ -1,42 +1,27 @@
 import { Injectable, inject } from '@angular/core';
-import { CHANNEL_HEARTBEAT } from '@contract/channel/channel-heartbeat.constant';
-import { ControlFrame } from '@contract/channel/control-frame.model';
 import { RtcAnswer, RtcIce, RtcOffer } from '@contract/signal/payload.model';
 import type { SealedKind } from '@contract/signal/sealed-kind.model';
 import type { IceServer } from '@contract/turn/ice-servers.model';
-import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
 import {
   catchError,
   defer,
-  distinctUntilChanged,
   EMPTY,
-  filter,
   finalize,
   from,
-  fromEvent,
-  interval,
   map,
-  merge,
   Observable,
-  of,
   ReplaySubject,
-  Subject,
-  Subscription,
-  shareReplay,
   switchMap,
-  take,
   tap,
   timeout,
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { DATA_CHANNEL_LABEL } from '../../shared/constants/transfer-protocol';
 import { decodeJson } from '../../shared/utils/decode-json.util';
-import { idleAfter } from '../../shared/utils/idle-after.util';
 import { TurnCredentialApiService } from '../api/turn-credential-api.service';
 import type { IceHandle, RtcChannel } from '../interfaces/rtc-channel.interface';
-import type { TransferRoute } from '../interfaces/transfer.interface';
-import { routeFromStats } from '../utils/route-from-stats.util';
+import { DataChannelService } from './data-channel.service';
 import { SignalingService } from './signaling.service';
 
 /**
@@ -50,21 +35,13 @@ const toRtcIceServer = (server: IceServer): RTCIceServer => ({
   ...(server.credential === undefined ? {} : { credential: server.credential }),
 });
 
-/** Decodes one control frame from a string frame, ignoring undecodable text. */
-const decodeControlFrame = Option.liftThrowable((json: string) => decodeJson(ControlFrame, json));
-
-/**
- * Tells whether a data-channel frame carries text.
- * @param data Frame content as the channel delivered it.
- * @returns True for a control frame candidate.
- */
-const isTextFrame = (data: unknown): data is string => typeof data === 'string';
-
 /** Opens the data channels the transfer runs over. */
 @Injectable({ providedIn: 'root' })
 export class WebRtcService {
   /** Signaling channel carrying SDP and ICE between the peers. */
   private readonly signaling = inject(SignalingService);
+  /** Builds the transfer-facing handle once a channel opens. */
+  private readonly channels = inject(DataChannelService);
   /** Client minting the ICE servers the peer connection gathers candidates from. */
   private readonly turnCredentials = inject(TurnCredentialApiService);
 
@@ -231,40 +208,12 @@ export class WebRtcService {
   }
 
   /**
-   * Builds the live route stream for a peer connection, reading the settled ICE
-   * pair once connected and again whenever the connection state changes.
-   * @param peer Peer connection whose stats decide the route.
-   * @returns Hot route stream emitting the current route and re-emitting on change.
-   */
-  private routeStream(peer: RTCPeerConnection): Observable<TransferRoute> {
-    const read = (): Observable<TransferRoute> =>
-      from(peer.getStats()).pipe(
-        map((report) => routeFromStats(Array.from(report.values()))),
-        catchError(() => EMPTY),
-      );
-    const connected$: Observable<unknown> =
-      peer.connectionState === 'connected'
-        ? of(undefined)
-        : fromEvent(peer, 'connectionstatechange').pipe(
-            filter(() => peer.connectionState === 'connected'),
-            take(1),
-          );
-    return merge(
-      connected$.pipe(switchMap(() => read())),
-      fromEvent(peer, 'connectionstatechange').pipe(switchMap(() => read())),
-      fromEvent(peer, 'iceconnectionstatechange').pipe(switchMap(() => read())),
-    ).pipe(distinctUntilChanged(), shareReplay({ bufferSize: 1, refCount: false }));
-  }
-
-  /**
-   * Wraps a data channel as an RtcChannel once it opens.
+   * Waits until the channel opens, then hands it to the data channel service.
    * @param channel Channel created by either peer.
    * @param peer Peer connection owning the channel.
    * @returns Observable emitting the open channel.
    */
   private openChannel(channel: RTCDataChannel, peer: RTCPeerConnection): Observable<RtcChannel> {
-    channel.binaryType = 'arraybuffer';
-    channel.bufferedAmountLowThreshold = environment.transfer.bufferLow;
     return new Observable<RTCDataChannel>((subscriber) => {
       const onOpen = (): void => {
         subscriber.next(channel);
@@ -283,173 +232,7 @@ export class WebRtcService {
         channel.removeEventListener('error', onError);
         channel.removeEventListener('close', onClose);
       };
-    }).pipe(map(() => this.channelHandle(channel, peer, this.routeStream(peer))));
-  }
-
-  /**
-   * Builds the transfer-facing handle for an open channel.
-   * @param channel Open data channel.
-   * @param peer Peer connection owning the channel.
-   * @param route$ Live path the bytes travel.
-   * @returns The channel handle.
-   */
-  private channelHandle(
-    channel: RTCDataChannel,
-    peer: RTCPeerConnection,
-    route$: Observable<TransferRoute>,
-  ): RtcChannel {
-    const frames = new Subject<void>();
-    const messages = new Subject<ArrayBuffer>();
-    const controls = new Subject<ControlFrame>();
-    const lost = new Subject<void>();
-    const lifecycle = new Subscription();
-
-    /** Stops every listener and timer, and reports the channel lost once. */
-    const reportLost = (): void => {
-      if (lost.isStopped) return;
-      lost.next();
-      lost.complete();
-      lifecycle.unsubscribe();
-    };
-
-    /**
-     * Emits one decodable control frame, dropping heartbeats.
-     * @param text String frame as the channel delivered it.
-     */
-    const readControl = (text: string): void => {
-      const frame = Option.getOrNull(decodeControlFrame(text));
-      if (frame?.type !== 'verify-result') return;
-      controls.next(frame);
-    };
-
-    /**
-     * Routes one inbound frame, counting every frame as proof of life.
-     * @param event Message event the channel delivered.
-     */
-    const readFrame = (event: MessageEvent): void => {
-      frames.next();
-      if (isTextFrame(event.data)) {
-        readControl(event.data);
-        return;
-      }
-      if (event.data instanceof ArrayBuffer) messages.next(event.data);
-    };
-
-    lifecycle.add(fromEvent<MessageEvent>(channel, 'message').subscribe(readFrame));
-    lifecycle.add(frames.pipe(idleAfter(CHANNEL_HEARTBEAT.idleMs)).subscribe(() => reportLost()));
-    lifecycle.add(
-      interval(CHANNEL_HEARTBEAT.pingMs).subscribe(() =>
-        this.sendControl(channel, { type: 'ping' }),
-      ),
-    );
-    lifecycle.add(fromEvent(channel, 'close').subscribe(() => reportLost()));
-    lifecycle.add(
-      fromEvent(peer, 'connectionstatechange')
-        .pipe(filter(() => peer.connectionState === 'failed'))
-        .subscribe(() => reportLost()),
-    );
-
-    return {
-      send: (data) => this.sendData(channel, data),
-      messages$: messages.asObservable(),
-      drain: () => this.drain(channel),
-      close: () => {
-        // The close listener goes before the channel closes, so our own close
-        // never reports the peer lost.
-        lifecycle.unsubscribe();
-        lost.complete();
-        channel.close();
-        peer.close();
-      },
-      route$,
-      sendControl: (frame) => this.sendControl(channel, frame),
-      control$: controls.asObservable(),
-      lost$: lost.asObservable(),
-    };
-  }
-
-  /**
-   * Sends one control frame as JSON text.
-   * @param channel Open data channel.
-   * @param frame Frame to send.
-   */
-  private sendControl(channel: RTCDataChannel, frame: ControlFrame): void {
-    if (channel.readyState !== 'open') return;
-    channel.send(JSON.stringify(frame));
-  }
-
-  /**
-   * Sends one buffer, completing when the channel takes it or closes underfoot.
-   * @param channel Open data channel.
-   * @param data Bytes to send.
-   * @returns Observable completing when the send buffer stays low.
-   */
-  private sendData(channel: RTCDataChannel, data: ArrayBuffer): Observable<void> {
-    return new Observable<void>((subscriber) => {
-      if (channel.readyState !== 'open') {
-        subscriber.complete();
-        return;
-      }
-      const onLow = (): void => {
-        cleanup();
-        subscriber.next();
-        subscriber.complete();
-      };
-      const onClose = (): void => {
-        cleanup();
-        subscriber.complete();
-      };
-      const cleanup = (): void => {
-        channel.removeEventListener('bufferedamountlow', onLow);
-        channel.removeEventListener('close', onClose);
-      };
-      channel.send(data);
-      if (channel.bufferedAmount <= environment.transfer.bufferLow) {
-        subscriber.next();
-        subscriber.complete();
-        return;
-      }
-      channel.addEventListener('bufferedamountlow', onLow);
-      channel.addEventListener('close', onClose);
-      return cleanup;
-    });
-  }
-
-  /**
-   * Waits until the send buffer is empty or the channel closes underfoot.
-   * @param channel Open data channel.
-   * @returns Observable completing when the buffer reaches zero.
-   */
-  private drain(channel: RTCDataChannel): Observable<void> {
-    return new Observable<void>((subscriber) => {
-      if (channel.readyState !== 'open') {
-        subscriber.complete();
-        return;
-      }
-      if (channel.bufferedAmount === 0) {
-        subscriber.next();
-        subscriber.complete();
-        return;
-      }
-      channel.bufferedAmountLowThreshold = 0;
-      const onLow = (): void => {
-        channel.bufferedAmountLowThreshold = environment.transfer.bufferLow;
-        cleanup();
-        subscriber.next();
-        subscriber.complete();
-      };
-      const onClose = (): void => {
-        cleanup();
-        subscriber.complete();
-      };
-      const cleanup = (): void => {
-        channel.removeEventListener('bufferedamountlow', onLow);
-        channel.removeEventListener('close', onClose);
-      };
-      channel.addEventListener('bufferedamountlow', onLow);
-      channel.addEventListener('close', onClose);
-      return cleanup;
-    });
+    }).pipe(map(() => this.channels.wrap(channel, peer)));
   }
 
   /**
