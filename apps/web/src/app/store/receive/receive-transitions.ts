@@ -1,6 +1,7 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import { lossErrorTag } from '@web/core/mappings/loss-error-tag.mapping';
 import type { SignalLoss } from '@web/shared/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
@@ -80,13 +81,6 @@ const freshProgress: ReceiveProgress = { received: 0, total: 0, route: 'direct' 
  * @returns Failed status carrying the tag.
  */
 export const failed = (error: ReceiveErrorTag): ReceiveStatus => ({ _tag: 'Failed', error });
-
-/** Store tag for each reason the signaling connection ends. */
-export const lossErrorTag = {
-  'peer-left': 'peer-lost',
-  'room-expired': 'room-expired',
-  'relay-lost': 'connection-lost',
-} satisfies Record<SignalLoss, ReceiveErrorTag>;
 
 /**
  * Fails a status that is still running.

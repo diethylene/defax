@@ -2,6 +2,7 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import { lossErrorTag } from '@web/core/mappings/loss-error-tag.mapping';
 import type { SignalLoss } from '@web/shared/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
@@ -78,13 +79,6 @@ export type SendStatus =
  * @returns Failed status carrying the tag.
  */
 export const failed = (error: SendErrorTag): SendStatus => ({ _tag: 'Failed', error });
-
-/** Store tag for each reason the signaling connection ends. */
-export const lossErrorTag = {
-  'peer-left': 'peer-lost',
-  'room-expired': 'room-expired',
-  'relay-lost': 'connection-lost',
-} satisfies Record<SignalLoss, SendErrorTag>;
 
 /**
  * Fails a status that is still running.
