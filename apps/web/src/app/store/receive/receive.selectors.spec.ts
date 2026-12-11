@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { receiveErrorCopy, selectReceiveErrorCopy } from './receive.selectors';
-import type { ReceiveErrorTag, ReceiveStatus } from './receive-transitions';
-
-const failed = (error: ReceiveErrorTag): ReceiveStatus => ({ _tag: 'Failed', error });
+import { failed } from './receive-transitions';
 
 describe('selectReceiveErrorCopy', () => {
   describe('success', () => {
