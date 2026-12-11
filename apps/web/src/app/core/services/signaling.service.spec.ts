@@ -85,7 +85,7 @@ describe('SignalingService connectionLost$', () => {
       const peer = new BroadcastChannel(`room-${session.roomId}`);
       peer.postMessage({ type: 'error', code: 'peer-failed' });
 
-      await expect(lost).resolves.toBe('peer-left');
+      await expect(lost).resolves.toBe('peer-lost');
 
       peer.close();
       signaling.close();

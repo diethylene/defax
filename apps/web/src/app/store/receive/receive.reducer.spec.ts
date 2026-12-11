@@ -254,7 +254,7 @@ describe('receiveFeature.reducer', () => {
         fc.property(fc.constantFrom(...activeReceives), (state) => {
           const next = receiveFeature.reducer(
             state,
-            ReceiveActions.connectionLost({ reason: 'peer-left' }),
+            ReceiveActions.connectionLost({ reason: 'peer-lost' }),
           );
 
           expect(next.status).toEqual({ _tag: 'Failed', error: 'peer-lost' });
@@ -282,7 +282,7 @@ describe('receiveFeature.reducer', () => {
         fc.property(fc.constantFrom(...activeReceives), (state) => {
           const next = receiveFeature.reducer(
             state,
-            ReceiveActions.connectionLost({ reason: 'relay-lost' }),
+            ReceiveActions.connectionLost({ reason: 'connection-lost' }),
           );
 
           expect(next.status).toEqual({ _tag: 'Failed', error: 'connection-lost' });
@@ -295,7 +295,7 @@ describe('receiveFeature.reducer', () => {
       fc.assert(
         fc.property(
           fc.constantFrom(...inactiveReceives),
-          fc.constantFrom('peer-left', 'room-expired', 'relay-lost'),
+          fc.constantFrom('peer-lost', 'room-expired', 'connection-lost'),
           (state, reason) => {
             const next = receiveFeature.reducer(state, ReceiveActions.connectionLost({ reason }));
 

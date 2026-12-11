@@ -11,11 +11,11 @@ import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import { map, Observable, Subject, Subscription, switchMap, throwError, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import { idleAfter } from '../../shared/utils/idle-after.util';
 import { parseSignalMessage, type SignalMessage } from '../../shared/utils/signal-message.util';
 import { websocketBaseFrom } from '../../shared/utils/websocket-base.util';
 import { RoomsApiService } from '../api/rooms-api.service';
+import type { SignalLoss } from '../types/signal-loss.type';
 import type { IdlePhase, Phase } from '../types/transport-phase.type';
 import { SignalTransport } from './signal-transport.service';
 import type { TransportSocket } from './web-socket-constructor.token';
@@ -229,7 +229,7 @@ export class ServerTransport extends SignalTransport {
     this.failOpen(error);
     this.rejectJoin(error);
     this.phase = IDLE;
-    this.report('relay-lost');
+    this.report('connection-lost');
   }
 
   /** Enters a room, where a loss of the relay or the peer becomes reportable. */
@@ -239,7 +239,7 @@ export class ServerTransport extends SignalTransport {
     keepalive.add(timer(0, RELAY_KEEPALIVE.pingMs).subscribe(() => this.ping()));
     keepalive.add(
       this.frames.pipe(idleAfter(RELAY_KEEPALIVE.staleMs)).subscribe(() => {
-        this.report('relay-lost');
+        this.report('connection-lost');
       }),
     );
     this.keepalive = keepalive;
@@ -299,7 +299,7 @@ export class ServerTransport extends SignalTransport {
   private handleError(code: ErrorCode): void {
     this.rejectJoin(new Error(code));
     Match.value(code).pipe(
-      Match.when('peer-failed', () => this.report('peer-left')),
+      Match.when('peer-failed', () => this.report('peer-lost')),
       Match.when('room-expired', () => this.report('room-expired')),
       Match.orElse(() => undefined),
     );

@@ -159,7 +159,7 @@ describe('BroadcastChannelTransport lost$', () => {
 
       window.dispatchEvent(new Event('pagehide'));
 
-      await expect(lost).resolves.toBe('peer-left');
+      await expect(lost).resolves.toBe('peer-lost');
     });
   });
 

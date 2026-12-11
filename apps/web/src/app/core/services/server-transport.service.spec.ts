@@ -8,10 +8,10 @@ import { type Sid, sidFromBytes } from '@contract/signal/sid.model';
 import * as Result from 'effect/Result';
 import { firstValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import { RoomsApiService } from '../api/rooms-api.service';
 import type { RoomsApiError } from '../api/rooms-api-errors.model';
 import { RoomsRequestFailed } from '../api/rooms-api-errors.model';
+import type { SignalLoss } from '../types/signal-loss.type';
 import { ServerTransport } from './server-transport.service';
 import { FakeWebSocket } from './web-socket.fake';
 import { WEB_SOCKET_CONSTRUCTOR } from './web-socket-constructor.token';
@@ -252,7 +252,7 @@ describe('ServerTransport lost$', () => {
 
       socket.receive({ type: 'error', code: 'peer-failed' });
 
-      expect(losses).toEqual(['peer-left']);
+      expect(losses).toEqual(['peer-lost']);
     });
 
     it('reports room-expired when the relay expires the room', async () => {
@@ -272,7 +272,7 @@ describe('ServerTransport lost$', () => {
 
       socket.closeFromRelay();
 
-      expect(losses).toEqual(['relay-lost']);
+      expect(losses).toEqual(['connection-lost']);
     });
 
     it('reports relay-lost when the relay socket errors', async () => {
@@ -281,7 +281,7 @@ describe('ServerTransport lost$', () => {
 
       socket.fail();
 
-      expect(losses).toEqual(['relay-lost']);
+      expect(losses).toEqual(['connection-lost']);
     });
   });
 
@@ -292,7 +292,7 @@ describe('ServerTransport lost$', () => {
 
       await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.staleMs);
 
-      expect(losses).toEqual(['relay-lost']);
+      expect(losses).toEqual(['connection-lost']);
     });
 
     it('keeps the room alive while frames keep arriving', async () => {
@@ -314,7 +314,7 @@ describe('ServerTransport lost$', () => {
       socket.receive({ type: 'error', code: 'room-expired' });
       socket.closeFromRelay();
 
-      expect(losses).toEqual(['peer-left']);
+      expect(losses).toEqual(['peer-lost']);
     });
 
     it('reports nothing after the transport closes', async () => {
@@ -409,7 +409,7 @@ describe('ServerTransport keepalive', () => {
       socket.receive({ type: 'error', code: 'peer-failed' });
       await vi.advanceTimersByTimeAsync(RELAY_KEEPALIVE.pingMs * 3);
 
-      expect(losses).toEqual(['peer-left']);
+      expect(losses).toEqual(['peer-lost']);
       expect(pingsOf(socket)).toBe(1);
     });
   });

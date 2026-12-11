@@ -10,8 +10,8 @@ import { Store } from '@ngrx/store';
 import { HashService } from '@web/core/services/hash.service';
 import { SignalingService } from '@web/core/services/signaling.service';
 import { TransferService } from '@web/core/services/transfer.service';
+import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import { IdentityService } from '@web/shared/services/identity.service';
-import type { SignalLoss } from '@web/shared/types/signal-loss.type';
 import { firstValueFrom, type Observable, of, Subject, take, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { SendActions } from './send.actions';
@@ -270,14 +270,14 @@ describe('sendConnectionLost$', () => {
         3,
       );
 
-      losses.next('peer-left');
+      losses.next('peer-lost');
       losses.next('room-expired');
-      losses.next('relay-lost');
+      losses.next('connection-lost');
 
       await expect(emitted).resolves.toEqual([
-        SendActions.connectionLost({ reason: 'peer-left' }),
+        SendActions.connectionLost({ reason: 'peer-lost' }),
         SendActions.connectionLost({ reason: 'room-expired' }),
-        SendActions.connectionLost({ reason: 'relay-lost' }),
+        SendActions.connectionLost({ reason: 'connection-lost' }),
       ]);
     });
   });

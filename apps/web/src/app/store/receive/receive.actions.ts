@@ -2,7 +2,7 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
-import type { SignalLoss } from '@web/shared/types/signal-loss.type';
+import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import type { ReceiveErrorTag } from './receive-transitions';
 
 /** Everything that can happen to the receive slice. */

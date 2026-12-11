@@ -4,7 +4,7 @@ import type { Identity } from '@contract/signal/identity.model';
 import { provideEffects } from '@ngrx/effects';
 import { provideStore, Store } from '@ngrx/store';
 import { SignalingService } from '@web/core/services/signaling.service';
-import type { SignalLoss } from '@web/shared/types/signal-loss.type';
+import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import { EMPTY, filter, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ReceiveActions } from './receive.actions';
@@ -102,10 +102,10 @@ describe('connectionLost$', () => {
 
       const emitted = firstValueFrom(TestBed.runInInjectionContext(connectionLost$).pipe(take(1)));
 
-      losses.next('relay-lost');
+      losses.next('connection-lost');
 
       await expect(emitted).resolves.toEqual(
-        ReceiveActions.connectionLost({ reason: 'relay-lost' }),
+        ReceiveActions.connectionLost({ reason: 'connection-lost' }),
       );
     });
   });

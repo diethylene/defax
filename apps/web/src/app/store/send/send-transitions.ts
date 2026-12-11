@@ -3,7 +3,7 @@ import type { Identity } from '@contract/signal/identity.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import { lossErrorTag } from '@web/core/mappings/loss-error-tag.mapping';
-import type { SignalLoss } from '@web/shared/types/signal-loss.type';
+import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
