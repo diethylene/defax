@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Accept, VerifyResult } from '@contract/signal/payload.model';
+import type { ControlFrame } from '@contract/channel/control-frame.model';
+import { Accept } from '@contract/signal/payload.model';
 import * as Match from 'effect/Match';
 import {
   catchError,
@@ -15,15 +16,17 @@ import {
   last,
   map,
   merge,
-  type Observable,
+  Observable,
   of,
+  race,
   range,
   scan,
   share,
   switchMap,
   take,
   takeUntil,
-  tap,
+  takeWhile,
+  timer,
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { decodeJson } from '../../shared/utils/decode-json.util';
@@ -42,6 +45,16 @@ const ceilingByRoute = {
   direct: Number.POSITIVE_INFINITY,
   relay: environment.transfer.relayThrottleBytesPerSecond,
 } satisfies Record<TransferRoute, number>;
+
+/** A control frame carrying the receiver's verdict. */
+type VerdictFrame = Extract<ControlFrame, { type: 'verify-result' }>;
+
+/**
+ * Tells whether a control frame carries the receiver's verdict.
+ * @param frame Control frame received from the peer.
+ * @returns True for a verdict frame.
+ */
+const isVerdict = (frame: ControlFrame): frame is VerdictFrame => frame.type === 'verify-result';
 
 /** Moves file bytes over a WebRTC data channel. */
 @Injectable({ providedIn: 'root' })
@@ -99,12 +112,14 @@ export class TransferService {
   private streamOut(file: File): Observable<TransferEvent> {
     return this.webrtc.openInitiator().pipe(
       switchMap((channel) => {
-        const transfer$ = concat(
+        const sent$ = concat(
           this.sendChunks(file, channel),
           channel.drain().pipe(ignoreElements()),
-          of<TransferEvent>({ type: 'complete' }).pipe(tap(() => channel.close())),
-          this.awaitVerification(),
-        ).pipe(
+          of<TransferEvent>({ type: 'complete' }),
+          this.awaitVerdict(channel),
+        );
+        const transfer$ = sent$.pipe(
+          failOnLoss(channel),
           finalize(() => channel.close()),
           share(),
         );
@@ -143,18 +158,19 @@ export class TransferService {
   }
 
   /**
-   * Waits for the receiver's verdict on the file digest.
+   * Waits for the receiver's verdict on the data channel.
+   * @param channel Open data channel carrying the verdict.
    * @returns Observable of verified or failed events.
    */
-  private awaitVerification(): Observable<TransferEvent> {
-    return this.signaling
-      .receiveSealed('verify-result', (json) => decodeJson(VerifyResult, json))
-      .pipe(
-        map(
-          (result): TransferEvent =>
-            result.ok ? { type: 'verified' } : { type: 'failed', error: 'verification-failed' },
-        ),
-      );
+  private awaitVerdict(channel: RtcChannel): Observable<TransferEvent> {
+    return channel.control$.pipe(
+      filter(isVerdict),
+      take(1),
+      map(
+        (verdict): TransferEvent =>
+          verdict.ok ? { type: 'verified' } : { type: 'failed', error: 'verification-failed' },
+      ),
+    );
   }
 
   /**
@@ -167,7 +183,14 @@ export class TransferService {
       this.sendAccept();
       return this.webrtc.openResponder().pipe(
         switchMap((channel) => {
-          const transfer$ = concat(this.receiveChunks(channel), this.verifyAndFinish(input)).pipe(
+          const received$ = concat(
+            this.receiveChunks(channel, input.metadata.size),
+            this.verifyAndFinish(input, channel),
+          );
+          const transfer$ = concat(
+            received$.pipe(failOnLoss(channel)),
+            this.awaitPeerClose(channel),
+          ).pipe(
             finalize(() => channel.close()),
             share(),
           );
@@ -181,34 +204,48 @@ export class TransferService {
   }
 
   /**
-   * Stores incoming chunks, reporting the running total.
+   * Keeps the channel open until the sender closes it or it stays idle.
+   * @param channel Open data channel that carried the verdict.
+   * @returns Observable completing once the channel is done.
+   */
+  private awaitPeerClose(channel: RtcChannel): Observable<never> {
+    return race(channel.lost$, timer(environment.timeouts.idle)).pipe(ignoreElements());
+  }
+
+  /**
+   * Stores incoming chunks until the received bytes reach the announced size.
    * @param channel Open data channel.
+   * @param total Bytes the sender announced.
    * @returns Observable of progress events.
    */
-  private receiveChunks(channel: RtcChannel): Observable<TransferEvent> {
-    return channel.messages$.pipe(
-      concatMap((chunk) => this.storage.storeChunk(chunk).pipe(map(() => chunk.byteLength))),
-      scan((received, byteLength) => received + byteLength, 0),
-      map(
-        (received): TransferEvent => ({
-          type: 'progress',
-          transferred: received,
-        }),
-      ),
-    );
+  private receiveChunks(channel: RtcChannel, total: number): Observable<TransferEvent> {
+    return total === 0
+      ? EMPTY
+      : channel.messages$.pipe(
+          concatMap((chunk) => this.storage.storeChunk(chunk).pipe(map(() => chunk.byteLength))),
+          scan((received, byteLength) => received + byteLength, 0),
+          takeWhile((received) => received < total, true),
+          map(
+            (received): TransferEvent => ({
+              type: 'progress',
+              transferred: received,
+            }),
+          ),
+        );
   }
 
   /**
    * Assembles the stored chunks and verifies the result.
    * @param input Metadata and digest the sender announced.
+   * @param channel Open data channel the verdict travels on.
    * @returns Observable of complete, verified or failed events.
    */
-  private verifyAndFinish(input: ReceiveRequest): Observable<TransferEvent> {
+  private verifyAndFinish(input: ReceiveRequest, channel: RtcChannel): Observable<TransferEvent> {
     return concat(
       of<TransferEvent>({ type: 'complete' }),
       this.storage
         .assemble(input.metadata.mime)
-        .pipe(switchMap((blob) => this.hashAndCompare(blob, input))),
+        .pipe(switchMap((blob) => this.hashAndCompare(blob, input, channel))),
     );
   }
 
@@ -216,9 +253,14 @@ export class TransferService {
    * Hashes the assembled file and compares it with the announced digest.
    * @param blob Assembled file contents.
    * @param input Metadata and digest the sender announced.
+   * @param channel Open data channel the verdict travels on.
    * @returns Observable of verified or failed events.
    */
-  private hashAndCompare(blob: Blob, input: ReceiveRequest): Observable<TransferEvent> {
+  private hashAndCompare(
+    blob: Blob,
+    input: ReceiveRequest,
+    channel: RtcChannel,
+  ): Observable<TransferEvent> {
     const file = new File([blob], input.metadata.name, {
       type: input.metadata.mime,
       lastModified: input.metadata.lastModified,
@@ -233,27 +275,29 @@ export class TransferService {
           }),
         ),
       ),
-      switchMap((digest) => this.finishAfterVerify(digest, input, blob)),
+      switchMap((digest) => this.finishAfterVerify(digest, input, blob, channel)),
     );
   }
 
   /**
-   * Downloads the file when it matches and tells the sender the verdict.
+   * Downloads the file when it matches and sends the sender the verdict.
    * @param digest Digest computed from the assembled file.
    * @param input Metadata and digest the sender announced.
    * @param blob Assembled file contents.
+   * @param channel Open data channel the verdict travels on.
    * @returns Observable of the verified or failed event.
    */
   private finishAfterVerify(
     digest: string,
     input: ReceiveRequest,
     blob: Blob,
+    channel: RtcChannel,
   ): Observable<TransferEvent> {
     const ok = digest === input.digest;
     if (ok) {
       this.storage.download(blob, input.metadata.name);
     }
-    this.sendVerifyResult(ok);
+    channel.sendControl({ type: 'verify-result', ok });
     return of<TransferEvent>(
       ok ? { type: 'verified' } : { type: 'failed', error: 'verification-failed' },
     );
@@ -263,17 +307,6 @@ export class TransferService {
   private sendAccept(): void {
     this.signaling
       .sendSealed('accept', {})
-      .pipe(catchError(() => EMPTY))
-      .subscribe();
-  }
-
-  /**
-   * Sends the verification verdict to the sender, dropping failures.
-   * @param ok Whether the assembled file matched the announced digest.
-   */
-  private sendVerifyResult(ok: boolean): void {
-    this.signaling
-      .sendSealed('verify-result', { ok })
       .pipe(catchError(() => EMPTY))
       .subscribe();
   }
@@ -299,6 +332,26 @@ const routeEventsOf = (
     ),
     map((route): TransferEvent => ({ type: 'route', route })),
   );
+
+/**
+ * Fails the stream with peer-lost when the channel is lost before it settles.
+ * @param channel Open data channel whose loss ends the transfer.
+ * @returns Operator emitting the failure and completing on loss.
+ */
+const failOnLoss =
+  (channel: RtcChannel) =>
+  (source: Observable<TransferEvent>): Observable<TransferEvent> =>
+    new Observable<TransferEvent>((subscriber) => {
+      const loss = channel.lost$.subscribe(() => {
+        subscriber.next({ type: 'failed', error: 'peer-lost' });
+        subscriber.complete();
+      });
+      const work = source.subscribe(subscriber);
+      return () => {
+        work.unsubscribe();
+        loss.unsubscribe();
+      };
+    });
 
 /**
  * Tells whether the origin has room for the incoming file.
