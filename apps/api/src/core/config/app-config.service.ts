@@ -2,6 +2,7 @@ import * as Config from 'effect/Config';
 import * as Context from 'effect/Context';
 import * as Duration from 'effect/Duration';
 import * as Layer from 'effect/Layer';
+import { roomConfig } from './room-config.constant';
 
 /**
  * Splits a comma-separated origin allowlist, dropping empty entries.
@@ -36,6 +37,11 @@ export class AppConfig extends Context.Service<
       /** Credential lifetime in seconds, clamped to Cloudflare's 48 hour maximum. */
       readonly ttlSeconds: number;
     };
+    /** Room Durable Object settings. */
+    readonly room: {
+      /** Lifetime of a room in milliseconds. */
+      readonly ttlMs: number;
+    };
     /** Browser access settings. */
     readonly cors: {
       /**
@@ -58,6 +64,7 @@ export class AppConfig extends Context.Service<
       apiToken: Config.String('TURN_KEY_API_TOKEN').pipe(Config.withDefault('')),
       ttlSeconds: Config.Int('TURN_CREDENTIAL_TTL').pipe(Config.withDefault(86_400)),
     }),
+    room: roomConfig,
     cors: Config.all({
       allowedOrigins: Config.String('ALLOWED_ORIGIN').pipe(
         Config.withDefault('*'),
