@@ -67,6 +67,14 @@ export class FakeWebSocket implements TransportSocket {
     this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(data) }));
   }
 
+  /**
+   * Delivers one frame exactly as the relay wrote it.
+   * @param data Frame text.
+   */
+  receiveText(data: string): void {
+    this.onmessage?.(new MessageEvent('message', { data }));
+  }
+
   /** Fails the connection as the browser would. */
   fail(): void {
     this.onerror?.(new Event('error'));

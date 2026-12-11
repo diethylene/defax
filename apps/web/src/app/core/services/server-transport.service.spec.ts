@@ -6,7 +6,9 @@ import { roomIdFromValue } from '@contract/signal/room-id.model';
 import { type Sid, sidFromBytes } from '@contract/signal/sid.model';
 import * as Result from 'effect/Result';
 import { firstValueFrom, of } from 'rxjs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { environment } from '../../../environments/environment';
+import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import { RoomsApiService } from '../api/rooms-api.service';
 import type { RoomsApiError } from '../api/rooms-api-errors.model';
 import { RoomsRequestFailed } from '../api/rooms-api-errors.model';
@@ -81,6 +83,25 @@ beforeEach(() => {
   FakeWebSocket.reset();
   TestBed.resetTestingModule();
 });
+
+/**
+ * Collects every loss the transport reports.
+ * @param transport Transport to watch.
+ * @returns The list the reported losses land in.
+ */
+const lossesOf = (transport: ServerTransport): SignalLoss[] => {
+  const losses: SignalLoss[] = [];
+  transport.lost$.subscribe((loss) => losses.push(loss));
+  return losses;
+};
+
+/**
+ * Counts the keepalive frames a socket received.
+ * @param socket Socket the transport wrote to.
+ * @returns Number of raw ping frames.
+ */
+const pingsOf = (socket: FakeWebSocket): number =>
+  socket.sent.filter((frame) => frame === 'ping').length;
 
 describe('ServerTransport createRoom', () => {
   describe('success', () => {
@@ -211,6 +232,185 @@ describe('ServerTransport messages$', () => {
       socket.receive({ type: 'nope' });
 
       expect(received).toEqual([]);
+    });
+  });
+});
+
+describe('ServerTransport lost$', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  describe('success', () => {
+    it('reports peer-left when the relay says the peer failed', async () => {
+      const { transport, socket } = await hostTransport();
+      const losses = lossesOf(transport);
+
+      socket.receive({ type: 'error', code: 'peer-failed' });
+
+      expect(losses).toEqual(['peer-left']);
+    });
+
+    it('reports room-expired when the relay expires the room', async () => {
+      const { transport, socket } = await hostTransport();
+      const losses = lossesOf(transport);
+
+      socket.receive({ type: 'error', code: 'room-expired' });
+
+      expect(losses).toEqual(['room-expired']);
+    });
+
+    it('reports relay-lost when the relay closes a joined socket', async () => {
+      const { transport, socket, joined } = await guestTransport();
+      socket.receive({ type: 'joined', sid: hostSid });
+      await joined;
+      const losses = lossesOf(transport);
+
+      socket.closeFromRelay();
+
+      expect(losses).toEqual(['relay-lost']);
+    });
+
+    it('reports relay-lost when the relay socket errors', async () => {
+      const { transport, socket } = await hostTransport();
+      const losses = lossesOf(transport);
+
+      socket.fail();
+
+      expect(losses).toEqual(['relay-lost']);
+    });
+  });
+
+  describe('invariants', () => {
+    it('reports relay-lost when no frame arrives within relayIdle', async () => {
+      const { transport } = await hostTransport();
+      const losses = lossesOf(transport);
+
+      await vi.advanceTimersByTimeAsync(environment.timeouts.relayIdle);
+
+      expect(losses).toEqual(['relay-lost']);
+    });
+
+    it('keeps the room alive while frames keep arriving', async () => {
+      const { transport, socket } = await hostTransport();
+      const losses = lossesOf(transport);
+
+      await vi.advanceTimersByTimeAsync(environment.timeouts.relayIdle - 1);
+      socket.receiveText('pong');
+      await vi.advanceTimersByTimeAsync(environment.timeouts.relayIdle - 1);
+
+      expect(losses).toEqual([]);
+    });
+
+    it('reports one loss per room however many arrive', async () => {
+      const { transport, socket } = await hostTransport();
+      const losses = lossesOf(transport);
+
+      socket.receive({ type: 'error', code: 'peer-failed' });
+      socket.receive({ type: 'error', code: 'room-expired' });
+      socket.closeFromRelay();
+
+      expect(losses).toEqual(['peer-left']);
+    });
+
+    it('reports nothing after the transport closes', async () => {
+      const { transport, socket } = await hostTransport();
+      const losses = lossesOf(transport);
+
+      transport.close();
+      socket.receive({ type: 'error', code: 'peer-failed' });
+      socket.closeFromRelay();
+
+      expect(losses).toEqual([]);
+    });
+
+    it('rejects the join instead of reporting a loss when peer-failed arrives early', async () => {
+      const { transport, socket, joined } = await guestTransport();
+      const losses = lossesOf(transport);
+
+      socket.receive({ type: 'error', code: 'peer-failed' });
+
+      await expect(joined).rejects.toThrow('peer-failed');
+      expect(losses).toEqual([]);
+    });
+  });
+});
+
+describe('ServerTransport keepalive', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  describe('success', () => {
+    it('pings on entering the room and every relayHeartbeat after', async () => {
+      const { socket } = await hostTransport();
+
+      await vi.advanceTimersByTimeAsync(1);
+      const onEntry = pingsOf(socket);
+      await vi.advanceTimersByTimeAsync(environment.timeouts.relayHeartbeat);
+
+      expect(onEntry).toBe(1);
+      expect(pingsOf(socket)).toBe(2);
+    });
+
+    it('pings once a guest join resolves', async () => {
+      const { socket, joined } = await guestTransport();
+
+      socket.receive({ type: 'joined', sid: hostSid });
+      await joined;
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(pingsOf(socket)).toBe(1);
+    });
+  });
+
+  describe('invariants', () => {
+    it('sends ping as raw text', async () => {
+      const { socket } = await hostTransport();
+
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(socket.sent.at(-1)).toBe('ping');
+    });
+
+    it('keeps pong out of the inbound message stream', async () => {
+      const { transport, socket } = await hostTransport();
+      const received: unknown[] = [];
+      transport.messages$.subscribe((message) => received.push(message));
+
+      socket.receiveText('pong');
+
+      expect(received).toEqual([]);
+    });
+
+    it('stops pinging after the transport closes', async () => {
+      const { transport, socket } = await hostTransport();
+      await vi.advanceTimersByTimeAsync(1);
+
+      transport.close();
+      await vi.advanceTimersByTimeAsync(environment.timeouts.relayHeartbeat * 2);
+
+      expect(pingsOf(socket)).toBe(1);
+    });
+
+    it('stops pinging after a loss', async () => {
+      const { transport, socket } = await hostTransport();
+      const losses = lossesOf(transport);
+      await vi.advanceTimersByTimeAsync(1);
+
+      socket.receive({ type: 'error', code: 'peer-failed' });
+      await vi.advanceTimersByTimeAsync(environment.timeouts.relayHeartbeat * 3);
+
+      expect(losses).toEqual(['peer-left']);
+      expect(pingsOf(socket)).toBe(1);
     });
   });
 });
