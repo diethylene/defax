@@ -1,4 +1,5 @@
 import { ProblemDetails } from '@contract/http/problem-details.model';
+import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
 import * as Schema from 'effect/Schema';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Room, type RoomEnv } from './room';
@@ -74,7 +75,7 @@ describe('Room', () => {
 
       await room.webSocketMessage(
         responder as unknown as WebSocket,
-        JSON.stringify({ type: 'join', protocol: 1 }),
+        JSON.stringify({ type: 'join', protocol: PROTOCOL_VERSION }),
       );
       expect(initiator.sent).toEqual([JSON.stringify({ type: 'peer-joined' })]);
       expect(responder.sent).toEqual([JSON.stringify({ type: 'joined', sid })]);
@@ -210,7 +211,7 @@ describe('Room', () => {
       const responder = socketFor(state, 'responder');
       await room.webSocketMessage(
         responder as unknown as WebSocket,
-        JSON.stringify({ type: 'join', protocol: 1 }),
+        JSON.stringify({ type: 'join', protocol: PROTOCOL_VERSION }),
       );
 
       await room.alarm();
