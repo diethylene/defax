@@ -31,6 +31,7 @@ describe('ControlFrame', () => {
             expect(Result.isFailure(decode({ type }))).toBe(true);
           },
         ),
+        { seed: 42 },
       );
     });
 
@@ -39,6 +40,7 @@ describe('ControlFrame', () => {
         fc.property(fc.constantFrom(null, 0, 1, 'true', 'false'), (ok) => {
           expect(Result.isFailure(decode({ type: 'verify-result', ok }))).toBe(true);
         }),
+        { seed: 42 },
       );
     });
 
