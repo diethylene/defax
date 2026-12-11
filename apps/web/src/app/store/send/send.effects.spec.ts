@@ -8,8 +8,8 @@ import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { HashService } from '@web/core/services/hash.service';
+import { SendTransferService } from '@web/core/services/send-transfer.service';
 import { SignalingService } from '@web/core/services/signaling.service';
-import { TransferService } from '@web/core/services/transfer.service';
 import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import { IdentityService } from '@web/shared/services/identity.service';
 import { firstValueFrom, type Observable, of, Subject, take, throwError, toArray } from 'rxjs';
@@ -195,7 +195,7 @@ describe('sendStartTransfer$', () => {
   });
 
   const transferOf = (events: Observable<unknown>): Provider => ({
-    provide: TransferService,
+    provide: SendTransferService,
     useValue: { send: () => events },
   });
 

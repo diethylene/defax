@@ -18,8 +18,8 @@ import {
 } from 'rxjs';
 import { createRouteToPhaseEffect } from '../../core/effects/route-to-phase.effect';
 import { HashService } from '../../core/services/hash.service';
+import { SendTransferService } from '../../core/services/send-transfer.service';
 import { SignalingService } from '../../core/services/signaling.service';
-import { TransferService } from '../../core/services/transfer.service';
 import type { TransferErrorTag } from '../../core/types/transfer-event.type';
 import {
   type TransferEventActionSink,
@@ -193,7 +193,7 @@ export const sendFileHash$ = createEffect(
 
 /** Starts the transfer once both peers confirmed the sas. */
 export const sendStartTransfer$ = createEffect(
-  (actions$ = inject(Actions), store = inject(Store), transfer = inject(TransferService)) =>
+  (actions$ = inject(Actions), store = inject(Store), transfer = inject(SendTransferService)) =>
     actions$.pipe(
       ofType(SendActions.sasComputed),
       withLatestFrom(store.select(selectSendStatus)),
