@@ -38,6 +38,7 @@ import type { SendErrorTag, SendStatus } from './send-transitions';
 const sendErrorFor = {
   'storage-full': 'transfer-failed',
   'verification-failed': 'verification-failed',
+  'peer-lost': 'peer-lost',
 } satisfies Record<TransferErrorTag, SendErrorTag>;
 
 /** Send actions each transfer event becomes. */

@@ -12,8 +12,9 @@ import type { RoomCreated } from '@contract/signal/room-created.model';
 import { type RoomId, randomRoomId } from '@contract/signal/room-id.model';
 import { randomSid, type Sid } from '@contract/signal/sid.model';
 import * as Match from 'effect/Match';
-import { Observable, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of, Subject } from 'rxjs';
 import { SignalTransport } from '../../shared/interfaces/signal-transport';
+import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import { parseSignalMessage } from '../../shared/utils/signal-message.util';
 import type { HostPhase, IdlePhase, Phase } from '../types/transport-phase.type';
@@ -44,6 +45,8 @@ export class BroadcastChannelTransport extends SignalTransport {
   private readonly messages = new Subject<SignalMessage>();
   /** Observable view of the outbound message stream. */
   override readonly messages$ = this.messages.asObservable();
+  /** Loss of the peer tab after entering a room. */
+  override readonly lost$: Observable<SignalLoss> = EMPTY;
 
   /** Open channel resource, or null before opening and after close. */
   private channel: BroadcastChannel | null = null;

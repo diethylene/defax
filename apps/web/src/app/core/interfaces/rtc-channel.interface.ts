@@ -1,3 +1,4 @@
+import type { ControlFrame } from '@contract/channel/control-frame.model';
 import type { Observable } from 'rxjs';
 import type { TransferRoute } from './transfer.interface';
 
@@ -13,6 +14,12 @@ export interface RtcChannel {
   close(): void;
   /** Live path the bytes travel; emits the current route and re-emits on change. */
   readonly route$: Observable<TransferRoute>;
+  /** Sends one control frame as JSON text. */
+  sendControl(frame: ControlFrame): void;
+  /** Decoded control frames from the peer, heartbeats excluded. */
+  readonly control$: Observable<ControlFrame>;
+  /** Emits once when the peer stops answering, the connection fails, or the channel closes unasked. */
+  readonly lost$: Observable<void>;
 }
 
 /** Holds ICE candidates until the peer has a remote description. */

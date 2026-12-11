@@ -10,7 +10,10 @@ export type ReceiveErrorTag =
   | 'transfer-failed'
   | 'verification-failed'
   | 'storage-full'
-  | 'missing-metadata';
+  | 'missing-metadata'
+  | 'peer-lost'
+  | 'connection-lost'
+  | 'room-expired';
 
 /** Bytes received so far and how the file is travelling. */
 export interface ReceiveProgress {

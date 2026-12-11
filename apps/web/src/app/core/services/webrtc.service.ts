@@ -14,6 +14,7 @@ import {
   fromEvent,
   map,
   merge,
+  NEVER,
   Observable,
   of,
   ReplaySubject,
@@ -293,6 +294,9 @@ export class WebRtcService {
         peer.close();
       },
       route$,
+      sendControl: () => undefined,
+      control$: EMPTY,
+      lost$: NEVER,
     };
   }
 

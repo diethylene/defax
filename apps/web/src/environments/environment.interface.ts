@@ -24,6 +24,14 @@ export interface Environment {
     readonly connect: number;
     /** Milliseconds an API request runs before it is abandoned. */
     readonly request: number;
+    /** Milliseconds between heartbeat frames on the data channel. */
+    readonly heartbeat: number;
+    /** Milliseconds without any data-channel frame before the peer counts as lost. */
+    readonly idle: number;
+    /** Milliseconds between keepalive pings on the relay socket. */
+    readonly relayHeartbeat: number;
+    /** Milliseconds without any relay frame before the relay counts as lost. */
+    readonly relayIdle: number;
   };
   /** Presentation timings distinct from protocol tuning. */
   readonly ui: {

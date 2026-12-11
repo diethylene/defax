@@ -7,9 +7,10 @@ import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
-import { map, Observable, Subject, switchMap, throwError } from 'rxjs';
+import { EMPTY, map, Observable, Subject, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { SignalTransport } from '../../shared/interfaces/signal-transport';
+import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import { parseSignalMessage, type SignalMessage } from '../../shared/utils/signal-message.util';
 import { websocketBaseFrom } from '../../shared/utils/websocket-base.util';
 import { RoomsApiService } from '../api/rooms-api.service';
@@ -66,6 +67,8 @@ export class ServerTransport extends SignalTransport {
   private readonly messages = new Subject<SignalMessage>();
   /** Observable view of the inbound message stream. */
   override readonly messages$ = this.messages.asObservable();
+  /** Losses of the peer, the room, or the relay after entering a room. */
+  override readonly lost$: Observable<SignalLoss> = EMPTY;
   /** Open socket, or null outside a room. */
   private socket: TransportSocket | null = null;
   /** Callbacks waiting for the current socket to open. */

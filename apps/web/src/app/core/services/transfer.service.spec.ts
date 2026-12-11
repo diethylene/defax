@@ -1,6 +1,7 @@
 import { Injector } from '@angular/core';
+import type { ControlFrame } from '@contract/channel/control-frame.model';
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
-import { EMPTY, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import type { RtcChannel } from '../interfaces/rtc-channel.interface';
 import type { TransferRoute } from '../interfaces/transfer.interface';
@@ -48,6 +49,9 @@ const silentChannel = (): RtcChannel => ({
   drain: () => of(undefined),
   close: () => undefined,
   route$: new Subject<TransferRoute>(),
+  sendControl: () => undefined,
+  control$: new Subject<ControlFrame>(),
+  lost$: NEVER,
 });
 
 /**

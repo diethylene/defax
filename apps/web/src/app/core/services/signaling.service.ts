@@ -25,6 +25,7 @@ import {
   tap,
 } from 'rxjs';
 import { SignalTransport } from '../../shared/interfaces/signal-transport';
+import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import { open, seal } from '../../shared/utils/aead.util';
 import { decodeJson } from '../../shared/utils/decode-json.util';
 import { generatePassword } from '../../shared/utils/password.util';
@@ -72,6 +73,8 @@ export class SignalingService {
   readonly peerDisconnected$ = this.disconnect$.asObservable();
   /** Digests the peer computed for the file it is sending. */
   readonly peerFileHash$ = this.fileHash$.asObservable();
+  /** Losses reported while a connection is open; silent after close(). */
+  readonly connectionLost$: Observable<SignalLoss> = EMPTY;
 
   /** Forwards the peer's disconnect notice and file digest. */
   constructor() {

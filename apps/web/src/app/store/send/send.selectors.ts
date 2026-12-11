@@ -55,6 +55,19 @@ export const sendErrorCopy = {
     detail:
       "The receiver's copy didn't match yours, so it can't be trusted. Start over to send it again.",
   },
+  'peer-lost': {
+    message: 'The other device disconnected',
+    detail:
+      'It closed the page or lost its connection before the transfer finished. Start over when both devices are ready.',
+  },
+  'connection-lost': {
+    message: 'This device lost its connection',
+    detail: 'The connection to the server dropped. Check your network, then start over.',
+  },
+  'room-expired': {
+    message: 'The session expired',
+    detail: 'Nobody joined before the code expired. Start over to get a new code.',
+  },
 } satisfies Record<SendErrorTag, TransferErrorCopy>;
 
 /** Copy for the current send failure, or undefined when there is none. */

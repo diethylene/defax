@@ -17,7 +17,10 @@ export type SendErrorTag =
   | 'hash-failed'
   | 'room-failed'
   | 'transfer-failed'
-  | 'verification-failed';
+  | 'verification-failed'
+  | 'peer-lost'
+  | 'connection-lost'
+  | 'room-expired';
 
 /** Everything the sender knows once the receiver is matched. */
 interface MatchedSend {
