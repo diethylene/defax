@@ -338,6 +338,31 @@ describe('ServerTransport lost$', () => {
       expect(losses).toEqual([]);
     });
   });
+
+  describe('regressions', () => {
+    it('reports a loss in the room entered after a close', async () => {
+      const transport = transportWith(Result.succeed(room));
+      const losses = lossesOf(transport);
+      const first = firstValueFrom(transport.createRoom());
+      const firstSocket = await socketAfterConnect();
+      firstSocket.open();
+      await first;
+
+      firstSocket.receive({ type: 'error', code: 'peer-failed' });
+      expect(losses).toEqual(['peer-lost']);
+
+      transport.close();
+      const second = firstValueFrom(transport.createRoom());
+      const secondSocket = await socketAfterConnect();
+      secondSocket.open();
+      await second;
+
+      secondSocket.receive({ type: 'error', code: 'peer-failed' });
+      firstSocket.receive({ type: 'error', code: 'peer-failed' });
+
+      expect(losses).toEqual(['peer-lost', 'peer-lost']);
+    });
+  });
 });
 
 describe('ServerTransport keepalive', () => {

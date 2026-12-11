@@ -9,13 +9,12 @@ import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
-import { map, Observable, Subject, Subscription, switchMap, throwError, timer } from 'rxjs';
+import { map, Observable, Subject, switchMap, throwError, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { idleAfter } from '../../shared/utils/idle-after.util';
 import { parseSignalMessage, type SignalMessage } from '../../shared/utils/signal-message.util';
 import { websocketBaseFrom } from '../../shared/utils/websocket-base.util';
 import { RoomsApiService } from '../api/rooms-api.service';
-import type { SignalLoss } from '../types/signal-loss.type';
 import type { IdlePhase, Phase } from '../types/transport-phase.type';
 import { SignalTransport } from './signal-transport.service';
 import type { TransportSocket } from './web-socket-constructor.token';
@@ -76,20 +75,14 @@ export class ServerTransport extends SignalTransport {
   private readonly messages = new Subject<SignalMessage>();
   /** Observable view of the inbound message stream. */
   override readonly messages$ = this.messages.asObservable();
-  /** Inbound frames of the open socket, raw ones included. */
+  /** Inbound frames of the open socket, the relay's raw answers included. */
   private readonly frames = new Subject<void>();
-  /** Room-level losses of the peer, the room, or the relay. */
-  private readonly losses = new Subject<SignalLoss>();
-  /** Observable view of the room-level loss stream. */
-  override readonly lost$ = this.losses.asObservable();
   /** Open socket, or null outside a room. */
   private socket: TransportSocket | null = null;
   /** Callbacks waiting for the current socket to open. */
   private pendingOpen: PendingOpen | null = null;
   /** Current lifecycle phase. */
   private phase: Phase = IDLE;
-  /** Relay keepalive of the current room, or null when no room is entered. */
-  private keepalive: Subscription | null = null;
 
   /** Notes every inbound frame and forwards the valid messages. */
   private readonly onMessage = (event: MessageEvent): void => {
@@ -232,33 +225,15 @@ export class ServerTransport extends SignalTransport {
     this.report('connection-lost');
   }
 
-  /** Enters a room, where a loss of the relay or the peer becomes reportable. */
-  private enterRoom(): void {
-    this.leaveRoom();
-    const keepalive = new Subscription();
-    keepalive.add(timer(0, RELAY_KEEPALIVE.pingMs).subscribe(() => this.ping()));
-    keepalive.add(
-      this.frames.pipe(idleAfter(RELAY_KEEPALIVE.staleMs)).subscribe(() => {
-        this.report('connection-lost');
-      }),
-    );
-    this.keepalive = keepalive;
-  }
-
-  /** Leaves the room and stops its keepalive. */
-  private leaveRoom(): void {
-    this.keepalive?.unsubscribe();
-    this.keepalive = null;
-  }
-
   /**
-   * Reports the first loss of this room and stops the keepalive.
-   * @param loss Loss to report.
+   * Enters the room of the open socket and keeps its relay keepalive running.
    */
-  private report(loss: SignalLoss): void {
-    if (!this.keepalive) return;
-    this.leaveRoom();
-    this.losses.next(loss);
+  protected override enterRoom(): void {
+    super.enterRoom();
+    this.roomScoped(timer(0, RELAY_KEEPALIVE.pingMs)).subscribe(() => this.ping());
+    this.roomScoped(this.frames.pipe(idleAfter(RELAY_KEEPALIVE.staleMs))).subscribe(() =>
+      this.report('connection-lost'),
+    );
   }
 
   /** Writes one keepalive frame the relay answers without waking the room. */

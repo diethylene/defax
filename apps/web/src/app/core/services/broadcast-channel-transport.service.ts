@@ -14,10 +14,9 @@ import type { RoomCreated } from '@contract/signal/room-created.model';
 import { type RoomId, randomRoomId } from '@contract/signal/room-id.model';
 import { randomSid, type Sid } from '@contract/signal/sid.model';
 import * as Match from 'effect/Match';
-import { Observable, of, Subject } from 'rxjs';
+import { filter, fromEvent, Observable, of, Subject, switchMap } from 'rxjs';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import { parseSignalMessage } from '../../shared/utils/signal-message.util';
-import type { SignalLoss } from '../types/signal-loss.type';
 import type { HostPhase, IdlePhase, Phase } from '../types/transport-phase.type';
 import { SignalTransport } from './signal-transport.service';
 
@@ -40,6 +39,9 @@ const OCCUPANCY = {
  */
 const occupancyOf = (phase: HostPhase): Occupancy => OCCUPANCY[phase._tag];
 
+/** Window that owns the page. */
+type PageWindow = NonNullable<Document['defaultView']>;
+
 /** In-browser transport exchanging messages over a BroadcastChannel. */
 @Injectable()
 export class BroadcastChannelTransport extends SignalTransport {
@@ -47,16 +49,15 @@ export class BroadcastChannelTransport extends SignalTransport {
   private readonly messages = new Subject<SignalMessage>();
   /** Observable view of the outbound message stream. */
   override readonly messages$ = this.messages.asObservable();
-  /** Room-level losses of the peer. */
-  private readonly losses = new Subject<SignalLoss>();
-  /** Observable view of the room-level loss stream. */
-  override readonly lost$ = this.losses.asObservable();
   /** Window that owns the page, or null when it has none. */
   private readonly view = inject(DOCUMENT).defaultView;
+  /** Hides of the page hosting the room. */
+  private readonly pageHides$ = of(this.view).pipe(
+    filter((view): view is PageWindow => view !== null),
+    switchMap((view) => fromEvent(view, 'pagehide')),
+  );
   /** Open channel resource, or null before opening and after close. */
   private channel: BroadcastChannel | null = null;
-  /** Detaches the page teardown listener, or null when no room is entered. */
-  private teardown: (() => void) | null = null;
   /** Current lifecycle phase. */
   private phase: Phase = IDLE;
 
@@ -277,28 +278,9 @@ export class BroadcastChannelTransport extends SignalTransport {
     this.channel?.postMessage(message);
   }
 
-  /** Enters a room, where the peer's loss becomes reportable. */
-  private enterRoom(): void {
-    this.leaveRoom();
-    this.view?.addEventListener('pagehide', this.onPageHide);
-    this.teardown = () => {
-      this.view?.removeEventListener('pagehide', this.onPageHide);
-    };
-  }
-
-  /** Leaves the room and stops watching for the page teardown. */
-  private leaveRoom(): void {
-    this.teardown?.();
-    this.teardown = null;
-  }
-
-  /**
-   * Reports the first loss of this room and leaves it.
-   * @param loss Loss to report.
-   */
-  private report(loss: SignalLoss): void {
-    if (!this.teardown) return;
-    this.leaveRoom();
-    this.losses.next(loss);
+  /** Enters a room, where the page teardown tells the other tab and its loss is reportable. */
+  protected override enterRoom(): void {
+    super.enterRoom();
+    this.roomScoped(this.pageHides$).subscribe(this.onPageHide);
   }
 }

@@ -4,6 +4,7 @@ import { randomRoomId } from '@contract/signal/room-id.model';
 import { firstValueFrom, timeout } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
+import type { SignalLoss } from '../types/signal-loss.type';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
 
 const pakeY = encodeBase64Url(new Uint8Array(32).fill(1));
@@ -20,6 +21,23 @@ const transport = (): BroadcastChannelTransport => {
   opened.push(created);
   return created;
 };
+
+/**
+ * Collects every loss the transport reports.
+ * @param transport Transport to watch.
+ * @returns The list the reported losses land in.
+ */
+const lossesOf = (transport: BroadcastChannelTransport): SignalLoss[] => {
+  const losses: SignalLoss[] = [];
+  transport.lost$.subscribe((loss) => losses.push(loss));
+  return losses;
+};
+
+/**
+ * Waits for the channel to deliver the messages sent so far.
+ * @returns A promise settled once the messages have landed.
+ */
+const delivered = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
 
 beforeEach(() => {
   TestBed.configureTestingModule({});
@@ -185,6 +203,33 @@ describe('BroadcastChannelTransport lost$', () => {
       window.dispatchEvent(new Event('pagehide'));
 
       expect(postMessage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('regressions', () => {
+    it('reports a loss in the room entered after a close', async () => {
+      const host = transport();
+      const losses = lossesOf(host);
+      const first = await firstValueFrom(host.createRoom());
+      const firstPeer = new BroadcastChannel(`room-${first.roomId}`);
+
+      firstPeer.postMessage({ type: 'error', code: 'peer-failed' });
+      await delivered();
+      expect(losses).toEqual(['peer-lost']);
+
+      host.close();
+      const second = await firstValueFrom(host.createRoom());
+      const secondPeer = new BroadcastChannel(`room-${second.roomId}`);
+
+      secondPeer.postMessage({ type: 'error', code: 'peer-failed' });
+      await delivered();
+      firstPeer.postMessage({ type: 'error', code: 'peer-failed' });
+      await delivered();
+
+      expect(losses).toEqual(['peer-lost', 'peer-lost']);
+
+      firstPeer.close();
+      secondPeer.close();
     });
   });
 });
