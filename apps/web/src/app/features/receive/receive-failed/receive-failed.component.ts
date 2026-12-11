@@ -1,25 +1,30 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { selectReceiveErrorMessage } from '@web/store/receive/receive.selectors';
+import { ReceiveActions } from '@web/store/receive/receive.actions';
+import { selectReceiveErrorCopy } from '@web/store/receive/receive.selectors';
+import { TransferFailedComponent } from '../../../core/components/transfer/transfer-failed/transfer-failed.component';
 
-/** Shows why a receive stopped. */
+/** Shows why a receive stopped and offers to start over. */
 @Component({
   selector: 'app-receive-failed',
+  imports: [TransferFailedComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="p-6">
-      <p class="text-foreground">Transfer failed</p>
-      @let message = error();
-      @if (message) {
-        <p class="mt-2 text-sm text-muted-foreground">{{ message }}</p>
-      }
-    </div>
+    @let copy = error();
+    @if (copy) {
+      <app-transfer-failed mode="receive" [error]="copy" (restart)="onRestart()" />
+    }
   `,
 })
 export class ReceiveFailedComponent {
   /** Global store. */
   private readonly store = inject(Store);
 
-  /** User-facing reason for the failure, or undefined while there is none. */
-  protected readonly error = this.store.selectSignal(selectReceiveErrorMessage);
+  /** Copy for the failure that stopped the receive, or undefined when there is none. */
+  protected readonly error = this.store.selectSignal(selectReceiveErrorCopy);
+
+  /** Starts a new receive. */
+  protected onRestart(): void {
+    this.store.dispatch(ReceiveActions.reset());
+  }
 }
