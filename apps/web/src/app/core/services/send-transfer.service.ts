@@ -13,12 +13,12 @@ import {
   type Observable,
   of,
   range,
-  scan,
   share,
   switchMap,
   take,
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { bytesUpTo } from '../../shared/utils/bytes-up-to.util';
 import { decodeJson } from '../../shared/utils/decode-json.util';
 import { paceBytesBy } from '../../shared/utils/pace-bytes-by.util';
 import type { RtcChannel } from '../interfaces/rtc-channel.interface';
@@ -117,7 +117,7 @@ export class SendTransferService {
     return chunks$.pipe(
       paceBytesBy(ceiling$),
       concatMap((bytes) => channel.send(bytes).pipe(map(() => bytes.byteLength))),
-      scan((sent, byteLength) => sent + byteLength, 0),
+      bytesUpTo(file.size),
       map((sent): TransferEvent => ({ type: 'progress', transferred: sent })),
     );
   }

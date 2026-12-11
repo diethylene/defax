@@ -15,12 +15,11 @@ import {
   type Observable,
   of,
   race,
-  scan,
   share,
   switchMap,
-  takeWhile,
   timer,
 } from 'rxjs';
+import { bytesUpTo } from '../../shared/utils/bytes-up-to.util';
 import type { ReceiveRequest } from '../interfaces/receive-request.interface';
 import type { RtcChannel } from '../interfaces/rtc-channel.interface';
 import type { TransferEvent } from '../types/transfer-event.type';
@@ -109,19 +108,16 @@ export class ReceiveTransferService {
    * @returns Observable of progress events.
    */
   private receiveChunks(channel: RtcChannel, total: number): Observable<TransferEvent> {
-    return total === 0
-      ? EMPTY
-      : channel.messages$.pipe(
-          concatMap((chunk) => this.storage.storeChunk(chunk).pipe(map(() => chunk.byteLength))),
-          scan((received, byteLength) => received + byteLength, 0),
-          takeWhile((received) => received < total, true),
-          map(
-            (received): TransferEvent => ({
-              type: 'progress',
-              transferred: received,
-            }),
-          ),
-        );
+    return channel.messages$.pipe(
+      concatMap((chunk) => this.storage.storeChunk(chunk).pipe(map(() => chunk.byteLength))),
+      bytesUpTo(total),
+      map(
+        (received): TransferEvent => ({
+          type: 'progress',
+          transferred: received,
+        }),
+      ),
+    );
   }
 
   /**
