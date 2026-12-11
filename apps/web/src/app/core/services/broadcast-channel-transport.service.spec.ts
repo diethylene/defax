@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { encodeBase64Url } from '@contract/signal/base64url.util';
 import { randomRoomId } from '@contract/signal/room-id.model';
-import { firstValueFrom, timeout } from 'rxjs';
+import { firstValueFrom, fromEvent, timeout } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { SignalLoss } from '../types/signal-loss.type';
@@ -32,12 +32,6 @@ const lossesOf = (transport: BroadcastChannelTransport): SignalLoss[] => {
   transport.lost$.subscribe((loss) => losses.push(loss));
   return losses;
 };
-
-/**
- * Waits for the channel to deliver the messages sent so far.
- * @returns A promise settled once the messages have landed.
- */
-const delivered = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 20));
 
 beforeEach(() => {
   TestBed.configureTestingModule({});
@@ -212,22 +206,30 @@ describe('BroadcastChannelTransport lost$', () => {
       const losses = lossesOf(host);
       const first = await firstValueFrom(host.createRoom());
       const firstPeer = new BroadcastChannel(`room-${first.roomId}`);
+      const firstLoss = firstValueFrom(host.lost$.pipe(timeout(500)));
 
       firstPeer.postMessage({ type: 'error', code: 'peer-failed' });
-      await delivered();
-      expect(losses).toEqual(['peer-lost']);
 
+      await expect(firstLoss).resolves.toBe('peer-lost');
       host.close();
+
       const second = await firstValueFrom(host.createRoom());
       const secondPeer = new BroadcastChannel(`room-${second.roomId}`);
+      const secondLoss = firstValueFrom(host.lost$.pipe(timeout(500)));
 
       secondPeer.postMessage({ type: 'error', code: 'peer-failed' });
-      await delivered();
-      firstPeer.postMessage({ type: 'error', code: 'peer-failed' });
-      await delivered();
+
+      await expect(secondLoss).resolves.toBe('peer-lost');
+
+      const witness = new BroadcastChannel(`room-${first.roomId}`);
+      const heard = firstValueFrom(fromEvent(firstPeer, 'message'));
+
+      witness.postMessage({ type: 'error', code: 'peer-failed' });
+      await heard;
 
       expect(losses).toEqual(['peer-lost', 'peer-lost']);
 
+      witness.close();
       firstPeer.close();
       secondPeer.close();
     });
