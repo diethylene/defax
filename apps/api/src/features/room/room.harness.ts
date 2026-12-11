@@ -115,14 +115,36 @@ export class FakeStorage {
   }
 }
 
+/** In-memory stand-in for the runtime's auto-response pair. */
+export class FakeWebSocketRequestResponsePair {
+  /** Frame the runtime answers without waking the object. */
+  readonly request: string;
+  /** Frame the runtime sends back. */
+  readonly response: string;
+
+  /**
+   * Stores the request and its response.
+   * @param request Frame the runtime answers.
+   * @param response Frame the runtime sends back.
+   */
+  constructor(request: string, response: string) {
+    this.request = request;
+    this.response = response;
+  }
+}
+
 /** In-memory Durable Object state with storage and WebSocket bookkeeping. */
 export class FakeState {
   /** Storage the room reads and writes. */
   readonly storage = new FakeStorage();
+  /** Auto-response pair the room installed, when any. */
+  autoResponse: WebSocketRequestResponsePair | null = null;
   /** Sockets accepted by the room, in acceptance order. */
   private readonly sockets: FakeWebSocket[] = [];
   /** Tags attached to each accepted socket. */
   private readonly tags = new Map<FakeWebSocket, string[]>();
+  /** Last auto-response time recorded per socket. */
+  private readonly autoResponseAt = new Map<FakeWebSocket, Date>();
 
   /**
    * Accepts a socket with the given tags.
@@ -152,11 +174,47 @@ export class FakeState {
   getTags(ws: FakeWebSocket): string[] {
     return this.tags.get(ws) ?? [];
   }
+
+  /**
+   * Records the auto-response pair the room installed.
+   * @param pair Pair the room installed, when given.
+   */
+  setWebSocketAutoResponse(pair?: WebSocketRequestResponsePair): void {
+    this.autoResponse = pair ?? null;
+  }
+
+  /**
+   * Reads when the runtime last auto-answered a socket.
+   * @param ws Socket to inspect.
+   * @returns The last auto-response time, or null when it never answered.
+   */
+  getWebSocketAutoResponseTimestamp(ws: FakeWebSocket): Date | null {
+    return this.autoResponseAt.get(ws) ?? null;
+  }
+
+  /**
+   * Sets when the runtime last auto-answered a socket.
+   * @param ws Socket to record.
+   * @param at Time of the last auto-response, or null to clear it.
+   */
+  setWebSocketAutoResponseTimestamp(ws: FakeWebSocket, at: Date | null): void {
+    if (at === null) {
+      this.autoResponseAt.delete(ws);
+      return;
+    }
+    this.autoResponseAt.set(ws, at);
+  }
 }
 
 /** Installs the fake WebSocket pair as the global the room constructs. */
 export const installWebSocketPair = (): void => {
   (globalThis as unknown as { WebSocketPair: unknown }).WebSocketPair = FakeWebSocketPair;
+};
+
+/** Installs the fake auto-response pair as the global the room constructs. */
+export const installWebSocketRequestResponsePair = (): void => {
+  const runtime = globalThis as unknown as { WebSocketRequestResponsePair: unknown };
+  runtime.WebSocketRequestResponsePair = FakeWebSocketRequestResponsePair;
 };
 
 /** Patches the global Response so an upgrade can answer with status 101 and a socket. */

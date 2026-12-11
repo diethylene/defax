@@ -17,6 +17,7 @@ import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
 import { positiveNumber } from '../../shared/utils/positive-number.util';
 import { problemResponse } from './problem-response.util';
+import { ROOM_KEEPALIVE } from './room-keepalive.constant';
 
 /** Room lifetime in milliseconds when the environment does not set one. */
 export const DEFAULT_TTL_MS = 300_000;
@@ -40,6 +41,7 @@ export class Room extends DurableObject<RoomEnv> {
   constructor(ctx: DurableObjectState, env: RoomEnv) {
     super(ctx, env);
     this.ttlMs = positiveNumber(env.ROOM_TTL_MS, DEFAULT_TTL_MS);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
   /**
@@ -90,9 +92,21 @@ export class Room extends DurableObject<RoomEnv> {
     await this.webSocketClose(ws);
   }
 
-  /** Handles the room's expiry alarm. */
+  /** Handles the room's expiry or stale-socket alarm. */
   override async alarm(): Promise<void> {
-    await this.dispatch({ _tag: 'expired' });
+    const now = Date.now();
+    const expiresAt = await this.storedExpiresAt();
+    const expired = expiresAt === null || now >= expiresAt;
+    if (expired) {
+      await this.dispatch({ _tag: 'expired' });
+      return;
+    }
+    const stale = this.staleRole(now);
+    if (stale !== null) {
+      await this.dispatch({ _tag: 'peer-disconnected', role: stale });
+      return;
+    }
+    await this.scheduleAlarm();
   }
 
   /**
@@ -105,8 +119,9 @@ export class Room extends DurableObject<RoomEnv> {
     if (!Option.isSome(decodeSid(sid))) {
       return problemResponse(400, 'Invalid sid');
     }
-    await this.ctx.storage.put({ sid, state: initialRoomState });
-    await this.ctx.storage.setAlarm(Date.now() + this.ttlMs);
+    const expiresAt = Date.now() + this.ttlMs;
+    await this.ctx.storage.put({ sid, state: initialRoomState, expiresAt });
+    await this.ctx.storage.setAlarm(expiresAt);
     return new Response(null, { status: 204 });
   }
 
@@ -133,6 +148,7 @@ export class Room extends DurableObject<RoomEnv> {
     const event: RoomEvent =
       role === 'initiator' ? { _tag: 'initiator-connected' } : { _tag: 'responder-connected' };
     await this.dispatch(event);
+    await this.scheduleAlarm();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
@@ -235,5 +251,40 @@ export class Room extends DurableObject<RoomEnv> {
    */
   private async storedSid(): Promise<string | null> {
     return (await this.ctx.storage.get<string>('sid')) ?? null;
+  }
+
+  /**
+   * Reads the room's expiry time.
+   * @returns The stored expiry, or null when the room was never initialized.
+   */
+  private async storedExpiresAt(): Promise<number | null> {
+    return (await this.ctx.storage.get<number>('expiresAt')) ?? null;
+  }
+
+  /**
+   * Arms the next alarm at expiry, sooner while both roles need a stale check.
+   */
+  private async scheduleAlarm(): Promise<void> {
+    const expiresAt = await this.storedExpiresAt();
+    if (expiresAt === null) return;
+    const bothConnected = this.occupancy().initiator && this.occupancy().responder;
+    const next = bothConnected
+      ? Math.min(expiresAt, Date.now() + ROOM_KEEPALIVE.checkMs)
+      : expiresAt;
+    await this.ctx.storage.setAlarm(next);
+  }
+
+  /**
+   * Finds a socket whose last auto-response is older than the stale window.
+   * @param now Current time in milliseconds.
+   * @returns The role holding the stale socket, or null when none is stale.
+   */
+  private staleRole(now: number): Role | null {
+    const role = (['initiator', 'responder'] as const).find((candidate) => {
+      const ws = this.socketFor(candidate);
+      const lastSeen = ws === null ? null : this.ctx.getWebSocketAutoResponseTimestamp(ws);
+      return lastSeen !== null && now - lastSeen.getTime() > ROOM_KEEPALIVE.staleMs;
+    });
+    return role ?? null;
   }
 }

@@ -1,10 +1,17 @@
 import { ProblemDetails } from '@contract/http/problem-details.model';
 import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
 import * as Schema from 'effect/Schema';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Room, type RoomEnv } from './room';
 import { sidFixture, yFixture } from './room.factory';
-import { FakeState, type FakeWebSocket, installWebSocketPair, patchResponse } from './room.harness';
+import {
+  FakeState,
+  type FakeWebSocket,
+  installWebSocketPair,
+  installWebSocketRequestResponsePair,
+  patchResponse,
+} from './room.harness';
+import { ROOM_KEEPALIVE } from './room-keepalive.constant';
 
 /**
  * Builds a room over in-memory state.
@@ -33,6 +40,8 @@ const socketFor = (state: FakeState, tag: string): FakeWebSocket => {
 const initUrl = 'http://x/rooms/r1/init';
 /** URL peers upgrade through. */
 const wsUrl = 'http://x/rooms/r1/ws';
+/** Fixed clock the keepalive tests run on. */
+const START = new Date('2026-01-01T00:00:00.000Z');
 
 /**
  * Initializes the room with a session id.
@@ -51,10 +60,32 @@ const init = (room: Room, sid: string): Promise<Response> =>
 const problemOf = async (response: Response) =>
   Schema.decodeUnknownSync(ProblemDetails)(await response.json());
 
+/**
+ * Initializes the room and admits both roles.
+ * @param room Room under test.
+ * @param state Fake state holding the sockets.
+ * @param sid Session id to store.
+ * @returns The initiator and responder sockets.
+ */
+const connectBoth = async (room: Room, state: FakeState, sid: string) => {
+  await init(room, sid);
+  await room.fetch(new Request(`${wsUrl}?sid=${sid}`));
+  await room.fetch(new Request(wsUrl));
+  return {
+    initiator: socketFor(state, 'initiator'),
+    responder: socketFor(state, 'responder'),
+  };
+};
+
 describe('Room', () => {
   beforeEach(() => {
     installWebSocketPair();
+    installWebSocketRequestResponsePair();
     patchResponse();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   describe('success', () => {
@@ -113,6 +144,13 @@ describe('Room', () => {
       await init(room, sidFixture());
       expect(state.storage.alarm).not.toBeNull();
       expect(state.storage.alarm ?? 0).toBeGreaterThan(Date.now());
+    });
+
+    it('sets the ping/pong auto-response on construction', () => {
+      const { state } = setup();
+
+      expect(state.autoResponse?.request).toBe('ping');
+      expect(state.autoResponse?.response).toBe('pong');
     });
   });
 
@@ -201,23 +239,43 @@ describe('Room', () => {
     });
 
     it('kills and notifies on expiry', async () => {
-      const { state, room } = setup();
-      const sid = sidFixture();
+      vi.useFakeTimers({ now: START });
+      const { state, room } = setup({ ROOM_TTL_MS: '60000' });
+      const { initiator, responder } = await connectBoth(room, state, sidFixture());
 
-      await init(room, sid);
-      await room.fetch(new Request(`${wsUrl}?sid=${sid}`));
-      const initiator = socketFor(state, 'initiator');
-      await room.fetch(new Request(wsUrl));
-      const responder = socketFor(state, 'responder');
-      await room.webSocketMessage(
-        responder as unknown as WebSocket,
-        JSON.stringify({ type: 'join', protocol: PROTOCOL_VERSION }),
-      );
-
+      vi.setSystemTime(START.getTime() + 60_000);
       await room.alarm();
       expect(initiator.sent).toContain(JSON.stringify({ type: 'error', code: 'room-expired' }));
       expect(responder.sent).toContain(JSON.stringify({ type: 'error', code: 'room-expired' }));
       expect(state.storage.deletedAll).toBe(true);
+    });
+
+    it('keeps the room when both sockets answered recently', async () => {
+      vi.useFakeTimers({ now: START });
+      const { state, room } = setup({ ROOM_TTL_MS: '60000' });
+      const { initiator, responder } = await connectBoth(room, state, sidFixture());
+      state.setWebSocketAutoResponseTimestamp(initiator, START);
+      state.setWebSocketAutoResponseTimestamp(responder, START);
+
+      vi.setSystemTime(START.getTime() + ROOM_KEEPALIVE.checkMs);
+      await room.alarm();
+
+      expect(state.storage.deletedAll).toBe(false);
+      expect(state.storage.alarm).toBe(START.getTime() + ROOM_KEEPALIVE.checkMs * 2);
+    });
+
+    it('keeps the room when a socket never pinged', async () => {
+      vi.useFakeTimers({ now: START });
+      const { state, room } = setup({ ROOM_TTL_MS: '60000' });
+      await connectBoth(room, state, sidFixture());
+
+      vi.setSystemTime(START.getTime() + ROOM_KEEPALIVE.staleMs * 2);
+      await room.alarm();
+
+      expect(state.storage.deletedAll).toBe(false);
+      expect(state.storage.alarm).toBe(
+        START.getTime() + ROOM_KEEPALIVE.staleMs * 2 + ROOM_KEEPALIVE.checkMs,
+      );
     });
 
     it('refuses rejoin after the room ends', async () => {
@@ -231,6 +289,28 @@ describe('Room', () => {
 
       await room.webSocketClose(initiator as unknown as WebSocket);
       expect((await room.fetch(new Request(wsUrl))).status).toBe(404);
+    });
+  });
+
+  describe('regressions', () => {
+    it('kills the room and tells the survivor when a socket stops answering', async () => {
+      vi.useFakeTimers({ now: START });
+      const { state, room } = setup({ ROOM_TTL_MS: '60000' });
+      const { initiator, responder } = await connectBoth(room, state, sidFixture());
+      state.setWebSocketAutoResponseTimestamp(initiator, START);
+      state.setWebSocketAutoResponseTimestamp(
+        responder,
+        new Date(START.getTime() - ROOM_KEEPALIVE.staleMs),
+      );
+
+      vi.setSystemTime(START.getTime() + ROOM_KEEPALIVE.checkMs);
+      await room.alarm();
+
+      expect(initiator.sent).toContain(JSON.stringify({ type: 'error', code: 'peer-failed' }));
+      expect(initiator.closed).toBe(true);
+      expect(responder.closed).toBe(true);
+      expect(state.storage.deletedAll).toBe(true);
+      expect(state.storage.alarm).toBeNull();
     });
   });
 });
