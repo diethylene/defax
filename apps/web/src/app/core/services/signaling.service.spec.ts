@@ -2,7 +2,7 @@ import { Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { SignalTransport } from '../../shared/interfaces/signal-transport';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
@@ -71,5 +71,24 @@ describe('SignalingService', () => {
     expect(initiatorResult.peerIdentity).toEqual(responderIdentity);
     expect(responderResult.peerIdentity).toEqual(initiatorIdentity);
     expect(responderResult.fileInfo).toEqual(file);
+  });
+});
+
+describe('SignalingService connectionLost$', () => {
+  describe('success', () => {
+    it('forwards a loss the transport reports during the handshake', async () => {
+      const transport = broadcastTransport();
+      const signaling = createSignaling(transport);
+      const lost = firstValueFrom(signaling.connectionLost$.pipe(timeout(500)));
+
+      const session = await firstValueFrom(signaling.createSession());
+      const peer = new BroadcastChannel(`room-${session.roomId}`);
+      peer.postMessage({ type: 'error', code: 'peer-failed' });
+
+      await expect(lost).resolves.toBe('peer-left');
+
+      peer.close();
+      signaling.close();
+    });
   });
 });
