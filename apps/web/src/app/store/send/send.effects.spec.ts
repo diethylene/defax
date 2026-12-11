@@ -11,10 +11,16 @@ import { HashService } from '@web/core/services/hash.service';
 import { SignalingService } from '@web/core/services/signaling.service';
 import { TransferService } from '@web/core/services/transfer.service';
 import { IdentityService } from '@web/shared/services/identity.service';
-import { firstValueFrom, type Observable, of, throwError, toArray } from 'rxjs';
+import type { SignalLoss } from '@web/shared/types/signal-loss.type';
+import { firstValueFrom, type Observable, of, Subject, take, throwError, toArray } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { SendActions } from './send.actions';
-import { sendHashFile$, sendStartSession$, sendStartTransfer$ } from './send.effects';
+import {
+  sendConnectionLost$,
+  sendHashFile$,
+  sendStartSession$,
+  sendStartTransfer$,
+} from './send.effects';
 import { initialSendState, sendFeature } from './send.reducer';
 import type { SendStatus } from './send-transitions';
 
@@ -55,14 +61,19 @@ const readyStatus = (): SendStatus =>
   );
 
 /**
- * Runs a functional effect once and collects every action it emits.
+ * Runs a functional effect once and collects the actions it emits.
  * @param effect Effect factory to run in the injection context.
  * @param providers Providers the effect needs.
- * @returns Every action emitted before the effect completes.
+ * @param limit How many actions to collect before completing.
+ * @returns Every action collected before the effect completes.
  */
-const run = (effect: () => Observable<Action>, providers: Provider[]): Promise<Action[]> => {
+const run = (
+  effect: () => Observable<Action>,
+  providers: Provider[],
+  limit = Number.POSITIVE_INFINITY,
+): Promise<Action[]> => {
   TestBed.configureTestingModule({ providers });
-  return firstValueFrom(TestBed.runInInjectionContext(effect).pipe(toArray()));
+  return firstValueFrom(TestBed.runInInjectionContext(effect).pipe(take(limit), toArray()));
 };
 
 const actionsFor = (action: Action): Provider => ({
@@ -245,6 +256,29 @@ describe('sendStartTransfer$', () => {
       ]);
 
       expect(emitted).toEqual([]);
+    });
+  });
+});
+
+describe('sendConnectionLost$', () => {
+  describe('success', () => {
+    it('emits Connection Lost with every reason the transport reports', async () => {
+      const losses = new Subject<SignalLoss>();
+      const emitted = run(
+        sendConnectionLost$,
+        [{ provide: SignalingService, useValue: { connectionLost$: losses } }],
+        3,
+      );
+
+      losses.next('peer-left');
+      losses.next('room-expired');
+      losses.next('relay-lost');
+
+      await expect(emitted).resolves.toEqual([
+        SendActions.connectionLost({ reason: 'peer-left' }),
+        SendActions.connectionLost({ reason: 'room-expired' }),
+        SendActions.connectionLost({ reason: 'relay-lost' }),
+      ]);
     });
   });
 });

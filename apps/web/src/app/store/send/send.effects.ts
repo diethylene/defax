@@ -144,6 +144,13 @@ export const sendPeerDisconnected$ = createEffect(
   { functional: true },
 );
 
+/** Fails the send when the peer, the room, or the relay is lost. */
+export const sendConnectionLost$ = createEffect(
+  (signaling = inject(SignalingService)) =>
+    signaling.connectionLost$.pipe(map((reason) => SendActions.connectionLost({ reason }))),
+  { functional: true },
+);
+
 /** Hashes the chosen file and reports progress. */
 export const sendHashFile$ = createEffect(
   (actions$ = inject(Actions), hashService = inject(HashService)) =>
@@ -224,6 +231,7 @@ export const sendEffects = {
   sendCloseRoom$,
   sendDisconnect$,
   sendPeerDisconnected$,
+  sendConnectionLost$,
   sendHashFile$,
   sendFileHash$,
   sendStartTransfer$,

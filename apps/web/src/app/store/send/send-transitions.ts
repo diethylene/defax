@@ -2,6 +2,7 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import type { SignalLoss } from '@web/shared/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
@@ -70,6 +71,41 @@ export type SendStatus =
     } & MatchedSend &
       TransferProgress & { readonly durationMs: number })
   | { readonly _tag: 'Failed'; readonly error: SendErrorTag };
+
+/**
+ * Builds a failed status.
+ * @param error Why the send stopped.
+ * @returns Failed status carrying the tag.
+ */
+export const failed = (error: SendErrorTag): SendStatus => ({ _tag: 'Failed', error });
+
+/** Store tag for each reason the signaling connection ends. */
+export const lossErrorTag = {
+  'peer-left': 'peer-lost',
+  'room-expired': 'room-expired',
+  'relay-lost': 'connection-lost',
+} satisfies Record<SignalLoss, SendErrorTag>;
+
+/**
+ * Fails a status that is still running.
+ * @param status Current send status.
+ * @param error Why the send stopped.
+ * @returns Failed status, or the status unchanged once it finished or never started.
+ */
+export const withFailure = (status: SendStatus, error: SendErrorTag): SendStatus =>
+  Match.value(status).pipe(
+    Match.tag('AwaitingPeer', 'SasConfirm', 'Transferring', 'Verifying', () => failed(error)),
+    Match.orElse(() => status),
+  );
+
+/**
+ * Fails a running status when the peer, the room, or the relay is lost.
+ * @param status Current send status.
+ * @param reason Why the signaling connection ended.
+ * @returns Failed status with the mapped tag, or the status unchanged.
+ */
+export const withLoss = (status: SendStatus, reason: SignalLoss): SendStatus =>
+  withFailure(status, lossErrorTag[reason]);
 
 /**
  * Applies a hash update to every status that carries a hash.
