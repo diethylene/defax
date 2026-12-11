@@ -1,4 +1,6 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
+import type { ErrorCode } from '@contract/signal/error-code.model';
 import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
 import {
   admit,
@@ -12,7 +14,7 @@ import type { RoomCreated } from '@contract/signal/room-created.model';
 import { type RoomId, randomRoomId } from '@contract/signal/room-id.model';
 import { randomSid, type Sid } from '@contract/signal/sid.model';
 import * as Match from 'effect/Match';
-import { EMPTY, Observable, of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { SignalTransport } from '../../shared/interfaces/signal-transport';
 import type { SignalLoss } from '../../shared/types/signal-loss.type';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
@@ -45,13 +47,23 @@ export class BroadcastChannelTransport extends SignalTransport {
   private readonly messages = new Subject<SignalMessage>();
   /** Observable view of the outbound message stream. */
   override readonly messages$ = this.messages.asObservable();
-  /** Loss of the peer tab after entering a room. */
-  override readonly lost$: Observable<SignalLoss> = EMPTY;
-
+  /** Room-level losses of the peer. */
+  private readonly losses = new Subject<SignalLoss>();
+  /** Observable view of the room-level loss stream. */
+  override readonly lost$ = this.losses.asObservable();
+  /** Window that owns the page, or null when it has none. */
+  private readonly view = inject(DOCUMENT).defaultView;
   /** Open channel resource, or null before opening and after close. */
   private channel: BroadcastChannel | null = null;
+  /** Detaches the page teardown listener, or null when no room is entered. */
+  private teardown: (() => void) | null = null;
   /** Current lifecycle phase. */
   private phase: Phase = IDLE;
+
+  /** Tells the other tab that this page went away. */
+  private readonly onPageHide = (): void => {
+    this.post({ type: 'error', code: 'peer-failed' });
+  };
 
   /** Parses inbound channel data and forwards valid messages. */
   private readonly onMessage = (event: MessageEvent): void => {
@@ -71,6 +83,7 @@ export class BroadcastChannelTransport extends SignalTransport {
     this.phase = { _tag: 'host-waiting', sid };
     const roomId = randomRoomId();
     this.openChannel(roomId);
+    this.enterRoom();
     return of({ roomId, sid });
   }
 
@@ -107,6 +120,7 @@ export class BroadcastChannelTransport extends SignalTransport {
 
   /** Closes the channel, rejects a pending join, and resets to idle. */
   override close(): void {
+    this.leaveRoom();
     if (this.channel) {
       this.channel.removeEventListener('message', this.onMessage);
       this.channel.close();
@@ -138,7 +152,19 @@ export class BroadcastChannelTransport extends SignalTransport {
     Match.value(message).pipe(
       Match.when({ type: 'join' }, (join) => this.handleJoin(join)),
       Match.when({ type: 'joined' }, (joined) => this.resolveJoin(joined.sid)),
-      Match.when({ type: 'error' }, (error) => this.rejectJoin(new Error(error.code))),
+      Match.when({ type: 'error' }, (error) => this.handleError(error.code)),
+      Match.orElse(() => undefined),
+    );
+  }
+
+  /**
+   * Settles a pending join with the error, or reports the loss it names.
+   * @param code Relay error code.
+   */
+  private handleError(code: ErrorCode): void {
+    this.rejectJoin(new Error(code));
+    Match.value(code).pipe(
+      Match.when('peer-failed', () => this.report('peer-left')),
       Match.orElse(() => undefined),
     );
   }
@@ -223,6 +249,7 @@ export class BroadcastChannelTransport extends SignalTransport {
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.resolve(sid);
         this.phase = { _tag: 'guest-settled' };
+        this.enterRoom();
       }),
       Match.orElse(() => undefined),
     );
@@ -248,5 +275,30 @@ export class BroadcastChannelTransport extends SignalTransport {
    */
   private post(message: SignalMessage): void {
     this.channel?.postMessage(message);
+  }
+
+  /** Enters a room, where the peer's loss becomes reportable. */
+  private enterRoom(): void {
+    this.leaveRoom();
+    this.view?.addEventListener('pagehide', this.onPageHide);
+    this.teardown = () => {
+      this.view?.removeEventListener('pagehide', this.onPageHide);
+    };
+  }
+
+  /** Leaves the room and stops watching for the page teardown. */
+  private leaveRoom(): void {
+    this.teardown?.();
+    this.teardown = null;
+  }
+
+  /**
+   * Reports the first loss of this room and leaves it.
+   * @param loss Loss to report.
+   */
+  private report(loss: SignalLoss): void {
+    if (!this.teardown) return;
+    this.leaveRoom();
+    this.losses.next(loss);
   }
 }

@@ -1,7 +1,9 @@
 import { Injector } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { firstValueFrom } from 'rxjs';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { SignalTransport } from '../../shared/interfaces/signal-transport';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
 import { HandshakeService } from './handshake.service';
@@ -39,10 +41,21 @@ const createSignaling = (transport: SignalTransport): SignalingService => {
   }).get(SignalingService);
 };
 
+/**
+ * Builds a transport inside the testing injection context.
+ * @returns A fresh transport.
+ */
+const broadcastTransport = (): BroadcastChannelTransport =>
+  TestBed.runInInjectionContext(() => new BroadcastChannelTransport());
+
+beforeEach(() => {
+  TestBed.configureTestingModule({});
+});
+
 describe('SignalingService', () => {
   it('establishes a connection and exchanges peer info', async () => {
-    const initiatorTransport = new BroadcastChannelTransport();
-    const responderTransport = new BroadcastChannelTransport();
+    const initiatorTransport = broadcastTransport();
+    const responderTransport = broadcastTransport();
     const initiator = createSignaling(initiatorTransport);
     const responder = createSignaling(responderTransport);
 

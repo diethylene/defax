@@ -1,8 +1,16 @@
+import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { open, seal } from '../../shared/utils/aead.util';
 import type { HandshakeResult } from '../interfaces/handshake.interface';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
 import { HandshakeService } from './handshake.service';
+
+/**
+ * Builds a transport inside the testing injection context.
+ * @returns A fresh transport.
+ */
+const transport = (): BroadcastChannelTransport =>
+  TestBed.runInInjectionContext(() => new BroadcastChannelTransport());
 
 const runHandshakePair = async (
   initiatorPassword: string,
@@ -11,8 +19,8 @@ const runHandshakePair = async (
   initiatorResult: HandshakeResult;
   responderResult: HandshakeResult;
 }> => {
-  const initiatorTransport = new BroadcastChannelTransport();
-  const responderTransport = new BroadcastChannelTransport();
+  const initiatorTransport = transport();
+  const responderTransport = transport();
   const initiator = new HandshakeService();
   const responder = new HandshakeService();
 
@@ -30,6 +38,10 @@ const runHandshakePair = async (
 
   return { initiatorResult, responderResult };
 };
+
+beforeEach(() => {
+  TestBed.configureTestingModule({});
+});
 
 describe('HandshakeService', () => {
   it('derives the same sas and room id on both sides', async () => {
