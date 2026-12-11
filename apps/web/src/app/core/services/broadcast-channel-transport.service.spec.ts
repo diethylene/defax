@@ -162,7 +162,7 @@ describe('BroadcastChannelTransport lost$', () => {
       expect(postMessage).toHaveBeenCalledWith({ type: 'error', code: 'peer-failed' });
     });
 
-    it('reports peer-left when the other tab hides', async () => {
+    it('reports peer-lost when the other tab hides', async () => {
       const host = transport();
       const guest = transport();
       const room = await firstValueFrom(host.createRoom());

@@ -246,7 +246,7 @@ describe('ServerTransport lost$', () => {
   });
 
   describe('success', () => {
-    it('reports peer-left when the relay says the peer failed', async () => {
+    it('reports peer-lost when the relay says the peer failed', async () => {
       const { transport, socket } = await hostTransport();
       const losses = lossesOf(transport);
 
@@ -264,7 +264,7 @@ describe('ServerTransport lost$', () => {
       expect(losses).toEqual(['room-expired']);
     });
 
-    it('reports relay-lost when the relay closes a joined socket', async () => {
+    it('reports connection-lost when the relay closes a joined socket', async () => {
       const { transport, socket, joined } = await guestTransport();
       socket.receive({ type: 'joined', sid: hostSid });
       await joined;
@@ -275,7 +275,7 @@ describe('ServerTransport lost$', () => {
       expect(losses).toEqual(['connection-lost']);
     });
 
-    it('reports relay-lost when the relay socket errors', async () => {
+    it('reports connection-lost when the relay socket errors', async () => {
       const { transport, socket } = await hostTransport();
       const losses = lossesOf(transport);
 
@@ -286,7 +286,7 @@ describe('ServerTransport lost$', () => {
   });
 
   describe('invariants', () => {
-    it('reports relay-lost when no frame arrives within the stale window', async () => {
+    it('reports connection-lost when no frame arrives within the stale window', async () => {
       const { transport } = await hostTransport();
       const losses = lossesOf(transport);
 
