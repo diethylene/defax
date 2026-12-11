@@ -1,8 +1,9 @@
 import { ProblemDetails } from '@contract/http/problem-details.model';
 import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
+import { RELAY_KEEPALIVE } from '@contract/signal/relay-keepalive.constant';
 import * as Schema from 'effect/Schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Room, type RoomEnv } from './room';
+import { Room } from './room';
 import { sidFixture, yFixture } from './room.factory';
 import {
   FakeState,
@@ -11,14 +12,13 @@ import {
   installWebSocketRequestResponsePair,
   patchResponse,
 } from './room.harness';
-import { ROOM_KEEPALIVE } from './room-keepalive.constant';
 
 /**
  * Builds a room over in-memory state.
- * @param env Environment bindings for the room.
+ * @param env Bindings the room reads its config from.
  * @returns The fake state and the room under test.
  */
-const setup = (env: RoomEnv = {}) => {
+const setup = (env: unknown = {}) => {
   const state = new FakeState();
   const room = new Room(state as unknown as DurableObjectState, env);
   return { state, room };
@@ -257,11 +257,11 @@ describe('Room', () => {
       state.setWebSocketAutoResponseTimestamp(initiator, START);
       state.setWebSocketAutoResponseTimestamp(responder, START);
 
-      vi.setSystemTime(START.getTime() + ROOM_KEEPALIVE.checkMs);
+      vi.setSystemTime(START.getTime() + RELAY_KEEPALIVE.checkMs);
       await room.alarm();
 
       expect(state.storage.deletedAll).toBe(false);
-      expect(state.storage.alarm).toBe(START.getTime() + ROOM_KEEPALIVE.checkMs * 2);
+      expect(state.storage.alarm).toBe(START.getTime() + RELAY_KEEPALIVE.checkMs * 2);
     });
 
     it('keeps the room when a socket never pinged', async () => {
@@ -269,12 +269,12 @@ describe('Room', () => {
       const { state, room } = setup({ ROOM_TTL_MS: '60000' });
       await connectBoth(room, state, sidFixture());
 
-      vi.setSystemTime(START.getTime() + ROOM_KEEPALIVE.staleMs * 2);
+      vi.setSystemTime(START.getTime() + RELAY_KEEPALIVE.staleMs * 2);
       await room.alarm();
 
       expect(state.storage.deletedAll).toBe(false);
       expect(state.storage.alarm).toBe(
-        START.getTime() + ROOM_KEEPALIVE.staleMs * 2 + ROOM_KEEPALIVE.checkMs,
+        START.getTime() + RELAY_KEEPALIVE.staleMs * 2 + RELAY_KEEPALIVE.checkMs,
       );
     });
 
@@ -300,10 +300,10 @@ describe('Room', () => {
       state.setWebSocketAutoResponseTimestamp(initiator, START);
       state.setWebSocketAutoResponseTimestamp(
         responder,
-        new Date(START.getTime() - ROOM_KEEPALIVE.staleMs),
+        new Date(START.getTime() - RELAY_KEEPALIVE.staleMs),
       );
 
-      vi.setSystemTime(START.getTime() + ROOM_KEEPALIVE.checkMs);
+      vi.setSystemTime(START.getTime() + RELAY_KEEPALIVE.checkMs);
       await room.alarm();
 
       expect(initiator.sent).toContain(JSON.stringify({ type: 'error', code: 'peer-failed' }));

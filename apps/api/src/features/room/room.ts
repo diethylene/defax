@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
+import { roomConfigFrom } from '@api/core/config/room-config.util';
 import { decodeInbound } from '@contract/signal/message.model';
+import { RELAY_KEEPALIVE } from '@contract/signal/relay-keepalive.constant';
 import type { Role } from '@contract/signal/role.type';
 import {
   admit,
@@ -15,32 +17,21 @@ import { decodeSid } from '@contract/signal/sid.model';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
-import { positiveNumber } from '../../shared/utils/positive-number.util';
 import { problemResponse } from './problem-response.util';
-import { ROOM_KEEPALIVE } from './room-keepalive.constant';
-
-/** Room lifetime in milliseconds when the environment does not set one. */
-export const DEFAULT_TTL_MS = 300_000;
-
-/** Bindings a room reads from its environment. */
-export interface RoomEnv {
-  /** Lifetime of the room in milliseconds, as a string or number. */
-  readonly ROOM_TTL_MS?: string | number;
-}
 
 /** A signaling room held by one Durable Object. */
-export class Room extends DurableObject<RoomEnv> {
+export class Room extends DurableObject<unknown> {
   /** Lifetime of the room in milliseconds. */
   private readonly ttlMs: number;
 
   /**
    * Binds the room to its Durable Object state and environment.
    * @param ctx Durable Object state.
-   * @param env Room environment bindings.
+   * @param env Bindings the room's config is parsed from.
    */
-  constructor(ctx: DurableObjectState, env: RoomEnv) {
+  constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env);
-    this.ttlMs = positiveNumber(env.ROOM_TTL_MS, DEFAULT_TTL_MS);
+    this.ttlMs = roomConfigFrom(env).ttlMs;
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
@@ -269,7 +260,7 @@ export class Room extends DurableObject<RoomEnv> {
     if (expiresAt === null) return;
     const bothConnected = this.occupancy().initiator && this.occupancy().responder;
     const next = bothConnected
-      ? Math.min(expiresAt, Date.now() + ROOM_KEEPALIVE.checkMs)
+      ? Math.min(expiresAt, Date.now() + RELAY_KEEPALIVE.checkMs)
       : expiresAt;
     await this.ctx.storage.setAlarm(next);
   }
@@ -283,7 +274,7 @@ export class Room extends DurableObject<RoomEnv> {
     const role = (['initiator', 'responder'] as const).find((candidate) => {
       const ws = this.socketFor(candidate);
       const lastSeen = ws === null ? null : this.ctx.getWebSocketAutoResponseTimestamp(ws);
-      return lastSeen !== null && now - lastSeen.getTime() > ROOM_KEEPALIVE.staleMs;
+      return lastSeen !== null && now - lastSeen.getTime() > RELAY_KEEPALIVE.staleMs;
     });
     return role ?? null;
   }
