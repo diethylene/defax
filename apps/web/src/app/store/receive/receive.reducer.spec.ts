@@ -259,6 +259,7 @@ describe('receiveFeature.reducer', () => {
 
           expect(next.status).toEqual({ _tag: 'Failed', error: 'peer-lost' });
         }),
+        { seed: 42 },
       );
     });
 
@@ -272,6 +273,7 @@ describe('receiveFeature.reducer', () => {
 
           expect(next.status).toEqual({ _tag: 'Failed', error: 'room-expired' });
         }),
+        { seed: 42 },
       );
     });
 
@@ -285,6 +287,7 @@ describe('receiveFeature.reducer', () => {
 
           expect(next.status).toEqual({ _tag: 'Failed', error: 'connection-lost' });
         }),
+        { seed: 42 },
       );
     });
 
@@ -299,6 +302,7 @@ describe('receiveFeature.reducer', () => {
             expect(next).toEqual(state);
           },
         ),
+        { seed: 42 },
       );
     });
   });
