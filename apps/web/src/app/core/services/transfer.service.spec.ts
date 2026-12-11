@@ -1,7 +1,7 @@
 import { Injector } from '@angular/core';
 import type { ControlFrame } from '@contract/channel/control-frame.model';
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
-import { NEVER, of, Subject } from 'rxjs';
+import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../environments/environment';
 import type { RtcChannel } from '../interfaces/rtc-channel.interface';
@@ -49,6 +49,8 @@ interface ChannelFake {
   readonly frames: Subject<ControlFrame>;
   /** Loss the peer or the network reports. */
   readonly lost: Subject<void>;
+  /** Closes the channel from the peer's side and reports the loss. */
+  readonly drop: () => void;
   /** Tells whether the service closed the channel. */
   readonly isClosed: () => boolean;
 }
@@ -74,9 +76,15 @@ const aChannel = (): ChannelFake => {
     messages,
     frames,
     lost,
+    drop: () => {
+      state.closed = true;
+      lost.next();
+      lost.complete();
+    },
     isClosed: () => state.closed,
     channel: {
       send: (data) => {
+        if (state.closed) return EMPTY;
         sent.push(data);
         return of(undefined);
       },
@@ -319,6 +327,26 @@ describe('TransferService', () => {
 
       expect(events).not.toContainEqual({ type: 'complete' });
       expect(storage.downloaded).toEqual([]);
+    });
+
+    it('never reports complete when the channel closes before every byte is sent', async () => {
+      const { transfer, channel } = aTransfer();
+      const events: TransferEvent[] = [];
+      const chunkSize = environment.transfer.chunkSize;
+      transfer
+        .send(new File([aChunk(chunkSize * 2)], 'report.pdf'))
+        .subscribe((event) => events.push(event));
+
+      await vi.advanceTimersByTimeAsync(0);
+      channel.drop();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(events.at(-1)).toEqual({ type: 'failed', error: 'peer-lost' });
+      expect(events).not.toContainEqual({ type: 'complete' });
+      expect(events).not.toContainEqual({ type: 'verified' });
+      expect(events.filter((event) => event.type === 'progress')).toEqual([
+        { type: 'progress', transferred: chunkSize },
+      ]);
     });
   });
 });
