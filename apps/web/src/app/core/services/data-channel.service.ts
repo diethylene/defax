@@ -14,11 +14,13 @@ import {
   merge,
   Observable,
   of,
+  ReplaySubject,
   Subject,
-  Subscription,
+  share,
   shareReplay,
   switchMap,
   take,
+  takeUntil,
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { decodeJson } from '../../shared/utils/decode-json.util';
@@ -28,6 +30,9 @@ import type { TransferRoute } from '../interfaces/transfer.interface';
 import type { DataChannelSource } from '../types/data-channel-source.type';
 import type { PeerConnectionSource } from '../types/peer-connection-source.type';
 import { routeFromStats } from '../utils/route-from-stats.util';
+
+/** A control frame carrying the receiver's verdict. */
+type VerdictFrame = Extract<ControlFrame, { type: 'verify-result' }>;
 
 /** Decodes one control frame from a string frame, ignoring undecodable text. */
 const decodeControlFrame = Option.liftThrowable((json: string) => decodeJson(ControlFrame, json));
@@ -39,6 +44,21 @@ const decodeControlFrame = Option.liftThrowable((json: string) => decodeJson(Con
  */
 const isTextFrame = (data: unknown): data is string => typeof data === 'string';
 
+/**
+ * Tells whether a data-channel frame carries bytes.
+ * @param data Frame content as the channel delivered it.
+ * @returns True for a chunk.
+ */
+const isBinaryFrame = (data: unknown): data is ArrayBuffer => data instanceof ArrayBuffer;
+
+/**
+ * Tells whether a decoded control frame carries the receiver's verdict.
+ * @param frame Decoded control frame, if the text was one.
+ * @returns True for a verdict frame.
+ */
+const isVerdict = (frame: ControlFrame | undefined): frame is VerdictFrame =>
+  frame?.type === 'verify-result';
+
 /** Owns the framing, liveness, and send path of one open data channel. */
 @Injectable({ providedIn: 'root' })
 export class DataChannelService {
@@ -49,76 +69,67 @@ export class DataChannelService {
    * @returns The channel handle.
    */
   wrap(channel: DataChannelSource, peer: PeerConnectionSource): RtcChannel {
+    /** Our own close, which must never count as the peer going away. */
+    const closing = new Subject<void>();
     channel.binaryType = 'arraybuffer';
     channel.bufferedAmountLowThreshold = environment.transfer.bufferLow;
-    const route$ = this.routeStream(peer);
-    const frames = new Subject<void>();
-    const messages = new Subject<ArrayBuffer>();
-    const controls = new Subject<ControlFrame>();
-    const lost = new Subject<void>();
-    const lifecycle = new Subscription();
-
-    /** Stops every listener and timer, and reports the channel lost once. */
-    const reportLost = (): void => {
-      if (lost.isStopped) return;
-      lost.next();
-      lost.complete();
-      lifecycle.unsubscribe();
-    };
 
     /**
-     * Emits one decodable control frame, dropping heartbeats.
-     * @param text String frame as the channel delivered it.
+     * Every inbound frame, shared from the moment the handle exists so frames
+     * that arrive before the transfer attaches are replayed to it.
      */
-    const readControl = (text: string): void => {
-      const frame = Option.getOrNull(decodeControlFrame(text));
-      if (frame?.type !== 'verify-result') return;
-      controls.next(frame);
-    };
+    const inbound$ = fromEvent<MessageEvent>(channel, 'message').pipe(
+      takeUntil(closing),
+      share({ connector: () => new ReplaySubject<MessageEvent>(), resetOnRefCountZero: false }),
+    );
 
-    /**
-     * Routes one inbound frame, counting every frame as proof of life.
-     * @param event Message event the channel delivered.
-     */
-    const readFrame = (event: MessageEvent): void => {
-      frames.next();
-      if (isTextFrame(event.data)) {
-        readControl(event.data);
-        return;
-      }
-      if (event.data instanceof ArrayBuffer) messages.next(event.data);
-    };
-
-    lifecycle.add(fromEvent<MessageEvent>(channel, 'message').subscribe(readFrame));
-    lifecycle.add(frames.pipe(idleAfter(CHANNEL_HEARTBEAT.idleMs)).subscribe(() => reportLost()));
-    lifecycle.add(
-      interval(CHANNEL_HEARTBEAT.pingMs).subscribe(() =>
-        this.sendControl(channel, { type: 'ping' }),
+    /** Emits once when the peer stops answering, the connection fails, or the channel closes unasked. */
+    const loss$ = merge(
+      inbound$.pipe(idleAfter(CHANNEL_HEARTBEAT.idleMs)),
+      fromEvent(channel, 'close'),
+      fromEvent(peer, 'connectionstatechange').pipe(
+        filter(() => peer.connectionState === 'failed'),
       ),
+    ).pipe(
+      takeUntil(closing),
+      take(1),
+      map(() => undefined),
     );
-    lifecycle.add(fromEvent(channel, 'close').subscribe(() => reportLost()));
-    lifecycle.add(
-      fromEvent(peer, 'connectionstatechange')
-        .pipe(filter(() => peer.connectionState === 'failed'))
-        .subscribe(() => reportLost()),
+
+    /** Heartbeat proving this side is still there, until the handle closes or loses the peer. */
+    const heartbeat$ = interval(CHANNEL_HEARTBEAT.pingMs).pipe(
+      map(() => this.sendControl(channel, { type: 'ping' })),
+      takeUntil(merge(loss$, closing)),
     );
+
+    // Reading the channel and pinging the peer both start here: the transfer
+    // attaches later, and `closing` or a loss ends the two.
+    merge(inbound$, heartbeat$).subscribe();
 
     return {
       send: (data) => this.sendData(channel, data),
-      messages$: messages.asObservable(),
+      messages$: inbound$.pipe(
+        // Binary frames are file chunks; text frames never reach the transfer.
+        map((event): unknown => event.data),
+        filter(isBinaryFrame),
+      ),
       drain: () => this.drain(channel),
       close: () => {
-        // The close listener goes before the channel closes, so our own close
-        // never reports the peer lost.
-        lifecycle.unsubscribe();
-        lost.complete();
+        closing.next();
+        closing.complete();
         channel.close();
         peer.close();
       },
-      route$,
+      route$: this.routeStream(peer),
       sendControl: (frame) => this.sendControl(channel, frame),
-      control$: controls.asObservable(),
-      lost$: lost.asObservable(),
+      control$: inbound$.pipe(
+        // Text frames decode here, at the boundary; anything else is dropped.
+        map((event): unknown => event.data),
+        filter(isTextFrame),
+        map((json) => Option.getOrUndefined(decodeControlFrame(json))),
+        filter(isVerdict),
+      ),
+      lost$: loss$.pipe(shareReplay({ bufferSize: 1, refCount: false })),
     };
   }
 

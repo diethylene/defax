@@ -27,29 +27,36 @@ interface Collected<T> {
  * @returns The recorder, filled as the stream emits.
  */
 const collect = <T>(source: Observable<T>): Collected<T> => {
-  const seen = { done: false, values: [] as T[] };
+  const values: T[] = [];
+  const state = { done: false };
   source.subscribe({
-    next: (value) => seen.values.push(value),
+    next: (value) => values.push(value),
     complete: () => {
-      seen.done = true;
+      state.done = true;
     },
   });
-  return { values: seen.values, isDone: () => seen.done };
+  return { values, isDone: () => state.done };
 };
 
 /** Data channel double the handle reads and writes, with the peer side exposed. */
 class FakeChannel extends EventTarget implements DataChannelSource {
+  /** Frame type the handle asked the channel to deliver. */
   binaryType: BinaryType = 'blob';
+  /** Bytes waiting to reach the peer. */
   bufferedAmount = 0;
+  /** Buffer size whose drop notifies the handle that the peer is taking bytes. */
   bufferedAmountLowThreshold = 0;
+  /** Whether the channel can still carry frames. */
   readyState: RTCDataChannelState = 'open';
   /** Frames the handle sent, in order. */
   readonly sent: (string | ArrayBuffer | Blob | ArrayBufferView)[] = [];
 
+  /** Records one outbound frame. */
   send = (data: string | ArrayBuffer | Blob | ArrayBufferView): void => {
     this.sent.push(data);
   };
 
+  /** Closes the channel and reports the close to the handle. */
   close = (): void => {
     this.readyState = 'closed';
     this.dispatchEvent(new Event('close'));
@@ -63,12 +70,15 @@ class FakeChannel extends EventTarget implements DataChannelSource {
 
 /** Peer connection double the handle reads and writes. */
 class FakePeer extends EventTarget implements PeerConnectionSource {
+  /** State the handle reads when the connection reports a change. */
   connectionState: RTCPeerConnectionState = 'connected';
   /** Tells whether the handle closed the peer. */
   isClosed = false;
 
+  /** Reports no stats, which the route reader turns into a direct route. */
   getStats = (): Promise<RTCStatsReport> => Promise.resolve(new Map<string, unknown>());
 
+  /** Records that the handle closed the peer. */
   close = (): void => {
     this.isClosed = true;
   };
@@ -220,6 +230,18 @@ describe('DataChannelService', () => {
       vi.advanceTimersByTime(CHANNEL_HEARTBEAT.pingMs * 3);
 
       expect(channel.sent.length).toBe(sentAtClose);
+    });
+  });
+
+  describe('regressions', () => {
+    it('replays a chunk the peer sent before the consumer attached', () => {
+      const { channel, handle } = aHandle();
+      channel.receive(aChunk(8));
+      channel.receive(aChunk(2));
+
+      const messages = collect(handle.messages$);
+
+      expect(messages.values.map((chunk) => chunk.byteLength)).toEqual([8, 2]);
     });
   });
 });
