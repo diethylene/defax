@@ -1,13 +1,8 @@
 import type { Environment } from './environment.interface';
+import { ENVIRONMENT_DEFAULTS } from './environment-defaults.constant';
 
 /** Settings for local development and tests. */
 export const environment: Environment = {
+  ...ENVIRONMENT_DEFAULTS,
   apiBaseUrl: '',
-  rtc: {
-    stunUrls: ['stun:stun.cloudflare.com:3478'],
-    probeStunUrls: ['stun:stun.l.google.com:19302'],
-  },
-  transfer: { chunkSize: 256 * 1024, bufferLow: 1024 * 1024, relayThrottleBytesPerSecond: 625_000 },
-  timeouts: { connect: 30_000, request: 10_000 },
-  ui: { copiedReset: 2000, sampleInterval: 1000 },
 };

@@ -1,4 +1,6 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
+import type { ErrorCode } from '@contract/signal/error-code.model';
 import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
 import {
   admit,
@@ -12,14 +14,11 @@ import type { RoomCreated } from '@contract/signal/room-created.model';
 import { type RoomId, randomRoomId } from '@contract/signal/room-id.model';
 import { randomSid, type Sid } from '@contract/signal/sid.model';
 import * as Match from 'effect/Match';
-import { Observable, of, Subject } from 'rxjs';
-import { SignalTransport } from '../../shared/interfaces/signal-transport';
+import { filter, fromEvent, Observable, of, Subject, switchMap } from 'rxjs';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import { parseSignalMessage } from '../../shared/utils/signal-message.util';
-import type { HostPhase, IdlePhase, Phase } from '../types/transport-phase.type';
-
-/** Initial phase before any room is created or joined. */
-const IDLE: IdlePhase = { _tag: 'idle' };
+import type { HostPhase } from '../types/transport-phase.type';
+import { SignalTransport } from './signal-transport.service';
 
 /** Occupancy of a room with both parties connected. */
 const FULL: Occupancy = { initiator: true, responder: true };
@@ -37,6 +36,9 @@ const OCCUPANCY = {
  */
 const occupancyOf = (phase: HostPhase): Occupancy => OCCUPANCY[phase._tag];
 
+/** Window that owns the page. */
+type PageWindow = NonNullable<Document['defaultView']>;
+
 /** In-browser transport exchanging messages over a BroadcastChannel. */
 @Injectable()
 export class BroadcastChannelTransport extends SignalTransport {
@@ -44,11 +46,20 @@ export class BroadcastChannelTransport extends SignalTransport {
   private readonly messages = new Subject<SignalMessage>();
   /** Observable view of the outbound message stream. */
   override readonly messages$ = this.messages.asObservable();
-
+  /** Window that owns the page, or null when it has none. */
+  private readonly view = inject(DOCUMENT).defaultView;
+  /** Hides of the page hosting the room. */
+  private readonly pageHides$ = of(this.view).pipe(
+    filter((view): view is PageWindow => view !== null),
+    switchMap((view) => fromEvent(view, 'pagehide')),
+  );
   /** Open channel resource, or null before opening and after close. */
   private channel: BroadcastChannel | null = null;
-  /** Current lifecycle phase. */
-  private phase: Phase = IDLE;
+
+  /** Tells the other tab that this page went away. */
+  private readonly onPageHide = (): void => {
+    this.post({ type: 'error', code: 'peer-failed' });
+  };
 
   /** Parses inbound channel data and forwards valid messages. */
   private readonly onMessage = (event: MessageEvent): void => {
@@ -65,9 +76,9 @@ export class BroadcastChannelTransport extends SignalTransport {
   override createRoom(): Observable<RoomCreated> {
     this.close();
     const sid = randomSid();
-    this.phase = { _tag: 'host-waiting', sid };
     const roomId = randomRoomId();
     this.openChannel(roomId);
+    this.moveTo({ _tag: 'host-waiting', sid });
     return of({ roomId, sid });
   }
 
@@ -80,7 +91,7 @@ export class BroadcastChannelTransport extends SignalTransport {
     this.close();
     this.openChannel(roomId);
     return new Observable<Sid>((subscriber) => {
-      this.phase = {
+      this.moveTo({
         _tag: 'guest-connecting',
         pending: {
           resolve: (sid) => {
@@ -89,7 +100,7 @@ export class BroadcastChannelTransport extends SignalTransport {
           },
           reject: (error) => subscriber.error(error),
         },
-      };
+      });
       this.post({ type: 'join', protocol: PROTOCOL_VERSION });
     });
   }
@@ -104,18 +115,13 @@ export class BroadcastChannelTransport extends SignalTransport {
 
   /** Closes the channel, rejects a pending join, and resets to idle. */
   override close(): void {
+    this.rejectJoin(new Error('Transport closed'));
+    this.leaveRoom();
     if (this.channel) {
       this.channel.removeEventListener('message', this.onMessage);
       this.channel.close();
       this.channel = null;
     }
-    Match.value(this.phase).pipe(
-      Match.when({ _tag: 'guest-connecting' }, (phase) =>
-        phase.pending.reject(new Error('Transport closed')),
-      ),
-      Match.orElse(() => undefined),
-    );
-    this.phase = IDLE;
   }
 
   /**
@@ -135,7 +141,19 @@ export class BroadcastChannelTransport extends SignalTransport {
     Match.value(message).pipe(
       Match.when({ type: 'join' }, (join) => this.handleJoin(join)),
       Match.when({ type: 'joined' }, (joined) => this.resolveJoin(joined.sid)),
-      Match.when({ type: 'error' }, (error) => this.rejectJoin(new Error(error.code))),
+      Match.when({ type: 'error' }, (error) => this.handleError(error.code)),
+      Match.orElse(() => undefined),
+    );
+  }
+
+  /**
+   * Settles a pending join with the error, or reports the loss it names.
+   * @param code Relay error code.
+   */
+  private handleError(code: ErrorCode): void {
+    this.rejectJoin(new Error(code));
+    Match.value(code).pipe(
+      Match.when('peer-failed', () => this.report('peer-lost')),
       Match.orElse(() => undefined),
     );
   }
@@ -184,7 +202,7 @@ export class BroadcastChannelTransport extends SignalTransport {
   private applyStep(phase: HostPhase, step: Step): void {
     Match.value(step).pipe(
       Match.tag('advance', (next) => {
-        this.phase = { _tag: 'host-joined', sid: phase.sid };
+        this.moveTo({ _tag: 'host-joined', sid: phase.sid });
         next.outbound.forEach((outbound) => {
           this.dispatch(outbound);
         });
@@ -219,7 +237,7 @@ export class BroadcastChannelTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.resolve(sid);
-        this.phase = { _tag: 'guest-settled' };
+        this.moveTo({ _tag: 'guest-joined' });
       }),
       Match.orElse(() => undefined),
     );
@@ -233,7 +251,7 @@ export class BroadcastChannelTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.reject(error);
-        this.phase = { _tag: 'guest-settled' };
+        this.moveTo({ _tag: 'guest-rejected' });
       }),
       Match.orElse(() => undefined),
     );
@@ -245,5 +263,10 @@ export class BroadcastChannelTransport extends SignalTransport {
    */
   private post(message: SignalMessage): void {
     this.channel?.postMessage(message);
+  }
+
+  /** Tells the other tab the page went away for as long as the room is open. */
+  protected override startRoomWatchers(): void {
+    this.roomScoped(this.pageHides$).subscribe(this.onPageHide);
   }
 }

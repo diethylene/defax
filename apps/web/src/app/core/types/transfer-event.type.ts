@@ -1,7 +1,7 @@
 import type { TransferRoute } from '../interfaces/transfer.interface';
 
 /** Why a transfer stopped, at the granularity the store reports. */
-export type TransferErrorTag = 'storage-full' | 'verification-failed';
+export type TransferErrorTag = 'storage-full' | 'verification-failed' | 'peer-lost';
 
 /** Progress and outcome of one file transfer. */
 export type TransferEvent =

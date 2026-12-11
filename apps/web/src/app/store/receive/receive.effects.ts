@@ -3,8 +3,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { type Action, Store } from '@ngrx/store';
 import { toast } from '@spartan-ng/brain/sonner';
 import { createRouteToPhaseEffect } from '@web/core/effects/route-to-phase.effect';
+import { ReceiveTransferService } from '@web/core/services/receive-transfer.service';
 import { SignalingService } from '@web/core/services/signaling.service';
-import { TransferService } from '@web/core/services/transfer.service';
 import {
   type TransferEventActionSink,
   transferEventActionFor,
@@ -50,7 +50,7 @@ const receiveSink: TransferEventActionSink = {
  * @returns Actions describing the transfer.
  */
 const receiveEvents = (
-  transfer: TransferService,
+  transfer: ReceiveTransferService,
   actions$: Observable<Action>,
   status: ReceiveStatus,
 ): Observable<Action> =>
@@ -129,6 +129,13 @@ export const peerDisconnected$ = createEffect(
   { functional: true },
 );
 
+/** Fails the receive when the peer, the room, or the relay is lost. */
+export const connectionLost$ = createEffect(
+  (signaling = inject(SignalingService)) =>
+    signaling.connectionLost$.pipe(map((reason) => ReceiveActions.connectionLost({ reason }))),
+  { functional: true },
+);
+
 /** Records the digest the sender announced. */
 export const fileHash$ = createEffect(
   (signaling = inject(SignalingService)) =>
@@ -138,7 +145,7 @@ export const fileHash$ = createEffect(
 
 /** Starts receiving once the user accepts. */
 export const startTransfer$ = createEffect(
-  (actions$ = inject(Actions), store = inject(Store), transfer = inject(TransferService)) =>
+  (actions$ = inject(Actions), store = inject(Store), transfer = inject(ReceiveTransferService)) =>
     actions$.pipe(
       ofType(ReceiveActions.accepted),
       withLatestFrom(store.select(receiveFeature.selectStatus)),

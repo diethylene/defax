@@ -10,7 +10,10 @@ export type ReceiveErrorTag =
   | 'transfer-failed'
   | 'verification-failed'
   | 'storage-full'
-  | 'missing-metadata';
+  | 'missing-metadata'
+  | 'peer-lost'
+  | 'connection-lost'
+  | 'room-expired';
 
 /** Bytes received so far and how the file is travelling. */
 export interface ReceiveProgress {
@@ -76,6 +79,18 @@ const freshProgress: ReceiveProgress = { received: 0, total: 0, route: 'direct' 
  * @returns Failed status carrying the tag.
  */
 export const failed = (error: ReceiveErrorTag): ReceiveStatus => ({ _tag: 'Failed', error });
+
+/**
+ * Fails a status that is still running.
+ * @param status Current receive status.
+ * @param error Why the receive stopped.
+ * @returns Failed status, or the status unchanged once it finished or never started.
+ */
+export const withFailure = (status: ReceiveStatus, error: ReceiveErrorTag): ReceiveStatus =>
+  Match.value(status).pipe(
+    Match.tag('Connecting', 'Confirming', 'Transferring', 'Verifying', () => failed(error)),
+    Match.orElse(() => status),
+  );
 
 /**
  * Reads the file and digest from a confirming status.

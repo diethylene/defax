@@ -27,8 +27,11 @@ describe('selectReceiveErrorCopy', () => {
 
     it('has a message and a detail for every failure tag', () => {
       expect(Object.keys(receiveErrorCopy).sort()).toEqual([
+        'connection-lost',
         'handshake-failed',
         'missing-metadata',
+        'peer-lost',
+        'room-expired',
         'storage-full',
         'transfer-failed',
         'verification-failed',

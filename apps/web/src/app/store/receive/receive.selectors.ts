@@ -30,6 +30,19 @@ export const receiveErrorCopy = {
     detail:
       "The sender didn't share the file's name, size or checksum, so it couldn't be received safely. Ask the sender to start over.",
   },
+  'peer-lost': {
+    message: 'The other device disconnected',
+    detail:
+      'It closed the page or lost its connection before the transfer finished. Start over when both devices are ready.',
+  },
+  'connection-lost': {
+    message: 'This device lost its connection',
+    detail: 'The connection to the server dropped. Check your network, then start over.',
+  },
+  'room-expired': {
+    message: 'The session expired',
+    detail: 'The transfer code ran out of time. Ask the sender for a new code.',
+  },
 } satisfies Record<ReceiveErrorTag, TransferErrorCopy>;
 
 /** Copy for the current receive failure, or undefined when there is none. */

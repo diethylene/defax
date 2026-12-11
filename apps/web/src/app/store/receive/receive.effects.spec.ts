@@ -4,10 +4,11 @@ import type { Identity } from '@contract/signal/identity.model';
 import { provideEffects } from '@ngrx/effects';
 import { provideStore, Store } from '@ngrx/store';
 import { SignalingService } from '@web/core/services/signaling.service';
-import { EMPTY, filter, firstValueFrom, of, take, throwError } from 'rxjs';
+import type { SignalLoss } from '@web/core/types/signal-loss.type';
+import { EMPTY, filter, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ReceiveActions } from './receive.actions';
-import { connect$, startTransfer$ } from './receive.effects';
+import { connect$, connectionLost$, startTransfer$ } from './receive.effects';
 import { receiveFeature } from './receive.reducer';
 import type { ReceiveStatus } from './receive-transitions';
 
@@ -87,6 +88,25 @@ describe('connect$', () => {
       TestBed.inject(Store).dispatch(ReceiveActions.codeEntered({ code: 'invalid' }));
 
       await expect(failed).resolves.toEqual({ _tag: 'Failed', error: 'handshake-failed' });
+    });
+  });
+});
+
+describe('connectionLost$', () => {
+  describe('success', () => {
+    it('emits Connection Lost with the reason the transport reports', async () => {
+      const losses = new Subject<SignalLoss>();
+      TestBed.configureTestingModule({
+        providers: [{ provide: SignalingService, useValue: { connectionLost$: losses } }],
+      });
+
+      const emitted = firstValueFrom(TestBed.runInInjectionContext(connectionLost$).pipe(take(1)));
+
+      losses.next('connection-lost');
+
+      await expect(emitted).resolves.toEqual(
+        ReceiveActions.connectionLost({ reason: 'connection-lost' }),
+      );
     });
   });
 });

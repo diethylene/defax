@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
+import type { ErrorCode } from '@contract/signal/error-code.model';
 import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
+import { RELAY_KEEPALIVE } from '@contract/signal/relay-keepalive.constant';
 import type { RoomCreated } from '@contract/signal/room-created.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { Sid } from '@contract/signal/sid.model';
@@ -7,21 +9,24 @@ import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
-import { map, Observable, Subject, switchMap, throwError } from 'rxjs';
+import { map, Observable, Subject, switchMap, throwError, timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { SignalTransport } from '../../shared/interfaces/signal-transport';
+import { idleAfter } from '../../shared/utils/idle-after.util';
 import { parseSignalMessage, type SignalMessage } from '../../shared/utils/signal-message.util';
 import { websocketBaseFrom } from '../../shared/utils/websocket-base.util';
 import { RoomsApiService } from '../api/rooms-api.service';
-import type { IdlePhase, Phase } from '../types/transport-phase.type';
+import { SignalTransport } from './signal-transport.service';
 import type { TransportSocket } from './web-socket-constructor.token';
 import { WEB_SOCKET_CONSTRUCTOR } from './web-socket-constructor.token';
 
-/** Initial phase before any room is created or joined. */
-const IDLE: IdlePhase = { _tag: 'idle' };
-
 /** Ready state of an open socket. */
 const SOCKET_OPEN = 1;
+
+/** Keepalive frame the relay answers without waking the room. */
+const PING = 'ping';
+
+/** Answer the relay writes to a keepalive frame. */
+const PONG = 'pong';
 
 /**
  * Parses a socket frame's JSON text.
@@ -66,15 +71,17 @@ export class ServerTransport extends SignalTransport {
   private readonly messages = new Subject<SignalMessage>();
   /** Observable view of the inbound message stream. */
   override readonly messages$ = this.messages.asObservable();
+  /** Inbound frames of the open socket, the relay's raw answers included. */
+  private readonly frames = new Subject<void>();
   /** Open socket, or null outside a room. */
   private socket: TransportSocket | null = null;
   /** Callbacks waiting for the current socket to open. */
   private pendingOpen: PendingOpen | null = null;
-  /** Current lifecycle phase. */
-  private phase: Phase = IDLE;
 
-  /** Parses every inbound frame and forwards the valid ones. */
+  /** Notes every inbound frame and forwards the valid messages. */
   private readonly onMessage = (event: MessageEvent): void => {
+    this.frames.next();
+    if (event.data === PONG) return;
     const message = parseSignalMessage(frameValue(event.data));
     if (!message) return;
     this.handleInbound(message);
@@ -108,7 +115,7 @@ export class ServerTransport extends SignalTransport {
       switchMap(
         () =>
           new Observable<Sid>((subscriber) => {
-            this.phase = {
+            this.moveTo({
               _tag: 'guest-connecting',
               pending: {
                 resolve: (sid) => {
@@ -117,7 +124,7 @@ export class ServerTransport extends SignalTransport {
                 },
                 reject: (error) => subscriber.error(error),
               },
-            };
+            });
             this.send({ type: 'join', protocol: PROTOCOL_VERSION });
           }),
       ),
@@ -138,10 +145,10 @@ export class ServerTransport extends SignalTransport {
   override close(): void {
     const socket = this.socket;
     this.socket = null;
+    this.rejectJoin(new Error('Transport closed'));
+    this.leaveRoom();
     if (socket) this.discard(socket);
     this.failOpen(new Error('Transport closed'));
-    this.rejectJoin(new Error('Transport closed'));
-    this.phase = IDLE;
   }
 
   /**
@@ -152,7 +159,7 @@ export class ServerTransport extends SignalTransport {
   private connectInitiator(room: RoomCreated): Observable<RoomCreated> {
     return this.openSocket(initiatorUrl(room)).pipe(
       map(() => {
-        this.phase = { _tag: 'host-waiting', sid: room.sid };
+        this.moveTo({ _tag: 'host-waiting', sid: room.sid });
         return room;
       }),
     );
@@ -206,7 +213,22 @@ export class ServerTransport extends SignalTransport {
     this.socket = null;
     this.failOpen(error);
     this.rejectJoin(error);
-    this.phase = IDLE;
+    this.report('connection-lost');
+  }
+
+  /** Keeps the relay keepalive running while the room is open. */
+  protected override startRoomWatchers(): void {
+    this.roomScoped(timer(0, RELAY_KEEPALIVE.pingMs)).subscribe(() => this.ping());
+    this.roomScoped(this.frames.pipe(idleAfter(RELAY_KEEPALIVE.staleMs))).subscribe(() =>
+      this.report('connection-lost'),
+    );
+  }
+
+  /** Writes one keepalive frame the relay answers without waking the room. */
+  private ping(): void {
+    const socket = this.socket;
+    if (socket?.readyState !== SOCKET_OPEN) return;
+    socket.send(PING);
   }
 
   /**
@@ -222,13 +244,26 @@ export class ServerTransport extends SignalTransport {
   }
 
   /**
-   * Routes a joined or error frame to the pending join.
+   * Routes a joined or error frame to the pending join or the loss watch.
    * @param message Decoded inbound frame.
    */
   private handleInbound(message: SignalMessage): void {
     Match.value(message).pipe(
       Match.when({ type: 'joined' }, (joined) => this.resolveJoin(joined.sid)),
-      Match.when({ type: 'error' }, (error) => this.rejectJoin(new Error(error.code))),
+      Match.when({ type: 'error' }, (error) => this.handleError(error.code)),
+      Match.orElse(() => undefined),
+    );
+  }
+
+  /**
+   * Settles a pending join with the error, or reports the loss it names.
+   * @param code Relay error code.
+   */
+  private handleError(code: ErrorCode): void {
+    this.rejectJoin(new Error(code));
+    Match.value(code).pipe(
+      Match.when('peer-failed', () => this.report('peer-lost')),
+      Match.when('room-expired', () => this.report('room-expired')),
       Match.orElse(() => undefined),
     );
   }
@@ -241,7 +276,7 @@ export class ServerTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.resolve(sid);
-        this.phase = { _tag: 'guest-settled' };
+        this.moveTo({ _tag: 'guest-joined' });
       }),
       Match.orElse(() => undefined),
     );
@@ -255,7 +290,7 @@ export class ServerTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.reject(error);
-        this.phase = { _tag: 'guest-settled' };
+        this.moveTo({ _tag: 'guest-rejected' });
       }),
       Match.orElse(() => undefined),
     );

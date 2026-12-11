@@ -1,5 +1,6 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { ReceiveActions } from './receive.actions';
 import { initialReceiveState, type ReceiveState, receiveFeature } from './receive.reducer';
@@ -40,6 +41,33 @@ const transferring: ReceiveState = receiveFeature.reducer(
   confirmingWithDigest,
   ReceiveActions.accepted(),
 );
+
+/** The receive once the announced total is known. */
+const started: ReceiveState = receiveFeature.reducer(
+  transferring,
+  ReceiveActions.transferStarted({ total: 12345 }),
+);
+
+/** The receive while the digest is checked. */
+const verifying: ReceiveState = receiveFeature.reducer(started, ReceiveActions.transferComplete());
+
+/** A finished receive. */
+const done: ReceiveState = receiveFeature.reducer(
+  verifying,
+  ReceiveActions.transferVerified({ elapsed: 4200 }),
+);
+
+/** A receive that already stopped. */
+const failedReceive: ReceiveState = receiveFeature.reducer(
+  connecting,
+  ReceiveActions.handshakeFailed(),
+);
+
+/** Phases a loss still ends. */
+const activeReceives = [connecting, confirming, transferring, verifying] as const;
+
+/** Phases a loss leaves alone. */
+const inactiveReceives = [initialReceiveState, done, failedReceive] as const;
 
 describe('receiveFeature.reducer', () => {
   describe('success', () => {
@@ -219,6 +247,74 @@ describe('receiveFeature.reducer', () => {
         digest,
         progress: { received: 0, total: 0, route: 'direct' },
       });
+    });
+
+    it('fails every running phase with peer-lost when the peer leaves', () => {
+      fc.assert(
+        fc.property(fc.constantFrom(...activeReceives), (state) => {
+          const next = receiveFeature.reducer(
+            state,
+            ReceiveActions.connectionLost({ reason: 'peer-lost' }),
+          );
+
+          expect(next.status).toEqual({ _tag: 'Failed', error: 'peer-lost' });
+        }),
+        { seed: 42 },
+      );
+    });
+
+    it('fails every running phase with room-expired when the room expires', () => {
+      fc.assert(
+        fc.property(fc.constantFrom(...activeReceives), (state) => {
+          const next = receiveFeature.reducer(
+            state,
+            ReceiveActions.connectionLost({ reason: 'room-expired' }),
+          );
+
+          expect(next.status).toEqual({ _tag: 'Failed', error: 'room-expired' });
+        }),
+        { seed: 42 },
+      );
+    });
+
+    it('fails every running phase with connection-lost when the relay drops', () => {
+      fc.assert(
+        fc.property(fc.constantFrom(...activeReceives), (state) => {
+          const next = receiveFeature.reducer(
+            state,
+            ReceiveActions.connectionLost({ reason: 'connection-lost' }),
+          );
+
+          expect(next.status).toEqual({ _tag: 'Failed', error: 'connection-lost' });
+        }),
+        { seed: 42 },
+      );
+    });
+
+    it('leaves Idle, Done and Failed unchanged when the connection is lost', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...inactiveReceives),
+          fc.constantFrom('peer-lost', 'room-expired', 'connection-lost'),
+          (state, reason) => {
+            const next = receiveFeature.reducer(state, ReceiveActions.connectionLost({ reason }));
+
+            expect(next).toEqual(state);
+          },
+        ),
+        { seed: 42 },
+      );
+    });
+  });
+
+  describe('regressions', () => {
+    it('ignores a peer loss that arrives after the receive reached Done', () => {
+      const next = receiveFeature.reducer(
+        done,
+        ReceiveActions.transferFailed({ error: 'peer-lost' }),
+      );
+
+      expect(next).toEqual(done);
     });
   });
 });

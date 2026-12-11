@@ -2,6 +2,7 @@ import { createFeature, createReducer, on } from '@ngrx/store';
 import { SendActions } from './send.actions';
 import {
   type SendStatus,
+  withFailure,
   withHash,
   withPassword,
   withRoom,
@@ -128,8 +129,14 @@ export const sendFeature = createFeature({
     ),
     on(
       SendActions.transferFailed,
-      (_, { error }): SendState => ({
-        status: { _tag: 'Failed', error },
+      (state, { error }): SendState => ({
+        status: withFailure(state.status, error),
+      }),
+    ),
+    on(
+      SendActions.connectionLost,
+      (state, { reason }): SendState => ({
+        status: withFailure(state.status, reason),
       }),
     ),
     on(SendActions.reset, SendActions.disconnect, () => initialSendState),

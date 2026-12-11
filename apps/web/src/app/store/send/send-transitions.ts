@@ -17,7 +17,10 @@ export type SendErrorTag =
   | 'hash-failed'
   | 'room-failed'
   | 'transfer-failed'
-  | 'verification-failed';
+  | 'verification-failed'
+  | 'peer-lost'
+  | 'connection-lost'
+  | 'room-expired';
 
 /** Everything the sender knows once the receiver is matched. */
 interface MatchedSend {
@@ -67,6 +70,25 @@ export type SendStatus =
     } & MatchedSend &
       TransferProgress & { readonly durationMs: number })
   | { readonly _tag: 'Failed'; readonly error: SendErrorTag };
+
+/**
+ * Builds a failed status.
+ * @param error Why the send stopped.
+ * @returns Failed status carrying the tag.
+ */
+export const failed = (error: SendErrorTag): SendStatus => ({ _tag: 'Failed', error });
+
+/**
+ * Fails a status that is still running.
+ * @param status Current send status.
+ * @param error Why the send stopped.
+ * @returns Failed status, or the status unchanged once it finished or never started.
+ */
+export const withFailure = (status: SendStatus, error: SendErrorTag): SendStatus =>
+  Match.value(status).pipe(
+    Match.tag('AwaitingPeer', 'SasConfirm', 'Transferring', 'Verifying', () => failed(error)),
+    Match.orElse(() => status),
+  );
 
 /**
  * Applies a hash update to every status that carries a hash.

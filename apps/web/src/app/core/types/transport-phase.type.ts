@@ -38,10 +38,16 @@ export interface GuestConnectingPhase {
   readonly pending: PendingJoin;
 }
 
-/** Guest whose join attempt has settled. */
-export interface GuestSettledPhase {
+/** Guest the host admitted to the room. */
+export interface GuestJoinedPhase {
   /** Discriminant. */
-  readonly _tag: 'guest-settled';
+  readonly _tag: 'guest-joined';
+}
+
+/** Guest whose join attempt the host refused. */
+export interface GuestRejectedPhase {
+  /** Discriminant. */
+  readonly _tag: 'guest-rejected';
 }
 
 /** Host phases that answer join requests. */
@@ -53,4 +59,5 @@ export type Phase =
   | HostWaitingPhase
   | HostJoinedPhase
   | GuestConnectingPhase
-  | GuestSettledPhase;
+  | GuestJoinedPhase
+  | GuestRejectedPhase;

@@ -17,10 +17,10 @@ import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
 import { BroadcastChannelTransport } from './core/services/broadcast-channel-transport.service';
 import { ServerTransport } from './core/services/server-transport.service';
+import { SignalTransport } from './core/services/signal-transport.service';
 import { WEB_SOCKET_CONSTRUCTOR } from './core/services/web-socket-constructor.token';
 import { navDirection } from './core/utils/navigation-direction.util';
 import { applyMode, resolveInitialMode } from './core/utils/theme-preference.util';
-import { SignalTransport } from './shared/interfaces/signal-transport';
 import { provideMaskedUrls } from './shared/services/masking-location-strategy.service';
 import { ApplicationConfigActions } from './store/application-config/application-config.actions';
 import {
@@ -34,6 +34,7 @@ import { liveRoute$, recheck$, startCheck$ } from './store/connectivity/connecti
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
 import {
   closeRoom$ as closeReceiveRoom$,
+  connectionLost$ as connectionLostReceive$,
   connect$ as connectReceive$,
   disconnect$ as disconnectReceive$,
   fileHash$ as fileHashReceive$,
@@ -67,6 +68,7 @@ export const appConfig: ApplicationConfig = {
         closeRoom: closeReceiveRoom$,
         disconnect: disconnectReceive$,
         peerDisconnected: peerDisconnectedReceive$,
+        connectionLost: connectionLostReceive$,
         fileHash: fileHashReceive$,
         startTransfer: startReceiveTransfer$,
       },

@@ -6,20 +6,13 @@ import * as Result from 'effect/Result';
 import {
   catchError,
   defer,
-  distinctUntilChanged,
   EMPTY,
-  filter,
   finalize,
   from,
-  fromEvent,
   map,
-  merge,
   Observable,
-  of,
   ReplaySubject,
-  shareReplay,
   switchMap,
-  take,
   tap,
   timeout,
 } from 'rxjs';
@@ -28,8 +21,7 @@ import { DATA_CHANNEL_LABEL } from '../../shared/constants/transfer-protocol';
 import { decodeJson } from '../../shared/utils/decode-json.util';
 import { TurnCredentialApiService } from '../api/turn-credential-api.service';
 import type { IceHandle, RtcChannel } from '../interfaces/rtc-channel.interface';
-import type { TransferRoute } from '../interfaces/transfer.interface';
-import { routeFromStats } from '../utils/route-from-stats.util';
+import { DataChannelService } from './data-channel.service';
 import { SignalingService } from './signaling.service';
 
 /**
@@ -48,6 +40,8 @@ const toRtcIceServer = (server: IceServer): RTCIceServer => ({
 export class WebRtcService {
   /** Signaling channel carrying SDP and ICE between the peers. */
   private readonly signaling = inject(SignalingService);
+  /** Builds the transfer-facing handle once a channel opens. */
+  private readonly channels = inject(DataChannelService);
   /** Client minting the ICE servers the peer connection gathers candidates from. */
   private readonly turnCredentials = inject(TurnCredentialApiService);
 
@@ -214,160 +208,31 @@ export class WebRtcService {
   }
 
   /**
-   * Builds the live route stream for a peer connection, reading the settled ICE
-   * pair once connected and again whenever the connection state changes.
-   * @param peer Peer connection whose stats decide the route.
-   * @returns Hot route stream emitting the current route and re-emitting on change.
-   */
-  private routeStream(peer: RTCPeerConnection): Observable<TransferRoute> {
-    const read = (): Observable<TransferRoute> =>
-      from(peer.getStats()).pipe(
-        map((report) => routeFromStats(Array.from(report.values()))),
-        catchError(() => EMPTY),
-      );
-    const connected$: Observable<unknown> =
-      peer.connectionState === 'connected'
-        ? of(undefined)
-        : fromEvent(peer, 'connectionstatechange').pipe(
-            filter(() => peer.connectionState === 'connected'),
-            take(1),
-          );
-    return merge(
-      connected$.pipe(switchMap(() => read())),
-      fromEvent(peer, 'connectionstatechange').pipe(switchMap(() => read())),
-      fromEvent(peer, 'iceconnectionstatechange').pipe(switchMap(() => read())),
-    ).pipe(distinctUntilChanged(), shareReplay({ bufferSize: 1, refCount: false }));
-  }
-
-  /**
-   * Wraps a data channel as an RtcChannel once it opens.
+   * Waits until the channel opens, then hands it to the data channel service.
    * @param channel Channel created by either peer.
    * @param peer Peer connection owning the channel.
    * @returns Observable emitting the open channel.
    */
   private openChannel(channel: RTCDataChannel, peer: RTCPeerConnection): Observable<RtcChannel> {
-    const messages = new ReplaySubject<ArrayBuffer>();
-    channel.binaryType = 'arraybuffer';
-    channel.bufferedAmountLowThreshold = environment.transfer.bufferLow;
-
     return new Observable<RTCDataChannel>((subscriber) => {
-      channel.onmessage = (event) => messages.next(event.data as ArrayBuffer);
-      channel.onerror = () => subscriber.error(new Error('data channel error'));
-      channel.onclose = () => {
-        messages.complete();
-        subscriber.error(new Error('data channel closed'));
-      };
-      // The channel can already be open by the time this observable is
-      // subscribed, in which case onopen has already fired and never will.
-      if (channel.readyState === 'open') {
+      const onOpen = (): void => {
         subscriber.next(channel);
-        return;
-      }
-      channel.onopen = () => subscriber.next(channel);
-    }).pipe(
-      take(1),
-      map(() => this.channelHandle(channel, peer, messages.asObservable(), this.routeStream(peer))),
-    );
-  }
-
-  /**
-   * Builds the transfer-facing handle for an open channel.
-   * @param channel Open data channel.
-   * @param peer Peer connection owning the channel.
-   * @param messages Buffers received from the peer.
-   * @param route$ Live path the bytes travel.
-   * @returns The channel handle.
-   */
-  private channelHandle(
-    channel: RTCDataChannel,
-    peer: RTCPeerConnection,
-    messages: Observable<ArrayBuffer>,
-    route$: Observable<TransferRoute>,
-  ): RtcChannel {
-    return {
-      send: (data) => this.sendData(channel, data),
-      messages$: messages,
-      drain: () => this.drain(channel),
-      close: () => {
-        channel.close();
-        peer.close();
-      },
-      route$,
-    };
-  }
-
-  /**
-   * Sends one buffer and completes once the channel has taken it.
-   * @param channel Open data channel.
-   * @param data Bytes to send.
-   * @returns Observable completing when the send buffer stays low.
-   */
-  private sendData(channel: RTCDataChannel, data: ArrayBuffer): Observable<void> {
-    return new Observable<void>((subscriber) => {
-      if (channel.readyState !== 'open') {
-        subscriber.error(new Error('data channel not open'));
-        return;
-      }
-      const onLow = (): void => {
-        cleanup();
-        subscriber.next();
         subscriber.complete();
       };
-      const onClose = (): void => {
-        cleanup();
-        subscriber.error(new Error('data channel closed'));
-      };
-      const cleanup = (): void => {
-        channel.removeEventListener('bufferedamountlow', onLow);
+      const onError = (): void => subscriber.error(new Error('data channel error'));
+      const onClose = (): void => subscriber.error(new Error('data channel closed'));
+      channel.addEventListener('open', onOpen);
+      channel.addEventListener('error', onError);
+      channel.addEventListener('close', onClose);
+      // The channel can already be open by the time this observable is
+      // subscribed, in which case the open event has already fired.
+      if (channel.readyState === 'open') onOpen();
+      return () => {
+        channel.removeEventListener('open', onOpen);
+        channel.removeEventListener('error', onError);
         channel.removeEventListener('close', onClose);
       };
-      channel.send(data);
-      if (channel.bufferedAmount <= environment.transfer.bufferLow) {
-        subscriber.next();
-        subscriber.complete();
-        return;
-      }
-      channel.addEventListener('bufferedamountlow', onLow);
-      channel.addEventListener('close', onClose);
-      return cleanup;
-    });
-  }
-
-  /**
-   * Waits until the channel's send buffer is empty.
-   * @param channel Open data channel.
-   * @returns Observable completing when the buffer reaches zero.
-   */
-  private drain(channel: RTCDataChannel): Observable<void> {
-    return new Observable<void>((subscriber) => {
-      if (channel.readyState !== 'open') {
-        subscriber.error(new Error('data channel not open'));
-        return;
-      }
-      if (channel.bufferedAmount === 0) {
-        subscriber.next();
-        subscriber.complete();
-        return;
-      }
-      channel.bufferedAmountLowThreshold = 0;
-      const onLow = (): void => {
-        channel.bufferedAmountLowThreshold = environment.transfer.bufferLow;
-        cleanup();
-        subscriber.next();
-        subscriber.complete();
-      };
-      const onClose = (): void => {
-        cleanup();
-        subscriber.error(new Error('data channel closed'));
-      };
-      const cleanup = (): void => {
-        channel.removeEventListener('bufferedamountlow', onLow);
-        channel.removeEventListener('close', onClose);
-      };
-      channel.addEventListener('bufferedamountlow', onLow);
-      channel.addEventListener('close', onClose);
-      return cleanup;
-    });
+    }).pipe(map(() => this.channels.wrap(channel, peer)));
   }
 
   /**

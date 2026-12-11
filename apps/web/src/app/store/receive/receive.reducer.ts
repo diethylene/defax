@@ -10,6 +10,7 @@ import {
   started,
   verified,
   withDigest,
+  withFailure,
 } from './receive-transitions';
 
 /** Receive slice of the global store. */
@@ -88,8 +89,14 @@ export const receiveFeature = createFeature({
     ),
     on(
       ReceiveActions.transferFailed,
-      (_, { error }): ReceiveState => ({
-        status: failed(error),
+      (state, { error }): ReceiveState => ({
+        status: withFailure(state.status, error),
+      }),
+    ),
+    on(
+      ReceiveActions.connectionLost,
+      (state, { reason }): ReceiveState => ({
+        status: withFailure(state.status, reason),
       }),
     ),
     on(ReceiveActions.reset, ReceiveActions.disconnect, () => initialReceiveState),

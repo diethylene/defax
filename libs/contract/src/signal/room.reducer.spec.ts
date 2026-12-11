@@ -1,3 +1,4 @@
+import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
 import { type Sid, sidFromBytes } from '@contract/signal/sid.model';
 import { describe, expect, it } from 'vitest';
 import { admit, initialRoomState, type Occupancy, type RoomState, reduce } from './room.reducer';
@@ -75,7 +76,11 @@ describe('reduce', () => {
       const joined = reduce(
         waiting,
         both,
-        { _tag: 'message', role: 'responder', message: { type: 'join', protocol: 1 } },
+        {
+          _tag: 'message',
+          role: 'responder',
+          message: { type: 'join', protocol: PROTOCOL_VERSION },
+        },
         sid,
       );
       expect(joined).toEqual({
@@ -149,7 +154,11 @@ describe('reduce', () => {
         reduce(
           initialRoomState,
           both,
-          { _tag: 'message', role: 'initiator', message: { type: 'join', protocol: 1 } },
+          {
+            _tag: 'message',
+            role: 'initiator',
+            message: { type: 'join', protocol: PROTOCOL_VERSION },
+          },
           sid,
         ),
       ).toEqual({ _tag: 'kill', outbound: [] });
@@ -160,7 +169,11 @@ describe('reduce', () => {
         reduce(
           phase('pake'),
           both,
-          { _tag: 'message', role: 'responder', message: { type: 'join', protocol: 1 } },
+          {
+            _tag: 'message',
+            role: 'responder',
+            message: { type: 'join', protocol: PROTOCOL_VERSION },
+          },
           sid,
         ),
       ).toEqual({ _tag: 'kill', outbound: [] });
@@ -171,7 +184,11 @@ describe('reduce', () => {
         reduce(
           initialRoomState,
           both,
-          { _tag: 'message', role: 'responder', message: { type: 'join', protocol: 2 } },
+          {
+            _tag: 'message',
+            role: 'responder',
+            message: { type: 'join', protocol: PROTOCOL_VERSION + 1 },
+          },
           sid,
         ),
       ).toEqual({

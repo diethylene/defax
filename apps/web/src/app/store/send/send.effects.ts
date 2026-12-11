@@ -18,8 +18,8 @@ import {
 } from 'rxjs';
 import { createRouteToPhaseEffect } from '../../core/effects/route-to-phase.effect';
 import { HashService } from '../../core/services/hash.service';
+import { SendTransferService } from '../../core/services/send-transfer.service';
 import { SignalingService } from '../../core/services/signaling.service';
-import { TransferService } from '../../core/services/transfer.service';
 import type { TransferErrorTag } from '../../core/types/transfer-event.type';
 import {
   type TransferEventActionSink,
@@ -38,6 +38,7 @@ import type { SendErrorTag, SendStatus } from './send-transitions';
 const sendErrorFor = {
   'storage-full': 'transfer-failed',
   'verification-failed': 'verification-failed',
+  'peer-lost': 'peer-lost',
 } satisfies Record<TransferErrorTag, SendErrorTag>;
 
 /** Send actions each transfer event becomes. */
@@ -143,6 +144,13 @@ export const sendPeerDisconnected$ = createEffect(
   { functional: true },
 );
 
+/** Fails the send when the peer, the room, or the relay is lost. */
+export const sendConnectionLost$ = createEffect(
+  (signaling = inject(SignalingService)) =>
+    signaling.connectionLost$.pipe(map((reason) => SendActions.connectionLost({ reason }))),
+  { functional: true },
+);
+
 /** Hashes the chosen file and reports progress. */
 export const sendHashFile$ = createEffect(
   (actions$ = inject(Actions), hashService = inject(HashService)) =>
@@ -185,7 +193,7 @@ export const sendFileHash$ = createEffect(
 
 /** Starts the transfer once both peers confirmed the sas. */
 export const sendStartTransfer$ = createEffect(
-  (actions$ = inject(Actions), store = inject(Store), transfer = inject(TransferService)) =>
+  (actions$ = inject(Actions), store = inject(Store), transfer = inject(SendTransferService)) =>
     actions$.pipe(
       ofType(SendActions.sasComputed),
       withLatestFrom(store.select(selectSendStatus)),
@@ -223,6 +231,7 @@ export const sendEffects = {
   sendCloseRoom$,
   sendDisconnect$,
   sendPeerDisconnected$,
+  sendConnectionLost$,
   sendHashFile$,
   sendFileHash$,
   sendStartTransfer$,
