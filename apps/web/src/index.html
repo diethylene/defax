@@ -2,6 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      const stored = localStorage.getItem('defax-mode');
+      const dark = stored === 'light' || stored === 'dark'
+        ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
   <title>Defax | Peer-to-peer file transfer</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
