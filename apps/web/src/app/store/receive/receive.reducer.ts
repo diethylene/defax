@@ -11,7 +11,6 @@ import {
   verified,
   withDigest,
   withFailure,
-  withLoss,
 } from './receive-transitions';
 
 /** Receive slice of the global store. */
@@ -97,7 +96,7 @@ export const receiveFeature = createFeature({
     on(
       ReceiveActions.connectionLost,
       (state, { reason }): ReceiveState => ({
-        status: withLoss(state.status, reason),
+        status: withFailure(state.status, reason),
       }),
     ),
     on(ReceiveActions.reset, ReceiveActions.disconnect, () => initialReceiveState),

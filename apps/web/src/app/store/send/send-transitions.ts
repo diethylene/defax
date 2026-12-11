@@ -2,8 +2,6 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
-import { lossErrorTag } from '@web/core/mappings/loss-error-tag.mapping';
-import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
@@ -91,15 +89,6 @@ export const withFailure = (status: SendStatus, error: SendErrorTag): SendStatus
     Match.tag('AwaitingPeer', 'SasConfirm', 'Transferring', 'Verifying', () => failed(error)),
     Match.orElse(() => status),
   );
-
-/**
- * Fails a running status when the peer, the room, or the relay is lost.
- * @param status Current send status.
- * @param reason Why the signaling connection ended.
- * @returns Failed status with the mapped tag, or the status unchanged.
- */
-export const withLoss = (status: SendStatus, reason: SignalLoss): SendStatus =>
-  withFailure(status, lossErrorTag[reason]);
 
 /**
  * Applies a hash update to every status that carries a hash.

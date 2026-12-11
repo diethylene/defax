@@ -4,7 +4,6 @@ import {
   type SendStatus,
   withFailure,
   withHash,
-  withLoss,
   withPassword,
   withRoom,
   withSas,
@@ -137,7 +136,7 @@ export const sendFeature = createFeature({
     on(
       SendActions.connectionLost,
       (state, { reason }): SendState => ({
-        status: withLoss(state.status, reason),
+        status: withFailure(state.status, reason),
       }),
     ),
     on(SendActions.reset, SendActions.disconnect, () => initialSendState),

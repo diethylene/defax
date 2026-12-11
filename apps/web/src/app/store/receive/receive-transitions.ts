@@ -1,8 +1,6 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
-import { lossErrorTag } from '@web/core/mappings/loss-error-tag.mapping';
-import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
@@ -93,15 +91,6 @@ export const withFailure = (status: ReceiveStatus, error: ReceiveErrorTag): Rece
     Match.tag('Connecting', 'Confirming', 'Transferring', 'Verifying', () => failed(error)),
     Match.orElse(() => status),
   );
-
-/**
- * Fails a running status when the peer, the room, or the relay is lost.
- * @param status Current receive status.
- * @param reason Why the signaling connection ended.
- * @returns Failed status with the mapped tag, or the status unchanged.
- */
-export const withLoss = (status: ReceiveStatus, reason: SignalLoss): ReceiveStatus =>
-  withFailure(status, lossErrorTag[reason]);
 
 /**
  * Reads the file and digest from a confirming status.
