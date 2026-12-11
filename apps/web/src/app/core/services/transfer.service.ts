@@ -8,7 +8,6 @@ import {
   concat,
   concatMap,
   defer,
-  distinctUntilChanged,
   EMPTY,
   filter,
   finalize,
@@ -17,7 +16,7 @@ import {
   last,
   map,
   merge,
-  Observable,
+  type Observable,
   of,
   race,
   range,
@@ -25,7 +24,6 @@ import {
   share,
   switchMap,
   take,
-  takeUntil,
   takeWhile,
   timer,
 } from 'rxjs';
@@ -36,6 +34,8 @@ import type { ReceiveRequest } from '../interfaces/receive-request.interface';
 import type { RtcChannel } from '../interfaces/rtc-channel.interface';
 import type { TransferRoute } from '../interfaces/transfer.interface';
 import type { TransferEvent } from '../types/transfer-event.type';
+import { failOnLoss } from '../utils/fail-on-loss.util';
+import { routeEventsOf } from '../utils/route-events.util';
 import { HashService } from './hash.service';
 import { SignalingService } from './signaling.service';
 import { StorageService } from './storage.service';
@@ -312,47 +312,6 @@ export class TransferService {
       .subscribe();
   }
 }
-
-/**
- * Emits the channel's live route as transfer events until the transfer ends.
- * @param channel Open data channel carrying the route.
- * @param transfer$ Transfer events whose end stops the route feed.
- * @returns Observable of distinct route events.
- */
-const routeEventsOf = (
-  channel: RtcChannel,
-  transfer$: Observable<TransferEvent>,
-): Observable<TransferEvent> =>
-  channel.route$.pipe(
-    distinctUntilChanged(),
-    takeUntil(
-      transfer$.pipe(
-        filter((event) => event.type === 'complete' || event.type === 'failed'),
-        take(1),
-      ),
-    ),
-    map((route): TransferEvent => ({ type: 'route', route })),
-  );
-
-/**
- * Fails the stream with peer-lost when the channel is lost before it settles.
- * @param channel Open data channel whose loss ends the transfer.
- * @returns Operator emitting the failure and completing on loss.
- */
-const failOnLoss =
-  (channel: RtcChannel) =>
-  (source: Observable<TransferEvent>): Observable<TransferEvent> =>
-    new Observable<TransferEvent>((subscriber) => {
-      const loss = channel.lost$.subscribe(() => {
-        subscriber.next({ type: 'failed', error: 'peer-lost' });
-        subscriber.complete();
-      });
-      const work = source.subscribe(subscriber);
-      return () => {
-        work.unsubscribe();
-        loss.unsubscribe();
-      };
-    });
 
 /**
  * Tells whether the origin has room for the incoming file.
