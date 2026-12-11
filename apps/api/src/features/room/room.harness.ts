@@ -206,21 +206,29 @@ export class FakeState {
   }
 }
 
+/**
+ * Installs a test double as a global the room constructs.
+ * @param name Global the double replaces.
+ * @param value Double the global resolves to.
+ */
+const installGlobal = (name: string, value: unknown): void => {
+  Reflect.set(globalThis, name, value);
+};
+
 /** Installs the fake WebSocket pair as the global the room constructs. */
 export const installWebSocketPair = (): void => {
-  (globalThis as unknown as { WebSocketPair: unknown }).WebSocketPair = FakeWebSocketPair;
+  installGlobal('WebSocketPair', FakeWebSocketPair);
 };
 
 /** Installs the fake auto-response pair as the global the room constructs. */
 export const installWebSocketRequestResponsePair = (): void => {
-  const runtime = globalThis as unknown as { WebSocketRequestResponsePair: unknown };
-  runtime.WebSocketRequestResponsePair = FakeWebSocketRequestResponsePair;
+  installGlobal('WebSocketRequestResponsePair', FakeWebSocketRequestResponsePair);
 };
 
 /** Patches the global Response so an upgrade can answer with status 101 and a socket. */
 export const patchResponse = (): void => {
   const Original = globalThis.Response;
-  globalThis.Response = function Response(body?: BodyInit | null, init?: ResponseInit): Response {
+  const patched = function patchedResponse(body?: BodyInit | null, init?: ResponseInit): Response {
     if (init?.webSocket !== undefined) {
       const response = new Original(null, { status: 200 });
       Object.defineProperty(response, 'status', { value: 101 });
@@ -228,5 +236,6 @@ export const patchResponse = (): void => {
       return response;
     }
     return new Original(body, init);
-  } as unknown as typeof Response;
+  };
+  installGlobal('Response', patched);
 };
