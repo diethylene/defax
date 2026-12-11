@@ -129,6 +129,13 @@ export const peerDisconnected$ = createEffect(
   { functional: true },
 );
 
+/** Fails the receive when the peer, the room, or the relay is lost. */
+export const connectionLost$ = createEffect(
+  (signaling = inject(SignalingService)) =>
+    signaling.connectionLost$.pipe(map((reason) => ReceiveActions.connectionLost({ reason }))),
+  { functional: true },
+);
+
 /** Records the digest the sender announced. */
 export const fileHash$ = createEffect(
   (signaling = inject(SignalingService)) =>

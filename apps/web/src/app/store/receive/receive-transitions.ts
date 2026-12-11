@@ -1,6 +1,7 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import type { SignalLoss } from '@web/shared/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
@@ -79,6 +80,34 @@ const freshProgress: ReceiveProgress = { received: 0, total: 0, route: 'direct' 
  * @returns Failed status carrying the tag.
  */
 export const failed = (error: ReceiveErrorTag): ReceiveStatus => ({ _tag: 'Failed', error });
+
+/** Store tag for each reason the signaling connection ends. */
+export const lossErrorTag = {
+  'peer-left': 'peer-lost',
+  'room-expired': 'room-expired',
+  'relay-lost': 'connection-lost',
+} satisfies Record<SignalLoss, ReceiveErrorTag>;
+
+/**
+ * Fails a status that is still running.
+ * @param status Current receive status.
+ * @param error Why the receive stopped.
+ * @returns Failed status, or the status unchanged once it finished or never started.
+ */
+export const withFailure = (status: ReceiveStatus, error: ReceiveErrorTag): ReceiveStatus =>
+  Match.value(status).pipe(
+    Match.tag('Connecting', 'Confirming', 'Transferring', 'Verifying', () => failed(error)),
+    Match.orElse(() => status),
+  );
+
+/**
+ * Fails a running status when the peer, the room, or the relay is lost.
+ * @param status Current receive status.
+ * @param reason Why the signaling connection ended.
+ * @returns Failed status with the mapped tag, or the status unchanged.
+ */
+export const withLoss = (status: ReceiveStatus, reason: SignalLoss): ReceiveStatus =>
+  withFailure(status, lossErrorTag[reason]);
 
 /**
  * Reads the file and digest from a confirming status.
