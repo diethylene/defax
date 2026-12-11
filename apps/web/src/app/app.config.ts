@@ -34,6 +34,7 @@ import { liveRoute$, recheck$, startCheck$ } from './store/connectivity/connecti
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
 import {
   closeRoom$ as closeReceiveRoom$,
+  connectionLost$ as connectionLostReceive$,
   connect$ as connectReceive$,
   disconnect$ as disconnectReceive$,
   fileHash$ as fileHashReceive$,
@@ -67,6 +68,7 @@ export const appConfig: ApplicationConfig = {
         closeRoom: closeReceiveRoom$,
         disconnect: disconnectReceive$,
         peerDisconnected: peerDisconnectedReceive$,
+        connectionLost: connectionLostReceive$,
         fileHash: fileHashReceive$,
         startTransfer: startReceiveTransfer$,
       },
