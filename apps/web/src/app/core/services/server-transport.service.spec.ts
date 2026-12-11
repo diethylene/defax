@@ -340,6 +340,18 @@ describe('ServerTransport lost$', () => {
   });
 
   describe('regressions', () => {
+    it('reports nothing after the relay refused the join', async () => {
+      const { transport, socket, joined } = await guestTransport();
+      const losses = lossesOf(transport);
+
+      socket.receive({ type: 'error', code: 'room-full' });
+      await expect(joined).rejects.toThrow('room-full');
+
+      socket.closeFromRelay();
+
+      expect(losses).toEqual([]);
+    });
+
     it('reports a loss in the room entered after a close', async () => {
       const transport = transportWith(Result.succeed(room));
       const losses = lossesOf(transport);

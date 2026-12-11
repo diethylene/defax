@@ -15,13 +15,9 @@ import { idleAfter } from '../../shared/utils/idle-after.util';
 import { parseSignalMessage, type SignalMessage } from '../../shared/utils/signal-message.util';
 import { websocketBaseFrom } from '../../shared/utils/websocket-base.util';
 import { RoomsApiService } from '../api/rooms-api.service';
-import type { IdlePhase, Phase } from '../types/transport-phase.type';
 import { SignalTransport } from './signal-transport.service';
 import type { TransportSocket } from './web-socket-constructor.token';
 import { WEB_SOCKET_CONSTRUCTOR } from './web-socket-constructor.token';
-
-/** Initial phase before any room is created or joined. */
-const IDLE: IdlePhase = { _tag: 'idle' };
 
 /** Ready state of an open socket. */
 const SOCKET_OPEN = 1;
@@ -81,8 +77,6 @@ export class ServerTransport extends SignalTransport {
   private socket: TransportSocket | null = null;
   /** Callbacks waiting for the current socket to open. */
   private pendingOpen: PendingOpen | null = null;
-  /** Current lifecycle phase. */
-  private phase: Phase = IDLE;
 
   /** Notes every inbound frame and forwards the valid messages. */
   private readonly onMessage = (event: MessageEvent): void => {
@@ -121,7 +115,7 @@ export class ServerTransport extends SignalTransport {
       switchMap(
         () =>
           new Observable<Sid>((subscriber) => {
-            this.phase = {
+            this.moveTo({
               _tag: 'guest-connecting',
               pending: {
                 resolve: (sid) => {
@@ -130,7 +124,7 @@ export class ServerTransport extends SignalTransport {
                 },
                 reject: (error) => subscriber.error(error),
               },
-            };
+            });
             this.send({ type: 'join', protocol: PROTOCOL_VERSION });
           }),
       ),
@@ -151,11 +145,10 @@ export class ServerTransport extends SignalTransport {
   override close(): void {
     const socket = this.socket;
     this.socket = null;
+    this.rejectJoin(new Error('Transport closed'));
     this.leaveRoom();
     if (socket) this.discard(socket);
     this.failOpen(new Error('Transport closed'));
-    this.rejectJoin(new Error('Transport closed'));
-    this.phase = IDLE;
   }
 
   /**
@@ -166,8 +159,7 @@ export class ServerTransport extends SignalTransport {
   private connectInitiator(room: RoomCreated): Observable<RoomCreated> {
     return this.openSocket(initiatorUrl(room)).pipe(
       map(() => {
-        this.phase = { _tag: 'host-waiting', sid: room.sid };
-        this.enterRoom();
+        this.moveTo({ _tag: 'host-waiting', sid: room.sid });
         return room;
       }),
     );
@@ -221,15 +213,11 @@ export class ServerTransport extends SignalTransport {
     this.socket = null;
     this.failOpen(error);
     this.rejectJoin(error);
-    this.phase = IDLE;
     this.report('connection-lost');
   }
 
-  /**
-   * Enters the room of the open socket and keeps its relay keepalive running.
-   */
-  protected override enterRoom(): void {
-    super.enterRoom();
+  /** Keeps the relay keepalive running while the room is open. */
+  protected override startRoomWatchers(): void {
     this.roomScoped(timer(0, RELAY_KEEPALIVE.pingMs)).subscribe(() => this.ping());
     this.roomScoped(this.frames.pipe(idleAfter(RELAY_KEEPALIVE.staleMs))).subscribe(() =>
       this.report('connection-lost'),
@@ -288,8 +276,7 @@ export class ServerTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.resolve(sid);
-        this.phase = { _tag: 'guest-settled' };
-        this.enterRoom();
+        this.moveTo({ _tag: 'guest-joined' });
       }),
       Match.orElse(() => undefined),
     );
@@ -303,7 +290,7 @@ export class ServerTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.reject(error);
-        this.phase = { _tag: 'guest-settled' };
+        this.moveTo({ _tag: 'guest-rejected' });
       }),
       Match.orElse(() => undefined),
     );

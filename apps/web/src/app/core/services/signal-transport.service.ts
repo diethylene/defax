@@ -4,6 +4,27 @@ import type { Sid } from '@contract/signal/sid.model';
 import { type Observable, Subject, takeUntil } from 'rxjs';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { SignalLoss } from '../types/signal-loss.type';
+import type { IdlePhase, Phase } from '../types/transport-phase.type';
+
+/** Phase with no room open. */
+const IDLE: IdlePhase = { _tag: 'idle' };
+
+/** Whether each phase has an open room whose loss is reportable. */
+const ROOM_OPEN = {
+  idle: false,
+  'host-waiting': true,
+  'host-joined': true,
+  'guest-connecting': false,
+  'guest-joined': true,
+  'guest-rejected': false,
+} satisfies Record<Phase['_tag'], boolean>;
+
+/**
+ * Tells whether the phase has an open room.
+ * @param phase Phase to inspect.
+ * @returns Whether a room is open in that phase.
+ */
+const roomOpen = (phase: Phase): boolean => ROOM_OPEN[phase._tag];
 
 /** Transport exchanging signaling messages with the other peer. */
 export abstract class SignalTransport {
@@ -11,13 +32,18 @@ export abstract class SignalTransport {
   private readonly leftRoom$ = new Subject<void>();
   /** Losses of the peer, the room, or the relay. */
   private readonly losses = new Subject<SignalLoss>();
-  /** Whether a room is entered; only enterRoom and leaveRoom write it. */
-  private inRoom = false;
+  /** Phase the transport is in; only this class writes it. */
+  private currentPhase: Phase = IDLE;
 
   /** Every inbound signaling message. */
   abstract readonly messages$: Observable<SignalMessage>;
   /** Emits once per room when the peer, the room, or the relay is lost. */
   readonly lost$ = this.losses.asObservable();
+
+  /** Current lifecycle phase. */
+  protected get phase(): Phase {
+    return this.currentPhase;
+  }
 
   /**
    * Creates a room and becomes its host.
@@ -41,16 +67,25 @@ export abstract class SignalTransport {
   /** Closes the transport and releases its resources. */
   abstract close(): void;
 
-  /** Enters a room, where a loss of the peer, the room, or the relay becomes reportable. */
-  protected enterRoom(): void {
-    this.leaveRoom();
-    this.inRoom = true;
+  /**
+   * Moves to a phase, ending the room and its watchers when the room closes.
+   * @param next Phase to move to.
+   */
+  protected moveTo(next: Phase): void {
+    const roomWasOpen = roomOpen(this.currentPhase);
+    const roomIsOpen = roomOpen(next);
+    this.currentPhase = next;
+    if (roomWasOpen === roomIsOpen) return;
+    this.leftRoom$.next();
+    if (roomIsOpen) this.startRoomWatchers();
   }
 
-  /** Leaves the room and ends every stream scoped to it. */
+  /** Starts the watchers that watch the room while it is open. */
+  protected abstract startRoomWatchers(): void;
+
+  /** Ends the room and returns to idle. */
   protected leaveRoom(): void {
-    this.inRoom = false;
-    this.leftRoom$.next();
+    this.moveTo(IDLE);
   }
 
   /**
@@ -67,7 +102,7 @@ export abstract class SignalTransport {
    * @param loss Loss to report.
    */
   protected report(loss: SignalLoss): void {
-    if (!this.inRoom) return;
+    if (!roomOpen(this.currentPhase)) return;
     this.leaveRoom();
     this.losses.next(loss);
   }

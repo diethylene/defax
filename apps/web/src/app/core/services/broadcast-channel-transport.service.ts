@@ -17,11 +17,8 @@ import * as Match from 'effect/Match';
 import { filter, fromEvent, Observable, of, Subject, switchMap } from 'rxjs';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import { parseSignalMessage } from '../../shared/utils/signal-message.util';
-import type { HostPhase, IdlePhase, Phase } from '../types/transport-phase.type';
+import type { HostPhase } from '../types/transport-phase.type';
 import { SignalTransport } from './signal-transport.service';
-
-/** Initial phase before any room is created or joined. */
-const IDLE: IdlePhase = { _tag: 'idle' };
 
 /** Occupancy of a room with both parties connected. */
 const FULL: Occupancy = { initiator: true, responder: true };
@@ -58,8 +55,6 @@ export class BroadcastChannelTransport extends SignalTransport {
   );
   /** Open channel resource, or null before opening and after close. */
   private channel: BroadcastChannel | null = null;
-  /** Current lifecycle phase. */
-  private phase: Phase = IDLE;
 
   /** Tells the other tab that this page went away. */
   private readonly onPageHide = (): void => {
@@ -81,10 +76,9 @@ export class BroadcastChannelTransport extends SignalTransport {
   override createRoom(): Observable<RoomCreated> {
     this.close();
     const sid = randomSid();
-    this.phase = { _tag: 'host-waiting', sid };
     const roomId = randomRoomId();
     this.openChannel(roomId);
-    this.enterRoom();
+    this.moveTo({ _tag: 'host-waiting', sid });
     return of({ roomId, sid });
   }
 
@@ -97,7 +91,7 @@ export class BroadcastChannelTransport extends SignalTransport {
     this.close();
     this.openChannel(roomId);
     return new Observable<Sid>((subscriber) => {
-      this.phase = {
+      this.moveTo({
         _tag: 'guest-connecting',
         pending: {
           resolve: (sid) => {
@@ -106,7 +100,7 @@ export class BroadcastChannelTransport extends SignalTransport {
           },
           reject: (error) => subscriber.error(error),
         },
-      };
+      });
       this.post({ type: 'join', protocol: PROTOCOL_VERSION });
     });
   }
@@ -121,19 +115,13 @@ export class BroadcastChannelTransport extends SignalTransport {
 
   /** Closes the channel, rejects a pending join, and resets to idle. */
   override close(): void {
+    this.rejectJoin(new Error('Transport closed'));
     this.leaveRoom();
     if (this.channel) {
       this.channel.removeEventListener('message', this.onMessage);
       this.channel.close();
       this.channel = null;
     }
-    Match.value(this.phase).pipe(
-      Match.when({ _tag: 'guest-connecting' }, (phase) =>
-        phase.pending.reject(new Error('Transport closed')),
-      ),
-      Match.orElse(() => undefined),
-    );
-    this.phase = IDLE;
   }
 
   /**
@@ -214,7 +202,7 @@ export class BroadcastChannelTransport extends SignalTransport {
   private applyStep(phase: HostPhase, step: Step): void {
     Match.value(step).pipe(
       Match.tag('advance', (next) => {
-        this.phase = { _tag: 'host-joined', sid: phase.sid };
+        this.moveTo({ _tag: 'host-joined', sid: phase.sid });
         next.outbound.forEach((outbound) => {
           this.dispatch(outbound);
         });
@@ -249,8 +237,7 @@ export class BroadcastChannelTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.resolve(sid);
-        this.phase = { _tag: 'guest-settled' };
-        this.enterRoom();
+        this.moveTo({ _tag: 'guest-joined' });
       }),
       Match.orElse(() => undefined),
     );
@@ -264,7 +251,7 @@ export class BroadcastChannelTransport extends SignalTransport {
     Match.value(this.phase).pipe(
       Match.when({ _tag: 'guest-connecting' }, (phase) => {
         phase.pending.reject(error);
-        this.phase = { _tag: 'guest-settled' };
+        this.moveTo({ _tag: 'guest-rejected' });
       }),
       Match.orElse(() => undefined),
     );
@@ -278,9 +265,8 @@ export class BroadcastChannelTransport extends SignalTransport {
     this.channel?.postMessage(message);
   }
 
-  /** Enters a room, where the page teardown tells the other tab and its loss is reportable. */
-  protected override enterRoom(): void {
-    super.enterRoom();
+  /** Tells the other tab the page went away for as long as the room is open. */
+  protected override startRoomWatchers(): void {
     this.roomScoped(this.pageHides$).subscribe(this.onPageHide);
   }
 }

@@ -201,6 +201,29 @@ describe('BroadcastChannelTransport lost$', () => {
   });
 
   describe('regressions', () => {
+    it('reports nothing after the host refused the join', async () => {
+      const host = transport();
+      const first = transport();
+      const second = transport();
+      const losses = lossesOf(second);
+      const room = await firstValueFrom(host.createRoom());
+      await firstValueFrom(first.joinRoom(room.roomId));
+      await expect(firstValueFrom(second.joinRoom(room.roomId))).rejects.toThrow('room-full');
+
+      const peer = new BroadcastChannel(`room-${room.roomId}`);
+      const handled = firstValueFrom(second.messages$.pipe(timeout(500)));
+
+      peer.postMessage({ type: 'error', code: 'peer-failed' });
+
+      await handled;
+      expect(losses).toEqual([]);
+
+      peer.close();
+      host.close();
+      first.close();
+      second.close();
+    });
+
     it('reports a loss in the room entered after a close', async () => {
       const host = transport();
       const losses = lossesOf(host);
