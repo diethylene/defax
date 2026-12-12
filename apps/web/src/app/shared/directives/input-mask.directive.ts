@@ -6,7 +6,7 @@ import { mapCaret } from '@web/shared/utils/map-caret.util';
 @Directive({
   selector: 'input[appInputMask]',
   host: {
-    '(input)': 'onInput()',
+    '(input)': 'onInput($event)',
     '(compositionstart)': 'onCompositionStart()',
     '(compositionend)': 'onCompositionEnd()',
   },
@@ -20,13 +20,17 @@ export class InputMaskDirective {
   /** Whether an IME composition is open, which holds the mask until it closes. */
   private readonly composing = signal(false);
 
-  /** Applies the mask after an edit the browser reports. */
-  onInput(): void {
-    if (this.composing()) return;
+  /**
+   * Applies the mask after an edit the browser reports, unless a composition holds it.
+   * @param event Input event the browser reported for the edit.
+   */
+  onInput(event: InputEvent): void {
+    const held = this.composing() || event.isComposing;
+    if (held) return;
     this.applyMask();
   }
 
-  /** Holds the mask while an IME composition is open. */
+  /** Holds the mask while an IME composition is open, whatever the input event says. */
   onCompositionStart(): void {
     this.composing.set(true);
   }

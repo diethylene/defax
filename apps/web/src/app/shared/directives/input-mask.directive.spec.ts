@@ -101,4 +101,16 @@ describe('InputMaskDirective', () => {
       expect(fixture.componentInstance.model().code).toBe('123-4');
     });
   });
+
+  describe('regressions', () => {
+    it('holds the mask while an input event reports an open composition', () => {
+      const fixture = render();
+      const input = fixture.componentInstance.inputElement().nativeElement;
+      input.value = '1234';
+      input.setSelectionRange(4, 4);
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+
+      expect(input.value).toBe('1234');
+    });
+  });
 });
