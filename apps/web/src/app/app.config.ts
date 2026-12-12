@@ -37,19 +37,6 @@ import { applicationConfigFeature } from './store/application-config/application
 import { ConnectivityActions } from './store/connectivity/connectivity.actions';
 import { liveRoute$, recheck$, startCheck$ } from './store/connectivity/connectivity.effects';
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
-import {
-  closeRoom$ as closeReceiveRoom$,
-  connectionLost$ as connectionLostReceive$,
-  connect$ as connectReceive$,
-  disconnect$ as disconnectReceive$,
-  fileHash$ as fileHashReceive$,
-  peerDisconnected$ as peerDisconnectedReceive$,
-  routeToPhase$ as routeToReceivePhase$,
-  startTransfer$ as startReceiveTransfer$,
-} from './store/receive/receive.effects';
-import { receiveFeature } from './store/receive/receive.reducer';
-import { sendEffects } from './store/send/send.effects';
-import { sendFeature } from './store/send/send.reducer';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -59,24 +46,11 @@ export const appConfig: ApplicationConfig = {
     provideStore({
       applicationConfig: applicationConfigFeature.reducer,
       connectivity: connectivityFeature.reducer,
-      send: sendFeature.reducer,
-      receive: receiveFeature.reducer,
       router: routerReducer,
     }),
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
       { startCheck$, recheck$, liveRoute$ },
-      sendEffects,
-      {
-        routeToPhase: routeToReceivePhase$,
-        connect: connectReceive$,
-        closeRoom: closeReceiveRoom$,
-        disconnect: disconnectReceive$,
-        peerDisconnected: peerDisconnectedReceive$,
-        connectionLost: connectionLostReceive$,
-        fileHash: fileHashReceive$,
-        startTransfer: startReceiveTransfer$,
-      },
     ),
     provideRouter(
       routes,

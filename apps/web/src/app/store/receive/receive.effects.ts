@@ -150,3 +150,15 @@ export const startTransfer$ = createEffect(
     ),
   { functional: true },
 );
+
+/** Every receive effect, registered together by the receive route. */
+export const receiveEffects = {
+  routeToPhase: routeToPhase$,
+  connect: connect$,
+  closeRoom: closeRoom$,
+  disconnect: disconnect$,
+  peerDisconnected: peerDisconnected$,
+  connectionLost: connectionLost$,
+  fileHash: fileHash$,
+  startTransfer: startTransfer$,
+};
