@@ -1,7 +1,7 @@
 import { catchError, EMPTY, finalize, from } from 'rxjs';
 import type { ThemeMode } from '../../store/application-config/application-config.reducer';
 
-/** Local storage key holding the persisted theme mode, also read by the boot script in index.html. */
+/** Local storage key holding the persisted theme mode, also read by the boot script in public/theme.js. */
 const STORAGE_KEY = 'defax-mode';
 
 /**
