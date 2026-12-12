@@ -23,10 +23,11 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { SpinnerComponent } from '@web/core/components/spinner/spinner.component';
-import { NoSpacesDirective } from '@web/shared/directives/no-spaces.directive';
+import { InputMaskDirective } from '@web/shared/directives/input-mask.directive';
 import { parseReceiveCode } from '@web/shared/utils/passcode.util';
 import * as Option from 'effect/Option';
 import { fromEvent } from 'rxjs';
+import { maskReceiveCode } from './receive-code-mask.util';
 
 /** Text the receive form edits. */
 interface ReceiveCodeModel {
@@ -71,8 +72,8 @@ const check = trigger('check', [
   selector: 'app-receive-code-form',
   imports: [
     FormField,
+    InputMaskDirective,
     NgIcon,
-    NoSpacesDirective,
     SpinnerComponent,
     HlmButton,
     HlmCard,
@@ -123,6 +124,9 @@ export class ReceiveCodeFormComponent {
 
   /** True while the code input holds focus. */
   protected readonly focused = signal(false);
+
+  /** Mask that shapes the code input to six digits and two words. */
+  protected readonly mask = maskReceiveCode;
 
   /** The card scrolled to the top of the scroll container on focus. */
   private readonly card = viewChild<ElementRef<HTMLElement>>('card');

@@ -1,10 +1,7 @@
 import { decodeRoomId, type RoomId } from '@contract/signal/room-id.model';
 import * as Option from 'effect/Option';
-import { PGP_WORDS } from '../constants/pgp-wordlist';
+import { PGP_WORD_SET } from '../constants/pgp-word-set.constant';
 import { normalizePassword } from './password.util';
-
-/** PGP word list entries, lowercased for comparison. */
-const PGP_WORD_SET = new Set(PGP_WORDS.map((word) => word.toLowerCase()));
 
 /** A room id and password decoded from a receive code. */
 export interface ReceiveCode {
