@@ -7,6 +7,5 @@ import type { InputMask } from '@web/shared/types/input-mask.type';
  * @param caret Caret index in the raw text.
  * @returns Caret index in the masked text.
  */
-export const mapCaret = (mask: InputMask, raw: string, caret: number): number => {
-  throw new Error(`mapCaret is not implemented: ${mask(raw)} ${caret}`);
-};
+export const mapCaret = (mask: InputMask, raw: string, caret: number): number =>
+  Math.min(mask(raw.slice(0, caret)).length, mask(raw).length);
