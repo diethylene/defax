@@ -24,7 +24,7 @@ const pgpWord = fc
 const fragment = fc.oneof(
   { arbitrary: fc.stringMatching(/^\d{1,6}$/), weight: 3 },
   { arbitrary: fc.constantFrom(' ', '-', '_'), weight: 1 },
-  { arbitrary: pgpWord, weight: 3 },
+  { arbitrary: pgpWord, weight: 2 },
   { arbitrary: fc.stringMatching(/^[A-Za-z]{1,8}$/), weight: 2 },
 );
 
@@ -52,10 +52,9 @@ describe('maskReceiveCode', () => {
       expect(maskReceiveCode('  123456__apple  --orca')).toBe('123456-apple-orca');
     });
 
-    it('starts the second word only after a known PGP word', () => {
-      expect(maskReceiveCode('123456appleorca')).toBe('123456-apple-orca');
-      expect(maskReceiveCode('123456AppleOrca')).toBe('123456-Apple-Orca');
-      expect(maskReceiveCode('123456zzza')).toBe('123456-zzza');
+    it('keeps letters in the first word until a separator', () => {
+      expect(maskReceiveCode('123456appleorca')).toBe('123456-appleorca');
+      expect(maskReceiveCode('123456AppleOrca')).toBe('123456-AppleOrca');
     });
 
     it('keeps the words when a digit is deleted from the digit group', () => {
@@ -106,5 +105,11 @@ describe('maskReceiveCode', () => {
           );
         }),
       ));
+  });
+
+  describe('regressions', () => {
+    it('keeps a word whole when it starts with a PGP word', () => {
+      expect(maskReceiveCode('123456orcas')).toBe('123456-orcas');
+    });
   });
 });

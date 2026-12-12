@@ -1,4 +1,3 @@
-import { PGP_WORD_SET } from '@web/shared/constants/pgp-word-set.constant';
 import type { InputMask } from '@web/shared/types/input-mask.type';
 import * as EffectArray from 'effect/Array';
 import { pipe } from 'effect/Function';
@@ -165,19 +164,13 @@ const separateWordOne = (state: StateOf<'WordOne'>): MaskState =>
   );
 
 /**
- * Adds a letter to the first word, or opens the second word when the first is a known PGP word.
+ * Adds a letter to the first word.
  * @param state The first word state.
  * @param char The letter character.
  * @returns The next state.
  */
 const addWordOne = (state: StateOf<'WordOne'>, char: MaskChar): MaskState =>
-  Match.value(state.wordOne).pipe(
-    Match.when(
-      (wordOne) => PGP_WORD_SET.has(wordOne.toLowerCase()),
-      (wordOne) => keepWordTwo(state.digits, wordOne, textOf(char)),
-    ),
-    Match.orElse((wordOne) => keepWordOne(state.digits, wordOne + textOf(char))),
-  );
+  keepWordOne(state.digits, state.wordOne + textOf(char));
 
 /**
  * Adds a letter to the second word.
