@@ -1,14 +1,11 @@
 import type { CanActivateFn, CanDeactivateFn } from '@angular/router';
-import type { ReceivePhase } from '@web/features/receive/receive-phase/receive-phase.type';
-import {
-  phaseForStatus,
-  routeForPhase,
-} from '@web/features/receive/receive-phase/receive-phase.util';
+import { createPhaseRouteGuard } from '@web/core/guards/transfer-phase.guard';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
 import { receiveFeature } from '@web/store/receive/receive.reducer';
 import type { ReceiveStatus } from '@web/store/receive/receive-transitions';
 import * as Match from 'effect/Match';
-import { createPhaseRouteGuard } from './transfer-phase.guard';
+import type { ReceivePhase } from './receive-phase/receive-phase.type';
+import { phaseForStatus, routeForPhase } from './receive-phase/receive-phase.util';
 
 /**
  * Tells whether leaving a status loses nothing.

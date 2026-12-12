@@ -1,21 +1,21 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { map } from 'rxjs';
-import { SendActions } from '../../../../store/send/send.actions';
+import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
+import { ProgressTransferComponent } from '@web/core/components/transfer/progress-transfer/progress-transfer.component';
+import { TransferComponent } from '@web/core/components/transfer/transfer.component';
+import { TransferMetricsStore } from '@web/core/components/transfer/transfer-metrics.store';
+import type { TransferSnapshot } from '@web/core/interfaces/transfer.interface';
+import { SendActions } from '@web/store/send/send.actions';
 import {
   isVerifying,
   metadataOf,
   peerIdentityOf,
   selectSendStatus,
   transferProgressOf,
-} from '../../../../store/send/send.selectors';
-import type { SendStatus } from '../../../../store/send/send-transitions';
-import type { TransferSnapshot } from '../../../interfaces/transfer.interface';
-import { PageShellComponent } from '../../page-shell/page-shell.component';
-import { ProgressTransferComponent } from '../progress-transfer/progress-transfer.component';
-import { TransferComponent } from '../transfer.component';
-import { TransferMetricsStore } from '../transfer-metrics.store';
+} from '@web/store/send/send.selectors';
+import type { SendStatus } from '@web/store/send/send-transitions';
+import { map } from 'rxjs';
 
 /** Snapshot shown before the send reports progress. */
 const EMPTY_TRANSFER: TransferSnapshot = {

@@ -22,11 +22,11 @@ import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
+import { SpinnerComponent } from '@web/core/components/spinner/spinner.component';
+import { NoSpacesDirective } from '@web/shared/directives/no-spaces.directive';
+import { parseReceiveCode } from '@web/shared/utils/passcode.util';
 import * as Option from 'effect/Option';
 import { fromEvent } from 'rxjs';
-import { SpinnerComponent } from '../../../core/components/spinner/spinner.component';
-import { NoSpacesDirective } from '../../../shared/directives/no-spaces.directive';
-import { parseReceiveCode } from '../../../shared/utils/passcode.util';
 
 /** Text the receive form edits. */
 interface ReceiveCodeModel {

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { TransferCompleteComponent } from '@web/core/components/transfer/transfer-complete/transfer-complete.component';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
 import { receiveFeature } from '@web/store/receive/receive.reducer';
 import * as Match from 'effect/Match';
-import { TransferCompleteComponent } from '../../../core/components/transfer/transfer-complete/transfer-complete.component';
 
 /** Shows the result of a finished receive. */
 @Component({

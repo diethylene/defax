@@ -3,15 +3,15 @@ import { Store } from '@ngrx/store';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
-import * as Match from 'effect/Match';
 import {
   type FileSummary,
   FingerprintCardComponent,
-} from '../../../core/components/fingerprint-card/fingerprint-card.component';
-import { PageShellComponent } from '../../../core/components/page-shell/page-shell.component';
-import { SasNumberComponent } from '../../../core/components/sas-number/sas-number.component';
-import { SendActions } from '../../../store/send/send.actions';
-import { hashDigestOf, selectSendStatus } from '../../../store/send/send.selectors';
+} from '@web/core/components/fingerprint-card/fingerprint-card.component';
+import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
+import { SasNumberComponent } from '@web/core/components/sas-number/sas-number.component';
+import { SendActions } from '@web/store/send/send.actions';
+import { hashDigestOf, selectSendStatus } from '@web/store/send/send.selectors';
+import * as Match from 'effect/Match';
 
 /** Waits while the receiver checks the sender and the file. */
 @Component({

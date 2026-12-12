@@ -3,16 +3,16 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { Store } from '@ngrx/store';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
+import { ProgressTransferComponent } from '@web/core/components/transfer/progress-transfer/progress-transfer.component';
+import { TransferComponent } from '@web/core/components/transfer/transfer.component';
+import { TransferMetricsStore } from '@web/core/components/transfer/transfer-metrics.store';
 import type { TransferSnapshot } from '@web/core/interfaces/transfer.interface';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
 import { receiveFeature } from '@web/store/receive/receive.reducer';
 import type { ReceiveStatus } from '@web/store/receive/receive-transitions';
 import * as Match from 'effect/Match';
 import { map } from 'rxjs';
-import { PageShellComponent } from '../../page-shell/page-shell.component';
-import { ProgressTransferComponent } from '../progress-transfer/progress-transfer.component';
-import { TransferComponent } from '../transfer.component';
-import { TransferMetricsStore } from '../transfer-metrics.store';
 
 /** Statuses that show a transfer in flight. */
 type ActiveReceive = Extract<ReceiveStatus, { _tag: 'Transferring' | 'Verifying' }>;
