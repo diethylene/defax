@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { HlmToasterImports } from '@spartan-ng/helm/sonner';
+import { HlmToaster } from '@spartan-ng/helm/sonner';
 import { NavbarComponent } from './core/components/navbar/navbar.component';
 import { StatusBarComponent } from './core/components/status-bar/status-bar.component';
 import { KeyboardPaddingDirective } from './shared/directives/keyboard-padding.directive';
@@ -11,7 +11,8 @@ import { KeyboardPaddingDirective } from './shared/directives/keyboard-padding.d
     RouterOutlet,
     NavbarComponent,
     StatusBarComponent,
-    HlmToasterImports,
+    // The class, not HlmToasterImports: @defer only splits off a directly imported class.
+    HlmToaster,
     KeyboardPaddingDirective,
   ],
   selector: 'app-root',
