@@ -60,8 +60,15 @@ describe('HandshakeService', () => {
       new TextEncoder().encode('hello defax'),
       roomId,
       'responder',
+      'file',
     );
-    const opened = await open(pair.initiatorResult.signalingKey, sealed, roomId, 'responder');
+    const opened = await open(
+      pair.initiatorResult.signalingKey,
+      sealed,
+      roomId,
+      'responder',
+      'file',
+    );
 
     expect(new TextDecoder().decode(opened)).toBe('hello defax');
   });
