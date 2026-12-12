@@ -2,10 +2,12 @@ import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { type Action, Store } from '@ngrx/store';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HashProgressToastComponent } from '@web/core/components/hash-progress-toast/hash-progress-toast.component';
 import * as Match from 'effect/Match';
 import {
   catchError,
   concat,
+  distinctUntilChanged,
   EMPTY,
   filter,
   map,
@@ -29,7 +31,7 @@ import { timeTransferEvents } from '../../core/utils/transfer-event-time.util';
 import { IdentityService } from '../../shared/services/identity.service';
 import type { FileHashEvent } from '../../shared/utils/hash-protocol.interface';
 import { SendActions } from './send.actions';
-import { selectSendPhase, selectSendStatus } from './send.selectors';
+import { hashOf, selectSendPhase, selectSendStatus } from './send.selectors';
 import type { SendPhase } from './send-phase.type';
 import { routeForPhase } from './send-phase.util';
 import type { SendErrorTag, SendStatus } from './send-transitions';
@@ -224,6 +226,40 @@ export const sendStartTransfer$ = createEffect(
   { functional: true },
 );
 
+/** Toast ID reused while the hash is running. */
+const HASH_PROGRESS_TOAST_ID = 'file-hash-progress';
+
+/** Shows, updates and clears the file hash toast as the send hash status changes. */
+export const sendHashToast$ = createEffect(
+  (store = inject(Store)) =>
+    store.select(selectSendStatus).pipe(
+      map(hashOf),
+      distinctUntilChanged((previous, current) => previous._tag === current._tag),
+      tap((hash) =>
+        Match.value(hash).pipe(
+          Match.tag('Hashing', () => {
+            toast.custom(HashProgressToastComponent, {
+              id: HASH_PROGRESS_TOAST_ID,
+              dismissible: false,
+              duration: Infinity,
+            });
+          }),
+          Match.tag('Complete', ({ digest }) => {
+            toast.dismiss(HASH_PROGRESS_TOAST_ID);
+            toast.success('SHA-256 checksum complete', {
+              description: digest,
+            });
+          }),
+          Match.tag('Idle', () => {
+            toast.dismiss(HASH_PROGRESS_TOAST_ID);
+          }),
+          Match.exhaustive,
+        ),
+      ),
+    ),
+  { functional: true, dispatch: false },
+);
+
 /** Every send effect, registered together. */
 export const sendEffects = {
   sendRouteToPhase$,
@@ -235,4 +271,5 @@ export const sendEffects = {
   sendHashFile$,
   sendFileHash$,
   sendStartTransfer$,
+  sendHashToast$,
 };

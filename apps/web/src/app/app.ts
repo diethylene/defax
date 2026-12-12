@@ -1,17 +1,17 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { HashToasterComponent } from './core/components/hash-toaster/hash-toaster.component';
+import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 import { NavbarComponent } from './core/components/navbar/navbar.component';
 import { StatusBarComponent } from './core/components/status-bar/status-bar.component';
 import { KeyboardPaddingDirective } from './shared/directives/keyboard-padding.directive';
 
-/** Root component hosting the router, navbar, status bar and hash toaster. */
+/** Root component hosting the router, navbar, status bar and toasts. */
 @Component({
   imports: [
     RouterOutlet,
     NavbarComponent,
     StatusBarComponent,
-    HashToasterComponent,
+    HlmToasterImports,
     KeyboardPaddingDirective,
   ],
   selector: 'app-root',
