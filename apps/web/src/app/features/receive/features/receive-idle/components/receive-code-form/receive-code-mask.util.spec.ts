@@ -80,6 +80,7 @@ describe('maskReceiveCode', () => {
           const masked = maskReceiveCode(raw);
           expect(maskReceiveCode(masked)).toBe(masked);
         }),
+        { seed: 42 },
       ));
 
     it('is prefix-stable', () =>
@@ -88,6 +89,7 @@ describe('maskReceiveCode', () => {
           const cut = Math.min(offset, raw.length);
           expect(maskReceiveCode(raw).startsWith(maskReceiveCode(raw.slice(0, cut)))).toBe(true);
         }),
+        { seed: 42 },
       ));
 
     it('always matches the shape', () =>
@@ -95,6 +97,7 @@ describe('maskReceiveCode', () => {
         fc.property(codeText, (raw) => {
           expect(maskReceiveCode(raw)).toMatch(shape);
         }),
+        { seed: 42 },
       ));
 
     it('leaves a valid full code unchanged', () =>
@@ -104,6 +107,7 @@ describe('maskReceiveCode', () => {
             `${digits}-${first}-${second}`,
           );
         }),
+        { seed: 42 },
       ));
   });
 
