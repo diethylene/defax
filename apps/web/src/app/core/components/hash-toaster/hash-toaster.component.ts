@@ -11,7 +11,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmToasterImports } from '@spartan-ng/helm/sonner';
 import * as Match from 'effect/Match';
 import { hashOf, selectSendStatus } from '../../../store/send/send.selectors';
-import { HashProgressToastComponent } from './hash-progress-toast.component';
+import { HashProgressToastComponent } from '../hash-progress-toast/hash-progress-toast.component';
 
 /** Toast ID reused while the hash is running. */
 const HASH_PROGRESS_TOAST_ID = 'file-hash-progress';

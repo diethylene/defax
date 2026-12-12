@@ -26,12 +26,12 @@ import {
   transferEventActionFor,
 } from '../../core/utils/transfer-event-action.util';
 import { timeTransferEvents } from '../../core/utils/transfer-event-time.util';
-import type { SendPhase } from '../../features/send/send-phase/send-phase.type';
-import { routeForPhase } from '../../features/send/send-phase/send-phase.util';
 import { IdentityService } from '../../shared/services/identity.service';
 import type { FileHashEvent } from '../../shared/utils/hash-protocol.interface';
 import { SendActions } from './send.actions';
 import { selectSendPhase, selectSendStatus } from './send.selectors';
+import type { SendPhase } from './send-phase.type';
+import { routeForPhase } from './send-phase.util';
 import type { SendErrorTag, SendStatus } from './send-transitions';
 
 /** Store tag for each reason the transfer service reports. */
