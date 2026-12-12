@@ -8,4 +8,6 @@
   <app-status-bar />
 </div>
 
-<hlm-toaster />
+@defer (on idle) {
+  <hlm-toaster />
+}
