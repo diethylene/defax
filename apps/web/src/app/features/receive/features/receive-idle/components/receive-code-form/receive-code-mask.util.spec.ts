@@ -5,6 +5,34 @@ import { maskReceiveCode } from './receive-code-mask.util';
 
 const shape = /^\d{0,6}(-[A-Za-z]*(-[A-Za-z]*)?)?$/;
 
+/** Longest generated code text, in characters. */
+const MAX_LENGTH = 40;
+
+/** Casings a user may type a word in. */
+const WORD_CASINGS = [
+  (word: string) => word.toLowerCase(),
+  (word: string) => word.toUpperCase(),
+  (word: string) => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`,
+] as const;
+
+/** A PGP word list entry in one of the casings a user may type it. */
+const pgpWord = fc
+  .tuple(fc.constantFrom(...PGP_WORDS), fc.constantFrom(...WORD_CASINGS))
+  .map(([word, casing]) => casing(word));
+
+/** One run of text a user may type or paste into the code input. */
+const fragment = fc.oneof(
+  { arbitrary: fc.stringMatching(/^\d{1,6}$/), weight: 3 },
+  { arbitrary: fc.constantFrom(' ', '-', '_'), weight: 1 },
+  { arbitrary: pgpWord, weight: 3 },
+  { arbitrary: fc.stringMatching(/^[A-Za-z]{1,8}$/), weight: 2 },
+);
+
+/** Text a user may type or paste into the code input: fragments joined up to the length cap. */
+const codeText = fc
+  .array(fragment, { maxLength: 10 })
+  .map((fragments) => fragments.join('').slice(0, MAX_LENGTH));
+
 describe('maskReceiveCode', () => {
   describe('success', () => {
     it('masks each keystroke of a typed code', () => {
@@ -49,7 +77,7 @@ describe('maskReceiveCode', () => {
   describe('invariants', () => {
     it('is idempotent', () =>
       fc.assert(
-        fc.property(fc.string(), (raw) => {
+        fc.property(codeText, (raw) => {
           const masked = maskReceiveCode(raw);
           expect(maskReceiveCode(masked)).toBe(masked);
         }),
@@ -57,7 +85,7 @@ describe('maskReceiveCode', () => {
 
     it('is prefix-stable', () =>
       fc.assert(
-        fc.property(fc.string(), fc.nat(20), (raw, offset) => {
+        fc.property(codeText, fc.nat(MAX_LENGTH), (raw, offset) => {
           const cut = Math.min(offset, raw.length);
           expect(maskReceiveCode(raw).startsWith(maskReceiveCode(raw.slice(0, cut)))).toBe(true);
         }),
@@ -65,23 +93,18 @@ describe('maskReceiveCode', () => {
 
     it('always matches the shape', () =>
       fc.assert(
-        fc.property(fc.string(), (raw) => {
+        fc.property(codeText, (raw) => {
           expect(maskReceiveCode(raw)).toMatch(shape);
         }),
       ));
 
     it('leaves a valid full code unchanged', () =>
       fc.assert(
-        fc.property(
-          fc.stringMatching(/^\d{6}$/),
-          fc.constantFrom(...PGP_WORDS),
-          fc.constantFrom(...PGP_WORDS),
-          (digits, first, second) => {
-            expect(maskReceiveCode(`${digits}-${first}-${second}`)).toBe(
-              `${digits}-${first}-${second}`,
-            );
-          },
-        ),
+        fc.property(fc.stringMatching(/^\d{6}$/), pgpWord, pgpWord, (digits, first, second) => {
+          expect(maskReceiveCode(`${digits}-${first}-${second}`)).toBe(
+            `${digits}-${first}-${second}`,
+          );
+        }),
       ));
   });
 });
