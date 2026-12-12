@@ -41,6 +41,10 @@ describe('mapCaret', () => {
     it('returns the masked length for a caret at the end', () => {
       expect(mapCaret(digitsOnly, '1a2', 3)).toBe(2);
     });
+
+    it('maps by the text before the caret, not the whole text', () => {
+      expect(mapCaret(digitsOnly, '1a2b3', 3)).toBe(2);
+    });
   });
 
   describe('invariants', () => {
@@ -53,12 +57,6 @@ describe('mapCaret', () => {
         }),
         { seed: 42 },
       );
-    });
-  });
-
-  describe('regressions', () => {
-    it('maps by the text before the caret, not the whole text', () => {
-      expect(mapCaret(digitsOnly, '1a2b3', 3)).toBe(2);
     });
   });
 });
