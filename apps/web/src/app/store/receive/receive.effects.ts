@@ -10,11 +10,6 @@ import {
   transferEventActionFor,
 } from '@web/core/utils/transfer-event-action.util';
 import { timeTransferEvents } from '@web/core/utils/transfer-event-time.util';
-import type { ReceivePhase } from '@web/features/receive/receive-phase/receive-phase.type';
-import {
-  phaseForStatus,
-  routeForPhase,
-} from '@web/features/receive/receive-phase/receive-phase.util';
 import { IdentityService } from '@web/shared/services/identity.service';
 import * as Match from 'effect/Match';
 import {
@@ -30,6 +25,8 @@ import {
 } from 'rxjs';
 import { ReceiveActions } from './receive.actions';
 import { receiveFeature } from './receive.reducer';
+import type { ReceivePhase } from './receive-phase.type';
+import { phaseForStatus, routeForPhase } from './receive-phase.util';
 import type { ReceiveStatus } from './receive-transitions';
 
 /** Receive actions each transfer event becomes. */
@@ -153,3 +150,15 @@ export const startTransfer$ = createEffect(
     ),
   { functional: true },
 );
+
+/** Every receive effect, registered together by the receive route. */
+export const receiveEffects = {
+  routeToPhase: routeToPhase$,
+  connect: connect$,
+  closeRoom: closeRoom$,
+  disconnect: disconnect$,
+  peerDisconnected: peerDisconnected$,
+  connectionLost: connectionLost$,
+  fileHash: fileHash$,
+  startTransfer: startTransfer$,
+};

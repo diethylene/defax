@@ -1,5 +1,5 @@
-import type { ReceiveStatus } from '../../../store/receive/receive-transitions';
 import type { ReceivePhase } from './receive-phase.type';
+import type { ReceiveStatus } from './receive-transitions';
 
 /** Route that shows each receive phase. */
 const receivePhaseRoutes = {

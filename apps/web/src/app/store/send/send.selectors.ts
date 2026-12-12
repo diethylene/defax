@@ -4,8 +4,8 @@ import { createSelector } from '@ngrx/store';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import * as Match from 'effect/Match';
-import type { SendPhase } from '../../features/send/send-phase/send-phase.type';
 import { sendFeature } from './send.reducer';
+import type { SendPhase } from './send-phase.type';
 import type { HashStatus, SendErrorTag, SendStatus } from './send-transitions';
 
 /** Status of the send slice. */
