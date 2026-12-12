@@ -2,18 +2,8 @@ import { Component, type ElementRef, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormField, form } from '@angular/forms/signals';
 import { InputMaskDirective } from '@web/shared/directives/input-mask.directive';
-import type { InputMask } from '@web/shared/types/input-mask.type';
+import { fakeInputMask } from '@web/shared/types/input-mask.fake';
 import { describe, expect, it } from 'vitest';
-
-/**
- * Masks text to its digits, with a dash after the third one once a fourth arrives.
- * @param raw Text to mask.
- * @returns The masked text.
- */
-const dashAfterThreeDigits: InputMask = (raw) => {
-  const digits = raw.replaceAll(/[^0-9]/g, '');
-  return digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
-};
 
 /** Host component binding a masked input to a signal form field. */
 @Component({
@@ -28,7 +18,7 @@ class MaskedInputHostComponent {
   /** Code field bound to the input. */
   readonly codeForm = form(this.model);
   /** Mask applied to the input. */
-  readonly mask = dashAfterThreeDigits;
+  readonly mask = fakeInputMask;
 }
 
 /**

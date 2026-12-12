@@ -1,3 +1,4 @@
+import { fakeInputMask } from '@web/shared/types/input-mask.fake';
 import type { InputMask } from '@web/shared/types/input-mask.type';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -10,24 +11,14 @@ import { mapCaret } from './map-caret.util';
  */
 const digitsOnly: InputMask = (raw) => raw.replaceAll(/[^0-9]/g, '');
 
-/**
- * Masks text to its digits, with a dash after the third one once a fourth arrives.
- * @param raw Text to mask.
- * @returns The masked text.
- */
-const dashAfterThreeDigits: InputMask = (raw) => {
-  const digits = digitsOnly(raw);
-  return digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits;
-};
-
 describe('mapCaret', () => {
   describe('success', () => {
     it('moves the caret past an inserted dash', () => {
-      expect(mapCaret(dashAfterThreeDigits, '1234', 4)).toBe(5);
+      expect(mapCaret(fakeInputMask, '1234', 4)).toBe(5);
     });
 
     it('keeps the caret before a dash the mask has not inserted yet', () => {
-      expect(mapCaret(dashAfterThreeDigits, '123', 3)).toBe(3);
+      expect(mapCaret(fakeInputMask, '123', 3)).toBe(3);
     });
 
     it('pulls the caret left over a character the mask drops', () => {
@@ -52,8 +43,8 @@ describe('mapCaret', () => {
       fc.assert(
         fc.property(fc.string(), fc.nat(), (raw, seed) => {
           const caret = seed % (raw.length + 1);
-          const mapped = mapCaret(dashAfterThreeDigits, raw, caret);
-          return mapped >= 0 && mapped <= dashAfterThreeDigits(raw).length;
+          const mapped = mapCaret(fakeInputMask, raw, caret);
+          return mapped >= 0 && mapped <= fakeInputMask(raw).length;
         }),
         { seed: 42 },
       );
