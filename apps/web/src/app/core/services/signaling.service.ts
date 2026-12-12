@@ -156,7 +156,7 @@ export class SignalingService {
     return Match.value(this.connection).pipe(
       Match.tag('established', ({ signalingKey, roomId, role }) =>
         defer(() =>
-          from(seal(signalingKey, utf8ToBytes(JSON.stringify(payload)), roomId, role)).pipe(
+          from(seal(signalingKey, utf8ToBytes(JSON.stringify(payload)), roomId, role, kind)).pipe(
             tap((ct) =>
               this.transport.send({
                 type: 'sealed',
@@ -293,6 +293,7 @@ export class SignalingService {
         decodeBase64Url(message.ct),
         connection.roomId,
         opposite(connection.role),
+        message.kind,
       ),
     ).pipe(map((bytes) => parse(decoder.decode(bytes))));
   }
