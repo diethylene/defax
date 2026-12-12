@@ -2,15 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Store } from '@ngrx/store';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
-import { ReceiveActions } from '@web/store/receive/receive.actions';
-import { receiveFeature } from '@web/store/receive/receive.reducer';
-import * as Match from 'effect/Match';
 import {
   type FileSummary,
   FingerprintCardComponent,
-} from '../../../core/components/fingerprint-card/fingerprint-card.component';
-import { PageShellComponent } from '../../../core/components/page-shell/page-shell.component';
-import { SasNumberComponent } from '../../../core/components/sas-number/sas-number.component';
+} from '@web/core/components/fingerprint-card/fingerprint-card.component';
+import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
+import { SasNumberComponent } from '@web/core/components/sas-number/sas-number.component';
+import { ReceiveActions } from '@web/store/receive/receive.actions';
+import { receiveFeature } from '@web/store/receive/receive.reducer';
+import * as Match from 'effect/Match';
 
 /** Asks the user to confirm the sender, the file, and the verification number. */
 @Component({

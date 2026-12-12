@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { TransferCompleteComponent } from '@web/core/components/transfer/transfer-complete/transfer-complete.component';
+import { SendActions } from '@web/store/send/send.actions';
+import { hashDigestOf, selectSendStatus } from '@web/store/send/send.selectors';
 import * as Match from 'effect/Match';
-import { TransferCompleteComponent } from '../../../core/components/transfer/transfer-complete/transfer-complete.component';
-import { SendActions } from '../../../store/send/send.actions';
-import { hashDigestOf, selectSendStatus } from '../../../store/send/send.selectors';
 
 /** Shows the result of a finished send. */
 @Component({

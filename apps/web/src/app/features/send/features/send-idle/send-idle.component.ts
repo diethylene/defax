@@ -3,11 +3,11 @@ import { Store } from '@ngrx/store';
 import {
   PageShellComponent,
   type PageStep,
-} from '../../../core/components/page-shell/page-shell.component';
-import { DropzoneComponent } from '../../../shared/components/dropzone/dropzone.component';
-import type { DropzoneResult } from '../../../shared/components/dropzone/dropzone.interface';
-import { SendActions } from '../../../store/send/send.actions';
-import { toFileMetadata } from '../file-metadata/file-metadata.util';
+} from '@web/core/components/page-shell/page-shell.component';
+import { DropzoneComponent } from '@web/shared/components/dropzone/dropzone.component';
+import type { DropzoneResult } from '@web/shared/components/dropzone/dropzone.interface';
+import { SendActions } from '@web/store/send/send.actions';
+import { toFileMetadata } from './file-metadata.util';
 
 /** Asks the user to choose a file and starts the send. */
 @Component({

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { TransferFailedComponent } from '@web/core/components/transfer/transfer-failed/transfer-failed.component';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
 import { selectReceiveErrorCopy } from '@web/store/receive/receive.selectors';
-import { TransferFailedComponent } from '../../../core/components/transfer/transfer-failed/transfer-failed.component';
 
 /** Shows why a receive stopped and offers to start over. */
 @Component({

@@ -8,13 +8,13 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
+import { ShaChecksumComponent } from '@web/core/components/sha-checksum/sha-checksum.component';
+import { SpinnerComponent } from '@web/core/components/spinner/spinner.component';
+import { FileSizePipe } from '@web/shared/pipes/file-size.pipe';
+import { FileTypePipe } from '@web/shared/pipes/file-type.pipe';
+import { SendActions } from '@web/store/send/send.actions';
+import { hashDigestOf, selectSendStatus } from '@web/store/send/send.selectors';
 import * as Match from 'effect/Match';
-import { ShaChecksumComponent } from '../../../core/components/sha-checksum/sha-checksum.component';
-import { SpinnerComponent } from '../../../core/components/spinner/spinner.component';
-import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
-import { FileTypePipe } from '../../../shared/pipes/file-type.pipe';
-import { SendActions } from '../../../store/send/send.actions';
-import { hashDigestOf, selectSendStatus } from '../../../store/send/send.selectors';
 import { SendCodeFieldComponent } from './send-code-field.component';
 
 /** Shows the code the receiver enters while the sender waits for a connection. */

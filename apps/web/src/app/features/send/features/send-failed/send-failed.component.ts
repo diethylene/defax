@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { TransferFailedComponent } from '../../../core/components/transfer/transfer-failed/transfer-failed.component';
-import { SendActions } from '../../../store/send/send.actions';
-import { selectSendErrorCopy } from '../../../store/send/send.selectors';
+import { TransferFailedComponent } from '@web/core/components/transfer/transfer-failed/transfer-failed.component';
+import { SendActions } from '@web/store/send/send.actions';
+import { selectSendErrorCopy } from '@web/store/send/send.selectors';
 
 /** Shows why a send stopped and offers to start over. */
 @Component({

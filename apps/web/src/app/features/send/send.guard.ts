@@ -1,11 +1,11 @@
 import type { CanActivateFn, CanDeactivateFn } from '@angular/router';
+import { createPhaseRouteGuard } from '@web/core/guards/transfer-phase.guard';
+import { SendActions } from '@web/store/send/send.actions';
+import { phaseForStatus, selectSendStatus } from '@web/store/send/send.selectors';
+import type { SendStatus } from '@web/store/send/send-transitions';
 import * as Match from 'effect/Match';
-import type { SendPhase } from '../../features/send/send-phase/send-phase.type';
-import { routeForPhase } from '../../features/send/send-phase/send-phase.util';
-import { SendActions } from '../../store/send/send.actions';
-import { phaseForStatus, selectSendStatus } from '../../store/send/send.selectors';
-import type { SendStatus } from '../../store/send/send-transitions';
-import { createPhaseRouteGuard } from './transfer-phase.guard';
+import type { SendPhase } from './send-phase/send-phase.type';
+import { routeForPhase } from './send-phase/send-phase.util';
 
 /**
  * Tells whether leaving a status loses nothing.
