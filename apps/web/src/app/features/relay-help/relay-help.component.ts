@@ -13,6 +13,7 @@ import { HlmCard, HlmCardDescription, HlmCardTitle } from '@spartan-ng/helm/card
 import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
 import { StatusPillComponent } from '@web/core/components/status-bar/status-pill.component';
 import { statusStates } from '@web/core/components/status-bar/status-states.mapping';
+import { RELAY_PRIVACY } from '@web/core/constants/relay-privacy.constant';
 import { relativeTime } from '@web/shared/utils/relative-time.util';
 import { ConnectivityActions } from '@web/store/connectivity/connectivity.actions';
 import { connectivityFeature } from '@web/store/connectivity/connectivity.reducer';
@@ -93,6 +94,8 @@ export class RelayHelpComponent {
   protected readonly needsRelay = computed(() => this.readiness()._tag === 'RelayRequired');
   /** Steps offered when a relay is needed. */
   protected readonly steps = directConnectionSteps;
+  /** Relay privacy text, shared with the help page. */
+  protected readonly privacy = RELAY_PRIVACY;
 
   /** Ticks the clock so the "Checked" line stays current. */
   constructor() {
