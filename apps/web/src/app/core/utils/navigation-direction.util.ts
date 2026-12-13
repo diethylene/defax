@@ -1,9 +1,7 @@
 import type { ActivatedRouteSnapshot } from '@angular/router';
 import * as Match from 'effect/Match';
+import type { Flow } from '../types/flow.type';
 import type { NavDirection } from '../types/nav-direction.type';
-
-/** Transfer flow a route belongs to. */
-type Flow = 'send' | 'receive';
 
 /** Ordered step names for each transfer flow. */
 const STEP_ORDER: Record<Flow, readonly string[]> = {
