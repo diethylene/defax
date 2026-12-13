@@ -1,20 +1,21 @@
 <header class="backdrop-blur-sm sticky top-0 z-50 w-full">
   <div class="px-6">
     <div class="flex h-14 items-center gap-2">
+      @let target = logo();
+      <!-- biome-ignore lint/a11y/useValidAnchor: routerLink renders the href at runtime -->
       <a
         hlmBtn
         variant="ghost"
         class="h-fit p-1.5"
-        routerLink="/"
-        href="/"
-        aria-label="Defax home"
+        [routerLink]="target.route"
+        [attr.aria-label]="target.label"
       >
         <span
           class="flex size-6 items-center justify-center rounded-sm bg-foreground text-background"
         >
           <ng-icon name="lucideArrowLeftRight" size="16px" />
         </span>
-        <span class="sr-only">Defax home</span>
+        <span class="sr-only">{{ target.label }}</span>
       </a>
 
       <app-nav [items]="primaryItems" ariaLabel="Primary" />
