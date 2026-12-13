@@ -14,10 +14,7 @@
   @if (needsRelay()) {
     <div hlmCard class="w-full p-4">
       <h3 hlmCardTitle>Is it still private?</h3>
-      <p hlmCardDescription class="mt-1">
-        Yes. The file is encrypted before it leaves your device. The relay passes along scrambled
-        data it can't read and doesn't keep. Transfers may be slower.
-      </p>
+      <p hlmCardDescription class="mt-1">Yes. {{ privacy }}</p>
     </div>
 
     <div hlmCard class="w-full p-4">

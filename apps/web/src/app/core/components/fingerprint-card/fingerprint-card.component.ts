@@ -84,7 +84,7 @@ export class FingerprintCardComponent {
     return [
       { label: 'Browser', value: identity?.browser ?? '' },
       { label: 'Operating system', value: identity?.os ?? '' },
-      { label: 'Location', value: identity?.timeZone ?? '' },
+      { label: 'Timezone', value: identity?.timeZone ?? '' },
     ];
   });
 

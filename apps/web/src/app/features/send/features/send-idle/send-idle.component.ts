@@ -26,14 +26,15 @@ export class SendIdleComponent {
 
   /** Steps shown beside the dropzone. */
   protected readonly steps: PageStep[] = [
-    { title: 'Choose a file.', description: 'You get a one-time code.' },
+    { title: 'Choose a file.', description: 'Select a single file to share.' },
     {
       title: 'Share the code.',
-      description: 'Tell the receiver however you like.',
+      description: 'Provide the code to the receiver.',
     },
     {
-      title: 'They accept.',
-      description: "The file transfers directly, encrypted. That's it.",
+      title: 'Transfer the file.',
+      description:
+        'Once the receiver accepts, the file transfers directly using end-to-end encryption.',
     },
   ];
 

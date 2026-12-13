@@ -5,8 +5,11 @@
   <div class="grid w-full gap-4 sm:grid-cols-3">
     <app-how-it-works-card [step]="1" title="You get a one-time code">
       Choose a file and you get a short code like
-      <code class="rounded bg-muted px-1 py-0.5 font-mono text-[13px] text-foreground">7-orbit-maple</code>.
-      Share it with the receiving party however you like.
+      <code
+        class="rounded bg-muted px-1 py-0.5 font-mono text-[13px] text-foreground"
+        title="Example short code"
+      >7-orbit-maple</code>.
+      Provide the code to the receiver.
     </app-how-it-works-card>
 
     <app-how-it-works-card [step]="2" title="The devices prove it's them">
@@ -16,7 +19,7 @@
 
     <app-how-it-works-card [step]="3" title="The file goes direct">
       After the receiver accepts, the file is sent in an encrypted stream between
-      the two devices and is checked when it lands.
+      the two devices, and integrity is checked when it arrives.
     </app-how-it-works-card>
   </div>
 
@@ -26,10 +29,17 @@
     }
   </div>
 
-  <app-verification-card
-    title="Why compare a verification number?"
-    description="Both screens show the same number only if nobody sits between you. Reading it to each other takes a few seconds and confirms you're connected to the right person."
-    linkText="What if a relay is used?"
-    linkRoute="/relay-help"
-  />
+  <div class="grid w-full gap-4 sm:grid-cols-2">
+    <app-info-card
+      icon="lucideShieldCheck"
+      title="Why compare a verification number?"
+      description="Both screens show the same number only if nobody sits between you. Reading it to each other takes a few seconds and confirms you're connected to the right person."
+    />
+
+    <app-info-card
+      icon="lucideServer"
+      title="What if a relay is used?"
+      [description]="relayDescription"
+    />
+  </div>
 </app-page-shell>
