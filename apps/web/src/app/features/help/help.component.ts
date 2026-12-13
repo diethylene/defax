@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { provideIcons } from '@ng-icons/core';
+import { lucideShieldCheck } from '@ng-icons/lucide';
 import { HowItWorksCardComponent } from '@web/core/components/how-it-works-card/how-it-works-card.component';
 import { ListCardComponent } from '@web/core/components/list-card/list-card.component';
 import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
@@ -16,6 +18,7 @@ interface ListCardData {
 @Component({
   selector: 'app-help',
   imports: [PageShellComponent, HowItWorksCardComponent, ListCardComponent, InfoCardComponent],
+  providers: [provideIcons({ lucideShieldCheck })],
   host: { class: 'page-transition block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './help.component.html',
