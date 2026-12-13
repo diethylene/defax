@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { HowItWorksCardComponent } from '../../core/components/how-it-works-card/how-it-works-card.component';
-import { ListCardComponent } from '../../core/components/list-card/list-card.component';
-import { PageShellComponent } from '../../core/components/page-shell/page-shell.component';
-import { VerificationCardComponent } from '../../core/components/verification-card/verification-card.component';
+import { HowItWorksCardComponent } from '@web/core/components/how-it-works-card/how-it-works-card.component';
+import { ListCardComponent } from '@web/core/components/list-card/list-card.component';
+import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
+import { InfoCardComponent } from '@web/shared/components/info-card/info-card.component';
 
 /** Content of one help list card. */
 interface ListCardData {
@@ -15,12 +15,7 @@ interface ListCardData {
 /** Explains how a transfer works and what the server can see. */
 @Component({
   selector: 'app-help',
-  imports: [
-    PageShellComponent,
-    HowItWorksCardComponent,
-    ListCardComponent,
-    VerificationCardComponent,
-  ],
+  imports: [PageShellComponent, HowItWorksCardComponent, ListCardComponent, InfoCardComponent],
   host: { class: 'page-transition block' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './help.component.html',

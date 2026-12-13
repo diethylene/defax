@@ -6,7 +6,7 @@ import { HlmCard, HlmCardDescription, HlmCardTitle } from '@spartan-ng/helm/card
 
 /** Card that explains how transfers are verified. */
 @Component({
-  selector: 'app-verification-card',
+  selector: 'app-info-card',
   imports: [RouterLink, NgIcon, HlmCard, HlmCardTitle, HlmCardDescription],
   providers: [provideIcons({ lucideShieldCheck })],
   host: { class: 'block w-full' },
@@ -31,7 +31,7 @@ import { HlmCard, HlmCardDescription, HlmCardTitle } from '@spartan-ng/helm/card
     </div>
   `,
 })
-export class VerificationCardComponent {
+export class InfoCardComponent {
   /** Card title. */
   readonly title = input.required<string>();
   /** Card body. */
