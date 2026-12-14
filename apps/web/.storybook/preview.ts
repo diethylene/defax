@@ -1,7 +1,10 @@
 import type { Preview } from '@storybook/angular-vite';
 import '../src/styles.css';
 
-/** Applies the dark class to the document root when the selected theme is dark. */
+/**
+ * Applies the dark class to the document root when the selected theme is dark.
+ * @param theme Selected theme from the Storybook toolbar.
+ */
 const applyTheme = (theme: unknown): void => {
   document.documentElement.classList.toggle('dark', theme === 'dark');
 };
