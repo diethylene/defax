@@ -90,26 +90,33 @@ export const sendRouteToPhase$ = createRouteToPhaseEffect<SendPhase, SendPhase>(
 export const sendStartSession$ = createEffect(
   (
     actions$ = inject(Actions),
+    store = inject(Store),
     signaling = inject(SignalingService),
     identity = inject(IdentityService),
   ) =>
     actions$.pipe(
       ofType(SendActions.fileSelected),
-      switchMap(({ metadata }) =>
-        signaling.createSession().pipe(
-          switchMap((session) =>
-            concat(
-              of(
-                SendActions.roomCreated({ roomId: session.roomId }),
-                SendActions.passwordGenerated({ password: session.password }),
+      withLatestFrom(store.select(selectSendStatus)),
+      switchMap(([, status]) =>
+        Match.value(status).pipe(
+          Match.tag('AwaitingPeer', ({ metadata }) =>
+            signaling.createSession().pipe(
+              switchMap((session) =>
+                concat(
+                  of(
+                    SendActions.roomCreated({ roomId: session.roomId }),
+                    SendActions.passwordGenerated({ password: session.password }),
+                  ),
+                  signaling.connectAsInitiator(session, identity.detect(), metadata).pipe(
+                    map(({ sas, peerIdentity }) => SendActions.sasComputed({ sas, peerIdentity })),
+                    catchError(() => of(SendActions.handshakeFailed())),
+                  ),
+                ),
               ),
-              signaling.connectAsInitiator(session, identity.detect(), metadata).pipe(
-                map(({ sas, peerIdentity }) => SendActions.sasComputed({ sas, peerIdentity })),
-                catchError(() => of(SendActions.handshakeFailed())),
-              ),
+              catchError(() => of(SendActions.roomFailed())),
             ),
           ),
-          catchError(() => of(SendActions.roomFailed())),
+          Match.orElse(() => EMPTY),
         ),
       ),
     ),

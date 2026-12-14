@@ -1,4 +1,3 @@
-import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
@@ -10,10 +9,7 @@ import type { SendErrorTag } from './send-transitions';
 export const SendActions = createActionGroup({
   source: 'Send',
   events: {
-    'File Selected': props<{
-      readonly file: File;
-      readonly metadata: FileMetadata;
-    }>(),
+    'File Selected': props<{ readonly file: File }>(),
     'Room Created': props<{ readonly roomId: RoomId }>(),
     'Password Generated': props<{ readonly password: string }>(),
     'Sas Computed': props<{

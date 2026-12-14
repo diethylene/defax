@@ -1,6 +1,5 @@
 import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { roomIdFromValue } from '@contract/signal/room-id.model';
 import { sidFromBytes } from '@contract/signal/sid.model';
@@ -36,22 +35,18 @@ const sid = sidFromBytes(new Uint8Array(16).fill(1));
 /** A valid room code for the tests. */
 const roomId = roomIdFromValue(0);
 
-const metadata: FileMetadata = {
-  name: 'report.pdf',
-  size: 3,
-  mime: 'application/pdf',
-  extension: 'pdf',
-  lastModified: 1_700_000_000_000,
-};
-
 const file = new File(['abc'], 'report.pdf', {
   type: 'application/pdf',
   lastModified: 1_700_000_000_000,
 });
 
+/** Status right after a file is selected. */
+const awaitingStatus = (): SendStatus =>
+  sendFeature.reducer(initialSendState, SendActions.fileSelected({ file })).status;
+
 const readyStatus = (): SendStatus =>
   [
-    SendActions.fileSelected({ file, metadata }),
+    SendActions.fileSelected({ file }),
     SendActions.roomCreated({ roomId }),
     SendActions.passwordGenerated({ password: 'pw' }),
     SendActions.sasComputed({ sas: '123456', peerIdentity }),
@@ -81,11 +76,17 @@ const actionsFor = (action: Action): Provider => ({
   useValue: new Actions(of(action)),
 });
 
+const storeWith = (status: SendStatus): Provider => ({
+  provide: Store,
+  useValue: { select: () => of(status) },
+});
+
 describe('sendStartSession$', () => {
   describe('success', () => {
     it('emits the room, password and sas', async () => {
       const emitted = await run(sendStartSession$, [
-        actionsFor(SendActions.fileSelected({ file, metadata })),
+        actionsFor(SendActions.fileSelected({ file })),
+        storeWith(awaitingStatus()),
         {
           provide: SignalingService,
           useValue: {
@@ -112,7 +113,8 @@ describe('sendStartSession$', () => {
   describe('invariants', () => {
     it('emits the handshake failure tag when the handshake throws', async () => {
       const emitted = await run(sendStartSession$, [
-        actionsFor(SendActions.fileSelected({ file, metadata })),
+        actionsFor(SendActions.fileSelected({ file })),
+        storeWith(awaitingStatus()),
         {
           provide: SignalingService,
           useValue: {
@@ -133,7 +135,8 @@ describe('sendStartSession$', () => {
 
     it('emits the room failure tag when the session cannot be created', async () => {
       const emitted = await run(sendStartSession$, [
-        actionsFor(SendActions.fileSelected({ file, metadata })),
+        actionsFor(SendActions.fileSelected({ file })),
+        storeWith(awaitingStatus()),
         {
           provide: SignalingService,
           useValue: {
@@ -153,7 +156,7 @@ describe('sendHashFile$', () => {
   describe('success', () => {
     it('emits started, progress and complete', async () => {
       const emitted = await run(sendHashFile$, [
-        actionsFor(SendActions.fileSelected({ file, metadata })),
+        actionsFor(SendActions.fileSelected({ file })),
         {
           provide: HashService,
           useValue: {
@@ -174,7 +177,7 @@ describe('sendHashFile$', () => {
   describe('invariants', () => {
     it('emits the hash failure tag when hashing throws', async () => {
       const emitted = await run(sendHashFile$, [
-        actionsFor(SendActions.fileSelected({ file, metadata })),
+        actionsFor(SendActions.fileSelected({ file })),
         {
           provide: HashService,
           useValue: {
@@ -189,11 +192,6 @@ describe('sendHashFile$', () => {
 });
 
 describe('sendStartTransfer$', () => {
-  const storeWith = (status: SendStatus): Provider => ({
-    provide: Store,
-    useValue: { select: () => of(status) },
-  });
-
   const transferOf = (events: Observable<unknown>): Provider => ({
     provide: SendTransferService,
     useValue: { send: () => events },

@@ -34,7 +34,7 @@ const reduce = (state: SendState, ...actions: Parameters<typeof sendFeature.redu
 
 const awaiting: SendState = reduce(
   initialSendState,
-  SendActions.fileSelected({ file, metadata }),
+  SendActions.fileSelected({ file }),
   SendActions.roomCreated({ roomId }),
   SendActions.passwordGenerated({ password: 'pw' }),
 );
@@ -71,10 +71,7 @@ const inactiveSends = [initialSendState, done, failedSend] as const;
 describe('sendFeature.reducer', () => {
   describe('success', () => {
     it('moves to AwaitingPeer when a file is selected', () => {
-      const next = sendFeature.reducer(
-        initialSendState,
-        SendActions.fileSelected({ file, metadata }),
-      );
+      const next = sendFeature.reducer(initialSendState, SendActions.fileSelected({ file }));
 
       expect(next.status).toEqual({
         _tag: 'AwaitingPeer',
@@ -82,6 +79,29 @@ describe('sendFeature.reducer', () => {
         metadata,
         password: '',
         hash: { _tag: 'Idle' },
+      });
+    });
+
+    it('stores the metadata derived from the selected file', () => {
+      const chosen = new File(['hello'], 'notes.txt', {
+        type: 'text/plain',
+        lastModified: 1_700_000_000_000,
+      });
+
+      const next = sendFeature.reducer(
+        initialSendState,
+        SendActions.fileSelected({ file: chosen }),
+      );
+
+      expect(next.status).toMatchObject({
+        _tag: 'AwaitingPeer',
+        metadata: {
+          name: 'notes.txt',
+          size: 5,
+          mime: 'text/plain',
+          extension: 'txt',
+          lastModified: 1_700_000_000_000,
+        },
       });
     });
 
@@ -166,10 +186,7 @@ describe('sendFeature.reducer', () => {
     });
 
     it('ignores a sas before the room is created', () => {
-      const selected = sendFeature.reducer(
-        initialSendState,
-        SendActions.fileSelected({ file, metadata }),
-      );
+      const selected = sendFeature.reducer(initialSendState, SendActions.fileSelected({ file }));
       const next = sendFeature.reducer(
         selected,
         SendActions.sasComputed({ sas: '123456', peerIdentity }),
