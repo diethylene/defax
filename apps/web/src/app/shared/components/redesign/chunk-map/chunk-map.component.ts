@@ -200,7 +200,6 @@ export class ChunkMapComponent {
               scale: () => scaleBand<number>().domain(rowDomain),
               axis: false,
               grid: false,
-              reverse: true,
             },
           },
         },
