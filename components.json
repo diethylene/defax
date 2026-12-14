@@ -3,5 +3,5 @@
   "importAlias": "@spartan-ng/helm",
   "generateAs": "entrypoint",
   "buildable": false,
-  "style": "nova"
+  "style": "vega"
 }
