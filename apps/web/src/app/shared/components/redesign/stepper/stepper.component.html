@@ -18,7 +18,7 @@
         @for (step of stepViews(); track step.position) {
           <span
             aria-hidden="true"
-            class="h-1.5 flex-1 rounded-full transition-colors duration-150 ease-out"
+            class="h-1.5 flex-1 rounded-full transition-colors duration-150 ease-out motion-reduce:transition-none"
             [class.bg-primary]="step.filled"
             [class.bg-muted]="!step.filled"
           ></span>

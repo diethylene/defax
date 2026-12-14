@@ -27,7 +27,7 @@ interface StepView {
 
 /** Base classes shared by every step circle. */
 const BASE_CIRCLE =
-  'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-colors duration-150 ease-out';
+  'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium tabular-nums transition-colors duration-150 ease-out motion-reduce:transition-none';
 
 /** Circle tone classes per step state. */
 const CIRCLE_TONES = {
@@ -110,8 +110,8 @@ export class StepperComponent {
         filled: FILLED[state],
         ariaCurrent: state === 'current' ? 'step' : undefined,
         circleClass: `${BASE_CIRCLE} ${CIRCLE_TONES[state]}`,
-        labelClass: `truncate text-sm font-medium transition-colors duration-150 ease-out ${LABEL_TONES[state]}`,
-        lineClass: `mx-2 h-px min-w-3 flex-1 transition-colors duration-150 ease-out ${LINE_TONES[state]}`,
+        labelClass: `truncate text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none ${LABEL_TONES[state]}`,
+        lineClass: `mx-2 h-px min-w-3 flex-1 transition-colors duration-150 ease-out motion-reduce:transition-none ${LINE_TONES[state]}`,
       };
     }),
   );
