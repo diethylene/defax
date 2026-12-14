@@ -1,4 +1,4 @@
-import { PGP_WORDS } from '../constants/pgp-wordlist';
+import { PGP_WORDS } from '../../shared/constants/pgp-wordlist';
 
 /**
  * Generates a two-word password from the PGP word list.

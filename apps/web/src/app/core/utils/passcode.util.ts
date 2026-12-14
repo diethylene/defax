@@ -1,6 +1,6 @@
 import { decodeRoomId, type RoomId } from '@contract/signal/room-id.model';
 import * as Option from 'effect/Option';
-import { PGP_WORD_SET } from '../constants/pgp-word-set.constant';
+import { PGP_WORD_SET } from '../../shared/constants/pgp-word-set.constant';
 import { normalizePassword } from './password.util';
 
 /** A room id and password decoded from a receive code. */

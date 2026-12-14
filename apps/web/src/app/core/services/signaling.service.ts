@@ -26,7 +26,6 @@ import {
 } from 'rxjs';
 import { open, seal } from '../../shared/utils/aead.util';
 import { decodeJson } from '../../shared/utils/decode-json.util';
-import { generatePassword } from '../../shared/utils/password.util';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { InitiatorSession } from '../interfaces/handshake.interface';
 import type {
@@ -34,6 +33,7 @@ import type {
   ResponderConnection,
 } from '../interfaces/signaling-connection.interface';
 import type { Connection, EstablishedConnection } from '../types/connection.type';
+import { generatePassword } from '../utils/password.util';
 import { HandshakeService } from './handshake.service';
 import { SignalTransport } from './signal-transport.service';
 

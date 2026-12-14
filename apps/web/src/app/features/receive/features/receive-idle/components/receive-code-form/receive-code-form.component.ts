@@ -23,11 +23,11 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { SpinnerComponent } from '@web/core/components/spinner/spinner.component';
+import { parseReceiveCode } from '@web/core/utils/passcode.util';
+import { maskReceiveCode } from '@web/core/utils/receive-code-mask.util';
 import { InputMaskDirective } from '@web/shared/directives/input-mask.directive';
-import { parseReceiveCode } from '@web/shared/utils/passcode.util';
 import * as Option from 'effect/Option';
 import { fromEvent } from 'rxjs';
-import { maskReceiveCode } from './receive-code-mask.util';
 
 /** Text the receive form edits. */
 interface ReceiveCodeModel {
