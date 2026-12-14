@@ -1,0 +1,16 @@
+<dl class="m-0 space-y-0.5 p-0">
+  @for (row of rows(); track $index) {
+    <div [class]="row.rowClass" [style.animation-delay.ms]="row.delay">
+      <dt class="shrink-0 text-sm text-muted-foreground">{{ row.label }}</dt>
+      @if (layout() === 'leaders') {
+        <span class="min-w-4 flex-1 border-b border-dotted border-border" aria-hidden="true"></span>
+      }
+      <dd [class]="row.valueClass">
+        <span>{{ row.value }}</span>
+        @if (row.check) {
+          <ng-icon name="lucideCheck" size="14" class="text-success" aria-hidden="true" />
+        }
+      </dd>
+    </div>
+  }
+</dl>
