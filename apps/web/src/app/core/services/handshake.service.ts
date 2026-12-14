@@ -25,7 +25,7 @@ import {
 import { deriveIsk } from '../../shared/utils/isk.util';
 import { CPACE_CI } from '../constants/cpace-ci.constant';
 import type { HandshakeResult, InitiatorSession } from '../interfaces/handshake.interface';
-import { parsePasscode } from '../utils/passcode.util';
+import type { ReceiveCode } from '../utils/passcode.util';
 import { normalizePassword } from '../utils/password.util';
 import { deriveSessionKeys } from '../utils/session-keys.util';
 import type { SignalMessage } from '../utils/signal-message.util';
@@ -65,11 +65,11 @@ export class HandshakeService {
   /**
    * Joins a room and completes the handshake as the responder.
    * @param transport Transport carrying the handshake messages.
-   * @param code Passcode carrying the room id and password.
+   * @param code Parsed code carrying the room id and password.
    * @returns Observable of the signalling key, sas, and room id.
    */
-  runAsResponder(transport: SignalTransport, code: string): Observable<HandshakeResult> {
-    const { roomId, password } = parsePasscode(code);
+  runAsResponder(transport: SignalTransport, code: ReceiveCode): Observable<HandshakeResult> {
+    const { roomId, password } = code;
 
     return combineLatest([this.peerKey(transport), defer(() => transport.joinRoom(roomId))]).pipe(
       switchMap(([peerPublicKey, sid]) => {

@@ -23,7 +23,7 @@ import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
 import { SpinnerComponent } from '@web/core/components/spinner/spinner.component';
-import { parseReceiveCode } from '@web/core/utils/passcode.util';
+import { parseReceiveCode, type ReceiveCode } from '@web/core/utils/passcode.util';
 import { maskReceiveCode } from '@web/core/utils/receive-code-mask.util';
 import { InputMaskDirective } from '@web/shared/directives/input-mask.directive';
 import * as Option from 'effect/Option';
@@ -92,7 +92,7 @@ const check = trigger('check', [
 })
 export class ReceiveCodeFormComponent {
   /** Emits the parsed code when the user connects. */
-  readonly connect = output<string>();
+  readonly connect = output<ReceiveCode>();
   /** True while the receive is connecting. */
   readonly connecting = input(false);
 
@@ -175,7 +175,7 @@ export class ReceiveCodeFormComponent {
     // async: signal forms' submit() requires the action to return a Promise.
     void submit(this.codeForm, async () => {
       Option.match(parseReceiveCode(this.model().code), {
-        onSome: ({ roomId, password }) => this.connect.emit(`${roomId}-${password}`),
+        onSome: (code) => this.connect.emit(code),
         onNone: () => undefined,
       });
     });

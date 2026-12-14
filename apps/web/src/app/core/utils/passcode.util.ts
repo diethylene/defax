@@ -33,17 +33,6 @@ const splitCode = (code: string): readonly [string, string] | null => {
 };
 
 /**
- * Decodes a room id from text, throwing when it is invalid.
- * @param value Candidate room id.
- * @returns The validated room id.
- */
-const requireRoomId = (value: string): RoomId =>
-  Option.getOrThrowWith(
-    decodeRoomId(value),
-    () => new Error('passcode room id must be six digits without a leading zero'),
-  );
-
-/**
  * Checks that a password is two known PGP words.
  * @param password Candidate password.
  * @returns True when both words are in the word list.
@@ -51,20 +40,6 @@ const requireRoomId = (value: string): RoomId =>
 const isPgpPair = (password: string): boolean => {
   const words = password.split('-');
   return words.length === 2 && words.every((word) => PGP_WORD_SET.has(word));
-};
-
-/**
- * Splits a passcode into its room id and password.
- * @param code Passcode typed or pasted by the user.
- * @returns The room id and password.
- */
-export const parsePasscode = (code: string): { roomId: RoomId; password: string } => {
-  const parts = splitCode(normalizePassword(code));
-  if (!parts) {
-    throw new Error('passcode must be <roomId>-<password>');
-  }
-  const [roomId, password] = parts;
-  return { roomId: requireRoomId(roomId), password };
 };
 
 /**

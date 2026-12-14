@@ -2,6 +2,7 @@ import { Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
+import type { ReceiveCode } from '@web/core/utils/passcode.util';
 import { firstValueFrom, timeout } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
@@ -60,7 +61,7 @@ describe('SignalingService', () => {
     const responder = createSignaling(responderTransport);
 
     const session = await firstValueFrom(initiator.createSession());
-    const code = `${session.roomId}-${session.password}`;
+    const code: ReceiveCode = { roomId: session.roomId, password: session.password };
 
     const [initiatorResult, responderResult] = await Promise.all([
       firstValueFrom(initiator.connectAsInitiator(session, initiatorIdentity, file)),

@@ -32,6 +32,7 @@ import type {
   ResponderConnection,
 } from '../interfaces/signaling-connection.interface';
 import type { Connection, EstablishedConnection } from '../types/connection.type';
+import type { ReceiveCode } from '../utils/passcode.util';
 import { generatePassword } from '../utils/password.util';
 import { signalAad } from '../utils/signal-aad.util';
 import type { SignalMessage } from '../utils/signal-message.util';
@@ -126,11 +127,11 @@ export class SignalingService {
 
   /**
    * Runs the handshake as the responder and exchanges peer details.
-   * @param code Passcode carrying the room id and password.
+   * @param code Parsed code carrying the room id and password.
    * @param identity Details sent to the initiator.
    * @returns Observable of the sas, the initiator's details, and the file.
    */
-  connectAsResponder(code: string, identity: Identity): Observable<ResponderConnection> {
+  connectAsResponder(code: ReceiveCode, identity: Identity): Observable<ResponderConnection> {
     return defer(() => this.handshake.runAsResponder(this.transport, code)).pipe(
       switchMap(({ signalingKey, sas, roomId }) => {
         this.connection = {

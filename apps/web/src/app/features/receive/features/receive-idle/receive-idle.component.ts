@@ -5,6 +5,7 @@ import {
   PageShellComponent,
   type PageStep,
 } from '@web/core/components/page-shell/page-shell.component';
+import type { ReceiveCode } from '@web/core/utils/passcode.util';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
 import { selectReceiveConnecting } from '@web/store/receive/receive.selectors';
 import { ReceiveCodeFormComponent } from './components/receive-code-form/receive-code-form.component';
@@ -42,9 +43,9 @@ export class ReceiveIdleComponent {
 
   /**
    * Starts a receive with the entered code.
-   * @param code Parsed code from the form.
+   * @param code Code parsed by the form.
    */
-  protected onConnect(code: string): void {
+  protected onConnect(code: ReceiveCode): void {
     this.store.dispatch(ReceiveActions.codeEntered({ code }));
   }
 

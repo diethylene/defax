@@ -1,10 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
+import { decodeRoomId } from '@contract/signal/room-id.model';
 import { provideEffects } from '@ngrx/effects';
 import { provideStore, Store } from '@ngrx/store';
 import { SignalingService } from '@web/core/services/signaling.service';
 import type { SignalLoss } from '@web/core/types/signal-loss.type';
+import type { ReceiveCode } from '@web/core/utils/passcode.util';
+import * as Option from 'effect/Option';
 import { EMPTY, filter, firstValueFrom, of, Subject, take, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ReceiveActions } from './receive.actions';
@@ -50,6 +53,11 @@ const configure = (connectAsResponder: () => unknown): void => {
   });
 };
 
+const code: ReceiveCode = {
+  roomId: Option.getOrThrow(decodeRoomId('123456')),
+  password: 'apple-bird',
+};
+
 /**
  * Resolves with the first status the predicate accepts.
  * @param status Predicate picking the status to wait for.
@@ -67,7 +75,7 @@ describe('connect$', () => {
 
       const confirmed = statusWhere((status) => status._tag === 'Confirming');
 
-      TestBed.inject(Store).dispatch(ReceiveActions.codeEntered({ code: '123456-apple-bird' }));
+      TestBed.inject(Store).dispatch(ReceiveActions.codeEntered({ code }));
 
       await expect(confirmed).resolves.toEqual({
         _tag: 'Confirming',
@@ -85,7 +93,7 @@ describe('connect$', () => {
 
       const failed = statusWhere((status) => status._tag === 'Failed');
 
-      TestBed.inject(Store).dispatch(ReceiveActions.codeEntered({ code: 'invalid' }));
+      TestBed.inject(Store).dispatch(ReceiveActions.codeEntered({ code }));
 
       await expect(failed).resolves.toEqual({ _tag: 'Failed', error: 'handshake-failed' });
     });

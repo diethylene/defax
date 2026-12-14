@@ -34,7 +34,9 @@ const runHandshakePair = async (
         password: initiatorPassword,
       }),
     ),
-    firstValueFrom(responder.runAsResponder(responderTransport, `${roomId}-${responderPassword}`)),
+    firstValueFrom(
+      responder.runAsResponder(responderTransport, { roomId, password: responderPassword }),
+    ),
   ]);
 
   return { initiatorResult, responderResult };
