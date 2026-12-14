@@ -1,0 +1,54 @@
+@switch (variant()) {
+  @case ('bar') {
+    <div class="flex w-full flex-col gap-2">
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="truncate text-sm font-medium text-foreground">{{ activeLabel() }}</span>
+        <span class="shrink-0 text-sm text-muted-foreground tabular-nums">{{
+          stepSummary()
+        }}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-valuemin="1"
+        [attr.aria-valuemax]="total()"
+        [attr.aria-valuenow]="currentPosition()"
+        [attr.aria-label]="stepSummary()"
+        class="flex gap-1"
+      >
+        @for (step of stepViews(); track step.position) {
+          <span
+            aria-hidden="true"
+            class="h-1.5 flex-1 rounded-full transition-colors duration-150 ease-out"
+            [class.bg-primary]="step.filled"
+            [class.bg-muted]="!step.filled"
+          ></span>
+        }
+      </div>
+    </div>
+  }
+  @case ('circles') {
+    <ol aria-label="Progress" class="flex w-full items-center">
+      @for (step of stepViews(); track step.position) {
+        <li
+          class="flex min-w-0 items-center"
+          [class.flex-1]="!$last"
+          [attr.aria-current]="step.ariaCurrent"
+        >
+          <span class="flex min-w-0 items-center gap-2">
+            <span [class]="step.circleClass">
+              @if (step.state === 'done') {
+                <ng-icon name="lucideCheck" size="14px" aria-hidden="true" />
+              } @else {
+                {{ step.position }}
+              }
+            </span>
+            <span [class]="step.labelClass">{{ step.label }}</span>
+          </span>
+          @if (!$last) {
+            <span aria-hidden="true" [class]="step.lineClass"></span>
+          }
+        </li>
+      }
+    </ol>
+  }
+}
