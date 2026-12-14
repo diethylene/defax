@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { open, seal } from '../../shared/utils/aead.util';
 import type { HandshakeResult } from '../interfaces/handshake.interface';
+import { signalAad } from '../utils/signal-aad.util';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
 import { HandshakeService } from './handshake.service';
 
@@ -58,16 +59,12 @@ describe('HandshakeService', () => {
     const sealed = await seal(
       pair.responderResult.signalingKey,
       new TextEncoder().encode('hello defax'),
-      roomId,
-      'responder',
-      'file',
+      signalAad(roomId, 'responder', 'file'),
     );
     const opened = await open(
       pair.initiatorResult.signalingKey,
       sealed,
-      roomId,
-      'responder',
-      'file',
+      signalAad(roomId, 'responder', 'file'),
     );
 
     expect(new TextDecoder().decode(opened)).toBe('hello defax');

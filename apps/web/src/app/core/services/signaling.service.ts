@@ -34,6 +34,7 @@ import type {
 } from '../interfaces/signaling-connection.interface';
 import type { Connection, EstablishedConnection } from '../types/connection.type';
 import { generatePassword } from '../utils/password.util';
+import { signalAad } from '../utils/signal-aad.util';
 import { HandshakeService } from './handshake.service';
 import { SignalTransport } from './signal-transport.service';
 
@@ -156,7 +157,9 @@ export class SignalingService {
     return Match.value(this.connection).pipe(
       Match.tag('established', ({ signalingKey, roomId, role }) =>
         defer(() =>
-          from(seal(signalingKey, utf8ToBytes(JSON.stringify(payload)), roomId, role, kind)).pipe(
+          from(
+            seal(signalingKey, utf8ToBytes(JSON.stringify(payload)), signalAad(roomId, role, kind)),
+          ).pipe(
             tap((ct) =>
               this.transport.send({
                 type: 'sealed',
@@ -291,9 +294,7 @@ export class SignalingService {
       open(
         connection.signalingKey,
         decodeBase64Url(message.ct),
-        connection.roomId,
-        opposite(connection.role),
-        message.kind,
+        signalAad(connection.roomId, opposite(connection.role), message.kind),
       ),
     ).pipe(map((bytes) => parse(decoder.decode(bytes))));
   }
