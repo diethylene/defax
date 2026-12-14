@@ -1,7 +1,7 @@
 import { ristretto255, ristretto255_hasher } from '@noble/curves/ed25519.js';
 import { bytesToNumberLE, equalBytes } from '@noble/curves/utils.js';
 import { sha512 } from '@noble/hashes/sha2.js';
-import { CPACE_CI, CPACE_DSI, SHA512_BLOCK_SIZE } from '../constants/cpace';
+import { CPACE_DSI, SHA512_BLOCK_SIZE } from '../constants/cpace';
 import { lvCat, prependLen } from './lv-cat.util';
 
 /** A ristretto255 group element. */
@@ -11,19 +11,19 @@ type GroupElement = InstanceType<typeof ristretto255.Point>;
  * Derives the CPace generator string for a session.
  * @param sid Session id from the relay.
  * @param password Shared low-entropy password.
- * @param options Optional DSI, CI and block size overrides.
+ * @param options Client identifier, with optional DSI and block size overrides.
  * @returns The length-prefixed generator string.
  */
 export const deriveGeneratorString = (
   sid: Uint8Array,
   password: Uint8Array,
   options: {
+    ci: Uint8Array;
     dsi?: Uint8Array;
-    ci?: Uint8Array;
     sInBytes?: number;
-  } = {},
+  },
 ): Uint8Array => {
-  const { dsi = CPACE_DSI, ci = CPACE_CI, sInBytes = SHA512_BLOCK_SIZE } = options;
+  const { ci, dsi = CPACE_DSI, sInBytes = SHA512_BLOCK_SIZE } = options;
   const zpad = Math.max(0, sInBytes - 1 - prependLen(password).length - prependLen(dsi).length);
   return lvCat(dsi, password, new Uint8Array(zpad), ci, sid);
 };

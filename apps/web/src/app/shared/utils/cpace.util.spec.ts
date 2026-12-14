@@ -12,17 +12,18 @@ const encoder = new TextEncoder();
 const sid = new Uint8Array(16);
 const password = (value: string): Uint8Array => encoder.encode(value);
 const secret = (seed: number): bigint => bytesToNumberLE(new Uint8Array(32).fill(seed));
+const ci = encoder.encode('test-ci');
 
 describe('deriveGeneratorString', () => {
   it('derives a deterministic generator string', () => {
-    expect(deriveGeneratorString(sid, password('apple-bird'))).toEqual(
-      deriveGeneratorString(sid, password('apple-bird')),
+    expect(deriveGeneratorString(sid, password('apple-bird'), { ci })).toEqual(
+      deriveGeneratorString(sid, password('apple-bird'), { ci }),
     );
   });
 
   it('derives different generator strings for different passwords', () => {
-    expect(deriveGeneratorString(sid, password('apple-bird'))).not.toEqual(
-      deriveGeneratorString(sid, password('bird-cat')),
+    expect(deriveGeneratorString(sid, password('apple-bird'), { ci })).not.toEqual(
+      deriveGeneratorString(sid, password('bird-cat'), { ci }),
     );
   });
 
@@ -32,18 +33,18 @@ describe('deriveGeneratorString', () => {
       ci: encoder.encode('CUSTOM_CI'),
       sInBytes: 64,
     });
-    expect(custom).not.toEqual(deriveGeneratorString(sid, password('apple-bird')));
+    expect(custom).not.toEqual(deriveGeneratorString(sid, password('apple-bird'), { ci }));
   });
 });
 
 describe('cpace key agreement', () => {
   it('maps a generator string to a valid group element', () => {
-    const g = mapToGroup(deriveGeneratorString(sid, password('apple-bird')));
+    const g = mapToGroup(deriveGeneratorString(sid, password('apple-bird'), { ci }));
     expect(isValidPublicKey(g.toBytes())).toBe(true);
   });
 
   it('both parties derive the same shared secret', () => {
-    const g = mapToGroup(deriveGeneratorString(sid, password('apple-bird')));
+    const g = mapToGroup(deriveGeneratorString(sid, password('apple-bird'), { ci }));
     const ya = secret(1);
     const yb = secret(2);
     const Ya = derivePublicKey(ya, g);
@@ -52,8 +53,8 @@ describe('cpace key agreement', () => {
   });
 
   it('derives different shared secrets for different passwords', () => {
-    const ga = mapToGroup(deriveGeneratorString(sid, password('apple-bird')));
-    const gb = mapToGroup(deriveGeneratorString(sid, password('bird-cat')));
+    const ga = mapToGroup(deriveGeneratorString(sid, password('apple-bird'), { ci }));
+    const gb = mapToGroup(deriveGeneratorString(sid, password('bird-cat'), { ci }));
     const ya = secret(1);
     const yb = secret(2);
     const Ya = derivePublicKey(ya, ga);
@@ -72,7 +73,7 @@ describe('cpace validation', () => {
   });
 
   it('rejects a reflected public key', () => {
-    const g = mapToGroup(deriveGeneratorString(sid, password('apple-bird')));
+    const g = mapToGroup(deriveGeneratorString(sid, password('apple-bird'), { ci }));
     const ya = secret(1);
     const Ya = derivePublicKey(ya, g);
     expect(() => deriveSharedSecret(ya, Ya, Ya)).toThrow('reflected');

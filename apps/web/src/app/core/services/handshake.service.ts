@@ -24,6 +24,7 @@ import {
 } from '../../shared/utils/cpace.util';
 import { deriveIsk } from '../../shared/utils/isk.util';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
+import { CPACE_CI } from '../constants/cpace-ci.constant';
 import type { HandshakeResult, InitiatorSession } from '../interfaces/handshake.interface';
 import { parsePasscode } from '../utils/passcode.util';
 import { normalizePassword } from '../utils/password.util';
@@ -87,7 +88,9 @@ export class HandshakeService {
    */
   private deriveKeyPair(sid: Sid, password: string): { secret: bigint; publicKey: Uint8Array } {
     const generator = mapToGroup(
-      deriveGeneratorString(sidToBytes(sid), utf8ToBytes(normalizePassword(password))),
+      deriveGeneratorString(sidToBytes(sid), utf8ToBytes(normalizePassword(password)), {
+        ci: CPACE_CI,
+      }),
     );
     const secret = this.generateSecret();
     return { secret, publicKey: derivePublicKey(secret, generator) };

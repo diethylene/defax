@@ -1,6 +1,7 @@
-import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
 import { utf8ToBytes } from '@noble/hashes/utils.js';
 
+/** CPace DSI for the ristretto255 suite. */
 export const CPACE_DSI = utf8ToBytes('CPaceRistretto255');
-export const CPACE_CI = utf8ToBytes(`defax-${PROTOCOL_VERSION}`);
+
+/** CPace block size in bytes. */
 export const SHA512_BLOCK_SIZE = 128;
