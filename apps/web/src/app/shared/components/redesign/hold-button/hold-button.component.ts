@@ -24,7 +24,8 @@ const HOLD_KEYS = new Set(['Enter', ' ']);
 type HoldEvent =
   | { readonly kind: 'start' }
   | { readonly kind: 'release' }
-  | { readonly kind: 'complete' };
+  | { readonly kind: 'complete' }
+  | { readonly kind: 'reset' };
 
 /**
  * Tells whether a key starts a hold.
@@ -47,6 +48,8 @@ export class HoldButtonComponent {
   readonly label = input.required<string>();
   /** How long the hold must last to emit, in milliseconds. */
   readonly duration = input(800);
+  /** How long the success state shows before returning to idle, in milliseconds. */
+  readonly successDuration = input(1500);
   /** Shortcut keys shown beside the label. */
   readonly keys = input<readonly string[]>(['Enter']);
   /** Whether the button ignores input. */
@@ -77,6 +80,14 @@ export class HoldButtonComponent {
       ? 'Press Again to Confirm'
       : `Press and hold for ${this.duration() / 1000} seconds`,
   );
+  /** Hold fill widens over the hold duration; otherwise the default ease-out applies. */
+  protected readonly holdTransitionDuration = computed(() =>
+    this.store.holding() ? `${this.duration()}ms` : null,
+  );
+  /** Inline hold fill grows linearly; success and reset use the default ease-out. */
+  protected readonly holdTransitionTiming = computed(() =>
+    this.store.holding() ? 'linear' : null,
+  );
 
   /** Creates the hold streams and wires the assistive-click fallback. */
   constructor() {
@@ -90,7 +101,10 @@ export class HoldButtonComponent {
       tap((event) => event.preventDefault()),
       map(() => ({ kind: 'start' }) as const),
     );
-    const start$ = merge(pointerStart$, keyStart$).pipe(share());
+    const start$ = merge(pointerStart$, keyStart$).pipe(
+      filter(() => !this.store.completed()),
+      share(),
+    );
     const disabled$ = toObservable(this.disabled).pipe(
       filter((disabled) => disabled),
       map(() => ({ kind: 'release' }) as const),
@@ -115,9 +129,13 @@ export class HoldButtonComponent {
           takeUntil(release$),
         ),
       ),
+      share(),
+    );
+    const reset$ = complete$.pipe(
+      switchMap(() => timer(this.successDuration()).pipe(map(() => ({ kind: 'reset' }) as const))),
     );
 
-    merge(start$, release$, complete$)
+    merge(start$, release$, complete$, reset$)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((event) => this.handleHoldEvent(event));
 
@@ -143,9 +161,10 @@ export class HoldButtonComponent {
       Match.when('start', () => this.store.begin()),
       Match.when('release', () => this.store.release()),
       Match.when('complete', () => {
-        this.store.release();
+        this.store.complete();
         this.held.emit();
       }),
+      Match.when('reset', () => this.store.reset()),
       Match.exhaustive,
     );
   }

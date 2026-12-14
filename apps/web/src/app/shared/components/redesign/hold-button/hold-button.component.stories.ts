@@ -16,6 +16,23 @@ class StoryHoldFillingDirective {
   }
 }
 
+/** Forced success state for the complete story. */
+@Directive({
+  selector: '[storyHoldComplete]',
+})
+class StoryHoldCompleteDirective {
+  /** Button whose success state is forced. */
+  private readonly button = inject(HoldButtonComponent);
+
+  /** Completes a hold once the story renders. */
+  constructor() {
+    afterNextRender(() => {
+      this.button.store.begin();
+      this.button.store.complete();
+    });
+  }
+}
+
 /** Keeps the assistive confirmation armed for the armed story. */
 @Directive({
   selector: '[storyHoldArmed]',
@@ -38,7 +55,7 @@ class StoryHoldArmedDirective {
   }
 }
 
-/** Hold button in its idle, filling, armed, and disabled states. */
+/** Hold button in its idle, filling, complete, armed, and disabled states. */
 const meta: Meta<HoldButtonComponent> = {
   title: 'Redesign/HoldButton',
   component: HoldButtonComponent,
@@ -46,11 +63,12 @@ const meta: Meta<HoldButtonComponent> = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="p-4"><app-hold-button [label]="label" [duration]="duration" [keys]="keys" [disabled]="disabled" /></div>',
+      '<div class="p-4"><app-hold-button [label]="label" [duration]="duration" [successDuration]="successDuration" [keys]="keys" [disabled]="disabled" /></div>',
   }),
   args: {
     label: 'Hold to Accept',
     duration: 800,
+    successDuration: 1500,
     keys: ['Enter'],
     disabled: false,
   },
@@ -68,6 +86,14 @@ export const Filling: Story = {
   render: () => ({
     moduleMetadata: { imports: [StoryHoldFillingDirective] },
     template: '<div class="p-4"><app-hold-button storyHoldFilling label="Hold to Accept" /></div>',
+  }),
+};
+
+/** Hold button showing the success state after a completed hold. */
+export const Complete: Story = {
+  render: () => ({
+    moduleMetadata: { imports: [StoryHoldCompleteDirective] },
+    template: '<div class="p-4"><app-hold-button storyHoldComplete label="Hold to Accept" /></div>',
   }),
 };
 
