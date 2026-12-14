@@ -1,0 +1,21 @@
+<button
+  type="button"
+  hlmBtn
+  size="lg"
+  class="relative isolate min-w-48 overflow-hidden"
+  [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel()"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-y-0 left-0 bg-primary-foreground/30 motion-safe:transition-[width] motion-safe:ease-linear"
+    [style.width]="store.holding() ? '100%' : '0%'"
+    [style.transition-duration]="store.holding() ? duration() + 'ms' : '0ms'"
+  ></span>
+  <span class="relative z-10 inline-flex items-center gap-2 text-white mix-blend-difference">
+    <span>{{ displayLabel() }}</span>
+    @if (!armed()) {
+      <app-shortcut-kbd [keys]="keys()" />
+    }
+  </span>
+</button>
