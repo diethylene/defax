@@ -33,8 +33,7 @@ export class SendIdleComponent {
     },
     {
       title: 'Transfer the file.',
-      description:
-        'Once the receiver accepts, the file transfers directly using end-to-end encryption.',
+      description: 'Sent directly, encrypted end to end.',
     },
   ];
 
