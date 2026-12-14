@@ -1,0 +1,14 @@
+<div [class]="frameClasses()">
+  <div hlmEmpty>
+    <div hlmEmptyHeader>
+      <div hlmEmptyMedia variant="icon">
+        <ng-icon name="lucideUpload" aria-hidden="true" />
+      </div>
+      <div hlmEmptyTitle>{{ title() }}</div>
+      <div hlmEmptyDescription>{{ description() }}</div>
+    </div>
+    <div hlmEmptyContent>
+      <ng-content />
+    </div>
+  </div>
+</div>

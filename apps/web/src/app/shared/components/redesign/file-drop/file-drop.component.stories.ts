@@ -1,0 +1,113 @@
+import { afterNextRender, Directive, inject, input } from '@angular/core';
+import { HlmButton } from '@spartan-ng/helm/button';
+import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { DropzoneDirective } from '../../dropzone/dropzone.directive';
+import { ShortcutKbdComponent } from '../shortcut-kbd/shortcut-kbd.component';
+import { FileDropComponent } from './file-drop.component';
+
+/** Forces a drag-over state on the file drop for a story. */
+@Directive({
+  selector: '[storyFileDropDragOver]',
+})
+class StoryFileDropDragOverDirective {
+  /** Drag state to force. */
+  readonly storyFileDropDragOver = input<'valid' | 'invalid'>('valid');
+  /** Dropzone whose store is forced. */
+  private readonly dropzone = inject(DropzoneDirective, { host: true });
+
+  /** Applies the forced drag state after the story renders. */
+  constructor() {
+    afterNextRender(() => {
+      this.dropzone.store.setDragState(this.storyFileDropDragOver());
+      this.dropzone.store.setInteraction('drag-over');
+    });
+  }
+}
+
+/** Default heading for the file drop stories. */
+const DEFAULT_TITLE = 'Drop a File to Send It';
+/** Default description for the file drop stories. */
+const DEFAULT_DESCRIPTION =
+  'One file at a time. It stays on this device until the receiver accepts it.';
+/** Props shared by the custom story renders. */
+const storyProps = {
+  title: DEFAULT_TITLE,
+  description: DEFAULT_DESCRIPTION,
+  chooseKeys: ['Mod', 'O'],
+  pasteKeys: ['Mod', 'V'],
+};
+
+/**
+ * Builds the story template with optional drag directive and disabled binding.
+ * @param directive Directive attribute placed on the file drop.
+ * @param disabledAttribute Extra attribute binding for the disabled state.
+ * @returns Story template HTML.
+ */
+const storyTemplate = (directive = '', disabledAttribute = ''): string => `
+  <div class="mx-auto max-w-xl p-6">
+    <app-file-drop ${directive} [title]="title" [description]="description" ${disabledAttribute}>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button hlmBtn type="button">
+          Choose File <app-shortcut-kbd [keys]="chooseKeys" />
+        </button>
+        <button hlmBtn variant="outline" type="button">
+          Paste <app-shortcut-kbd [keys]="pasteKeys" />
+        </button>
+      </div>
+    </app-file-drop>
+  </div>
+`;
+
+/** File drop in its idle, drag-over, invalid, and disabled states. */
+const meta: Meta<FileDropComponent> = {
+  title: 'Redesign/FileDrop',
+  component: FileDropComponent,
+  tags: ['autodocs'],
+  render: (args) => ({
+    props: { ...args, chooseKeys: storyProps.chooseKeys, pasteKeys: storyProps.pasteKeys },
+    moduleMetadata: { imports: [HlmButton, ShortcutKbdComponent] },
+    template: storyTemplate(),
+  }),
+  args: {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+};
+
+export default meta;
+/** One file drop story. */
+type Story = StoryObj<FileDropComponent>;
+
+/** Idle file drop. */
+export const Idle: Story = {};
+
+/** File drop with a valid drag over the page. */
+export const DragOver: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: {
+      imports: [HlmButton, ShortcutKbdComponent, StoryFileDropDragOverDirective],
+    },
+    template: storyTemplate('[storyFileDropDragOver]="\'valid\'"'),
+  }),
+};
+
+/** File drop with an invalid drag over the page. */
+export const Invalid: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: {
+      imports: [HlmButton, ShortcutKbdComponent, StoryFileDropDragOverDirective],
+    },
+    template: storyTemplate('[storyFileDropDragOver]="\'invalid\'"'),
+  }),
+};
+
+/** Disabled file drop. */
+export const Disabled: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: { imports: [HlmButton, ShortcutKbdComponent] },
+    template: storyTemplate('', '[disabled]="true"'),
+  }),
+};
