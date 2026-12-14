@@ -195,7 +195,7 @@ export class WordInputComponent implements FormValueControl<string> {
    */
   protected onKeydown(event: KeyboardEvent): void {
     Match.value(event.key).pipe(
-      Match.when('Tab', () => this.acceptOnTab()),
+      Match.when('Tab', () => this.acceptOnTab(event)),
       Match.orElse(() => undefined),
     );
   }
@@ -232,14 +232,18 @@ export class WordInputComponent implements FormValueControl<string> {
     this.accepted.emit(word);
   }
 
-  /** Accepts the only match in popover mode when Tab is pressed. */
-  private acceptOnTab(): void {
+  /**
+   * Accepts the only match in popover mode when Tab is pressed.
+   * @param event Keyboard event from the input.
+   */
+  private acceptOnTab(event: KeyboardEvent): void {
     const match = Match.value(this.mode()).pipe(
       Match.when('popover', () => this.singleMatch()),
       Match.when('chips', () => undefined),
       Match.exhaustive,
     );
     if (match === undefined) return;
+    event.preventDefault();
     this.accept(match);
   }
 }
