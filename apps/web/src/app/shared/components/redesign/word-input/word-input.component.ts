@@ -92,9 +92,6 @@ const errorMessageFor = (errors: readonly ValidationError.WithOptionalFieldTree[
   templateUrl: './word-input.component.html',
 })
 export class WordInputComponent implements FormValueControl<string> {
-  /** Counter that gives each field a unique input id. */
-  private static nextId = 0;
-
   /** Bound field value; the form writes straight into it. */
   readonly value = model<string>('');
   /** Whether the bound form field has been touched. */
@@ -107,6 +104,8 @@ export class WordInputComponent implements FormValueControl<string> {
   readonly disabled = input(false);
   /** Visible label above the field. */
   readonly label = input.required<string>();
+  /** Element id used by the input and its ARIA relationships. */
+  readonly inputId = input.required<string>();
   /** Candidate words filtered against the typed text. */
   readonly suggestions = input.required<readonly string[]>();
   /** Total number of words in the vocabulary for the match footer. */
@@ -121,14 +120,12 @@ export class WordInputComponent implements FormValueControl<string> {
 
   /** The native input element that owns the typed text. */
   private readonly inputElement = viewChild.required<ElementRef<HTMLInputElement>>('inputElement');
-  /** Unique id for the input element. */
-  protected readonly inputId = `word-input-${WordInputComponent.nextId++}`;
   /** Id for the popover listbox. */
-  protected readonly listboxId = `${this.inputId}-listbox`;
+  protected readonly listboxId = computed(() => `${this.inputId()}-listbox`);
   /** Id for the validation message. */
-  protected readonly errorId = `${this.inputId}-error`;
+  protected readonly errorId = computed(() => `${this.inputId()}-error`);
   /** Prefix for each option id. */
-  private readonly optionIdPrefix = `${this.inputId}-option-`;
+  private readonly optionIdPrefix = computed(() => `${this.inputId()}-option-`);
   /** Key caps shown on the highlighted match. */
   protected readonly tabKey: readonly string[] = ['Tab'];
 
@@ -143,7 +140,7 @@ export class WordInputComponent implements FormValueControl<string> {
   protected readonly options = computed<readonly WordOption[]>(() => {
     const matches = this.matches();
     return matches.map((word, index) => ({
-      id: `${this.optionIdPrefix}${index}`,
+      id: `${this.optionIdPrefix()}${index}`,
       word,
       highlighted: index === 0,
       showTab: index === 0 && matches.length === 1,

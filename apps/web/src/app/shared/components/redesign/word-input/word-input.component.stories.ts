@@ -31,6 +31,7 @@ const meta: Meta<WordInputComponent> = {
       <div class="w-80 p-4">
         <app-word-input
           storyWordInputFocus
+          [inputId]="inputId"
           [label]="label"
           [value]="value"
           [suggestions]="suggestions"
@@ -44,6 +45,7 @@ const meta: Meta<WordInputComponent> = {
     `,
   }),
   args: {
+    inputId: 'word-input',
     label: 'Word 1',
     value: '',
     suggestions: [],
