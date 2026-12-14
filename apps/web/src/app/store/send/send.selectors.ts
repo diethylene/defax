@@ -65,8 +65,9 @@ export const sendErrorCopy = {
     detail: 'The connection to the server dropped. Check your network, then start over.',
   },
   'room-expired': {
-    message: 'The session expired',
-    detail: 'Nobody joined before the code expired. Start over to get a new code.',
+    message: 'The session timed out',
+    detail:
+      "The connection to the other device wasn't set up in time. Start over to get a new code.",
   },
 } satisfies Record<SendErrorTag, TransferErrorCopy>;
 

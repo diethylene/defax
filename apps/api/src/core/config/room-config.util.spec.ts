@@ -9,22 +9,22 @@ describe('roomConfigFrom', () => {
   });
 
   describe('invariants', () => {
-    it('defaults to five minutes when the binding is absent', () => {
-      expect(roomConfigFrom({}).ttlMs).toBe(300_000);
+    it('defaults to fifteen minutes when the binding is absent', () => {
+      expect(roomConfigFrom({}).ttlMs).toBe(900_000);
     });
   });
 
   describe('regressions', () => {
     it('falls back to the default for a value that is not a number', () => {
-      expect(roomConfigFrom({ ROOM_TTL_MS: 'soon' }).ttlMs).toBe(300_000);
+      expect(roomConfigFrom({ ROOM_TTL_MS: 'soon' }).ttlMs).toBe(900_000);
     });
 
     it('falls back to the default for zero', () => {
-      expect(roomConfigFrom({ ROOM_TTL_MS: '0' }).ttlMs).toBe(300_000);
+      expect(roomConfigFrom({ ROOM_TTL_MS: '0' }).ttlMs).toBe(900_000);
     });
 
     it('falls back to the default for a negative value', () => {
-      expect(roomConfigFrom({ ROOM_TTL_MS: '-5000' }).ttlMs).toBe(300_000);
+      expect(roomConfigFrom({ ROOM_TTL_MS: '-5000' }).ttlMs).toBe(900_000);
     });
   });
 });

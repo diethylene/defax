@@ -17,6 +17,7 @@ import {
   race,
   share,
   switchMap,
+  tap,
   timer,
 } from 'rxjs';
 import { bytesUpTo } from '../../shared/utils/bytes-up-to.util';
@@ -76,15 +77,21 @@ export class ReceiveTransferService {
             this.receiveChunks(channel, input.metadata.size),
             this.verifyAndFinish(input, channel),
           );
-          const transfer$ = concat(
-            received$.pipe(failOnLoss(channel)),
-            this.awaitPeerClose(channel),
+          const transfer$ = merge(
+            concat(received$.pipe(failOnLoss(channel)), this.awaitPeerClose(channel)),
+            // The sender is only heard once its own wrap has announced the open
+            // channel, so closing signaling here never races its store.
+            channel.heard$.pipe(
+              tap(() => this.signaling.close()),
+              ignoreElements(),
+            ),
           ).pipe(
             finalize(() => channel.close()),
             share(),
           );
           return concat(
             of<TransferEvent>({ type: 'started', total: input.metadata.size }),
+            of<TransferEvent>({ type: 'connected' }),
             merge(routeEventsOf(channel, transfer$), transfer$),
           );
         }),

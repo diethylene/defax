@@ -46,6 +46,7 @@ const sendErrorFor = {
 /** Send actions each transfer event becomes. */
 const sendSink: TransferEventActionSink = {
   started: (total) => SendActions.transferStarted({ total }),
+  connected: () => SendActions.transferConnected(),
   route: (route) => SendActions.transferRouted({ route }),
   progress: (sent) => SendActions.transferProgress({ sent }),
   complete: () => SendActions.transferComplete(),

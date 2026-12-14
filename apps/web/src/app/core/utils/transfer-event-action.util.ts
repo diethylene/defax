@@ -7,6 +7,7 @@ import type { TimedTransferEvent } from './transfer-event-time.util';
 /** Store actions a transfer event can become, one method per event kind. */
 export interface TransferEventActionSink {
   started(total: number): Action;
+  connected(): Action;
   route(route: TransferRoute): Action;
   progress(transferred: number): Action;
   complete(): Action;
@@ -24,6 +25,7 @@ export const transferEventActionFor =
   ({ event, startedAt, at }: TimedTransferEvent): Action =>
     Match.value(event).pipe(
       Match.discriminator('type')('started', ({ total }) => sink.started(total)),
+      Match.discriminator('type')('connected', () => sink.connected()),
       Match.discriminator('type')('route', ({ route }) => sink.route(route)),
       Match.discriminator('type')('progress', ({ transferred }) => sink.progress(transferred)),
       Match.discriminator('type')('complete', () => sink.complete()),

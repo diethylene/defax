@@ -42,6 +42,12 @@ const transferring: ReceiveState = receiveFeature.reducer(
   ReceiveActions.accepted(),
 );
 
+/** The receive once the data channel is open. */
+const channelOpen: ReceiveState = receiveFeature.reducer(
+  transferring,
+  ReceiveActions.transferConnected(),
+);
+
 /** The receive once the announced total is known. */
 const started: ReceiveState = receiveFeature.reducer(
   transferring,
@@ -63,8 +69,11 @@ const failedReceive: ReceiveState = receiveFeature.reducer(
   ReceiveActions.handshakeFailed(),
 );
 
-/** Phases a loss still ends. */
-const activeReceives = [connecting, confirming, transferring, verifying] as const;
+/** Phases a loss still ends, because the channel has not opened. */
+const activeReceives = [connecting, confirming, transferring] as const;
+
+/** Phases a loss leaves alone, because the channel is already open. */
+const establishedReceives = [channelOpen, verifying] as const;
 
 /** Phases a loss leaves alone. */
 const inactiveReceives = [initialReceiveState, done, failedReceive] as const;
@@ -89,6 +98,7 @@ describe('receiveFeature.reducer', () => {
     it('starts transferring with fresh progress when the transfer is accepted', () => {
       expect(transferring.status).toEqual({
         _tag: 'Transferring',
+        channel: 'opening',
         file,
         peerIdentity,
         digest,
@@ -104,6 +114,7 @@ describe('receiveFeature.reducer', () => {
 
       expect(next.status).toEqual({
         _tag: 'Transferring',
+        channel: 'opening',
         file,
         peerIdentity,
         digest,
@@ -124,6 +135,7 @@ describe('receiveFeature.reducer', () => {
 
       expect(next.status).toEqual({
         _tag: 'Transferring',
+        channel: 'opening',
         file,
         peerIdentity,
         digest,
@@ -247,6 +259,39 @@ describe('receiveFeature.reducer', () => {
         digest,
         progress: { received: 0, total: 0, route: 'direct' },
       });
+    });
+
+    it('leaves a receive with an open channel running when signaling is lost', () => {
+      const next = receiveFeature.reducer(
+        channelOpen,
+        ReceiveActions.connectionLost({ reason: 'connection-lost' }),
+      );
+
+      expect(next).toEqual(channelOpen);
+    });
+
+    it('still fails a receive whose channel has not opened when signaling is lost', () => {
+      const next = receiveFeature.reducer(
+        transferring,
+        ReceiveActions.connectionLost({ reason: 'connection-lost' }),
+      );
+
+      expect(next.status).toEqual({ _tag: 'Failed', error: 'connection-lost' });
+    });
+
+    it('leaves every phase with an open channel running when the connection is lost', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...establishedReceives),
+          fc.constantFrom('peer-lost', 'room-expired', 'connection-lost'),
+          (state, reason) => {
+            const next = receiveFeature.reducer(state, ReceiveActions.connectionLost({ reason }));
+
+            expect(next).toEqual(state);
+          },
+        ),
+        { seed: 42 },
+      );
     });
 
     it('fails every running phase with peer-lost when the peer leaves', () => {

@@ -27,6 +27,7 @@ const peerIdentity: Identity = {
 
 const transferring: SendStatus = {
   _tag: 'Transferring',
+  channel: 'open',
   file: new File(['abc'], 'report.pdf', { type: 'application/pdf' }),
   metadata,
   roomId: roomIdFromValue(0),

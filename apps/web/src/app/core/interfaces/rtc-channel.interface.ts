@@ -18,6 +18,8 @@ export interface RtcChannel {
   sendControl(frame: ControlFrame): void;
   /** Decoded control frames from the peer, heartbeats excluded. */
   readonly control$: Observable<ControlFrame>;
+  /** Emits once when the first frame from the peer arrives, then completes. */
+  readonly heard$: Observable<void>;
   /** Emits once and completes when the peer stops answering, the connection fails, or the channel closes unasked. */
   readonly lost$: Observable<void>;
 }

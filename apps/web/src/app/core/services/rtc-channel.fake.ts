@@ -1,5 +1,5 @@
 import type { ControlFrame } from '@contract/channel/control-frame.model';
-import { EMPTY, NEVER, type Observable, of, Subject } from 'rxjs';
+import { EMPTY, map, merge, NEVER, type Observable, of, Subject, shareReplay, take } from 'rxjs';
 import type { RtcChannel } from '../interfaces/rtc-channel.interface';
 
 /** Data channel a transfer drives, with the peer's side exposed to the spec. */
@@ -12,6 +12,12 @@ export class FakeRtcChannel implements RtcChannel {
   readonly messages$ = new Subject<ArrayBuffer>();
   /** Control frames the peer delivers. */
   readonly control$ = new Subject<ControlFrame>();
+  /** The peer's first frame of either kind, heard once. */
+  readonly heard$ = merge(this.messages$, this.control$).pipe(
+    take(1),
+    map(() => undefined),
+    shareReplay({ bufferSize: 1, refCount: false }),
+  );
   /** Loss the peer or the network reports. */
   readonly lost$ = new Subject<void>();
   /** Route the bytes travel; silent here, so it never resubscribes the shared stream. */
