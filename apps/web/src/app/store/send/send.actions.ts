@@ -27,6 +27,7 @@ export const SendActions = createActionGroup({
     'Hash Complete': props<{ readonly digest: string }>(),
     'Hash Failed': emptyProps(),
     'Transfer Started': props<{ readonly total: number }>(),
+    'Transfer Connected': emptyProps(),
     'Transfer Routed': props<{ readonly route: TransferRoute }>(),
     'Transfer Progress': props<{ readonly sent: number }>(),
     'Transfer Complete': emptyProps(),

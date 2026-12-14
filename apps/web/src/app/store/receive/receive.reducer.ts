@@ -2,6 +2,7 @@ import { createFeature, createReducer, on } from '@ngrx/store';
 import { ReceiveActions } from './receive.actions';
 import {
   accepted,
+  channelOpened,
   completed,
   failed,
   progressed,
@@ -11,6 +12,7 @@ import {
   verified,
   withDigest,
   withFailure,
+  withSignalLoss,
 } from './receive-transitions';
 
 /** Receive slice of the global store. */
@@ -64,6 +66,12 @@ export const receiveFeature = createFeature({
       }),
     ),
     on(
+      ReceiveActions.transferConnected,
+      (state): ReceiveState => ({
+        status: channelOpened(state.status),
+      }),
+    ),
+    on(
       ReceiveActions.transferRouted,
       (state, { route }): ReceiveState => ({
         status: routed(state.status, route),
@@ -96,7 +104,7 @@ export const receiveFeature = createFeature({
     on(
       ReceiveActions.connectionLost,
       (state, { reason }): ReceiveState => ({
-        status: withFailure(state.status, reason),
+        status: withSignalLoss(state.status, reason),
       }),
     ),
     on(ReceiveActions.reset, ReceiveActions.disconnect, () => initialReceiveState),

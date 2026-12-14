@@ -21,6 +21,7 @@ const recordingSink = (): {
 
   const sink: TransferEventActionSink = {
     started: (total) => record(`started:${total}`),
+    connected: () => record('connected'),
     progress: (transferred) => record(`progress:${transferred}`),
     complete: () => record('complete'),
     verified: (elapsed) => record(`verified:${elapsed}`),

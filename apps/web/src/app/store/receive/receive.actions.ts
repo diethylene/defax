@@ -19,6 +19,7 @@ export const ReceiveActions = createActionGroup({
     'Handshake Failed': emptyProps(),
     Accepted: emptyProps(),
     'Transfer Started': props<{ readonly total: number }>(),
+    'Transfer Connected': emptyProps(),
     'Transfer Routed': props<{ readonly route: TransferRoute }>(),
     'Transfer Progress': props<{ readonly received: number }>(),
     'Transfer Complete': emptyProps(),

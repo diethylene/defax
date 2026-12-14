@@ -2,6 +2,7 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
@@ -63,7 +64,12 @@ export type SendStatus =
       readonly hash: HashStatus;
     }
   | ({ readonly _tag: 'SasConfirm' } & MatchedSend)
-  | ({ readonly _tag: 'Transferring' } & MatchedSend & TransferProgress)
+  | ({
+      readonly _tag: 'Transferring';
+      /** Whether the data channel is still being negotiated or already open. */
+      readonly channel: 'opening' | 'open';
+    } & MatchedSend &
+      TransferProgress)
   | ({ readonly _tag: 'Verifying' } & MatchedSend & TransferProgress)
   | ({
       readonly _tag: 'Done';
@@ -87,6 +93,19 @@ export const failed = (error: SendErrorTag): SendStatus => ({ _tag: 'Failed', er
 export const withFailure = (status: SendStatus, error: SendErrorTag): SendStatus =>
   Match.value(status).pipe(
     Match.tag('AwaitingPeer', 'SasConfirm', 'Transferring', 'Verifying', () => failed(error)),
+    Match.orElse(() => status),
+  );
+
+/**
+ * Fails a send that still depends on the signaling connection.
+ * @param status Current send status.
+ * @param reason Why the signaling connection went away.
+ * @returns Failed status, or the status unchanged once the channel is open or the send finished.
+ */
+export const withSignalLoss = (status: SendStatus, reason: SignalLoss): SendStatus =>
+  Match.value(status).pipe(
+    Match.tag('AwaitingPeer', 'SasConfirm', () => failed(reason)),
+    Match.when({ _tag: 'Transferring', channel: 'opening' }, () => failed(reason)),
     Match.orElse(() => status),
   );
 
@@ -164,10 +183,25 @@ export const withTransferStarted = (status: SendStatus, total: number): SendStat
     Match.tag('SasConfirm', (current) => ({
       ...current,
       _tag: 'Transferring' as const,
+      channel: 'opening' as const,
       sent: 0,
       total,
       route: 'direct' as const,
     })),
+    Match.orElse(() => status),
+  );
+
+/**
+ * Marks the data channel as open on a transferring status.
+ * @param status Current send status.
+ * @returns Status with the channel open, or the status unchanged.
+ */
+export const withChannelOpen = (status: SendStatus): SendStatus =>
+  Match.value(status).pipe(
+    Match.when(
+      { _tag: 'Transferring' },
+      (current): SendStatus => ({ ...current, channel: 'open' }),
+    ),
     Match.orElse(() => status),
   );
 
@@ -196,6 +230,16 @@ export const withTransferProgress = (status: SendStatus, sent: number): SendStat
   );
 
 /**
+ * Drops the channel flag a transferring status alone carries.
+ * @param status Transferring status.
+ * @returns The status without its channel flag.
+ */
+const withoutChannel = <T extends { readonly channel: 'opening' | 'open' }>({
+  channel: _channel,
+  ...rest
+}: T): Omit<T, 'channel'> => rest;
+
+/**
  * Moves a transferring status to verifying once every byte has left.
  * @param status Current send status.
  * @returns The verifying status, or the status unchanged.
@@ -203,7 +247,7 @@ export const withTransferProgress = (status: SendStatus, sent: number): SendStat
 export const withTransferComplete = (status: SendStatus): SendStatus =>
   Match.value(status).pipe(
     Match.tag('Transferring', (current) => ({
-      ...current,
+      ...withoutChannel(current),
       _tag: 'Verifying' as const,
     })),
     Match.orElse(() => status),
@@ -217,7 +261,12 @@ export const withTransferComplete = (status: SendStatus): SendStatus =>
  */
 export const withVerified = (status: SendStatus, durationMs: number): SendStatus =>
   Match.value(status).pipe(
-    Match.tag('Transferring', 'Verifying', (current) => ({
+    Match.tag('Transferring', (current) => ({
+      ...withoutChannel(current),
+      _tag: 'Done' as const,
+      durationMs,
+    })),
+    Match.tag('Verifying', (current) => ({
       ...current,
       _tag: 'Done' as const,
       durationMs,

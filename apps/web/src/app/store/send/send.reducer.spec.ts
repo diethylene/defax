@@ -47,6 +47,9 @@ const approved: SendState = reduce(
 /** The send while bytes are moving. */
 const transferring: SendState = reduce(approved, SendActions.transferStarted({ total: 3 }));
 
+/** The send once the data channel is open. */
+const channelOpen: SendState = reduce(transferring, SendActions.transferConnected());
+
 /** The send while the receiver checks the digest. */
 const verifying: SendState = reduce(transferring, SendActions.transferComplete());
 
@@ -56,8 +59,11 @@ const done: SendState = reduce(verifying, SendActions.transferVerified({ elapsed
 /** A send that already stopped. */
 const failedSend: SendState = reduce(awaiting, SendActions.handshakeFailed());
 
-/** Phases a loss still ends. */
-const activeSends = [awaiting, approved, transferring, verifying] as const;
+/** Phases a loss still ends, because the channel has not opened. */
+const activeSends = [awaiting, approved, transferring] as const;
+
+/** Phases a loss leaves alone, because the channel is already open. */
+const establishedSends = [channelOpen, verifying] as const;
 
 /** Phases a loss leaves alone. */
 const inactiveSends = [initialSendState, done, failedSend] as const;
@@ -212,6 +218,39 @@ describe('sendFeature.reducer', () => {
       const next = reduce(approved, SendActions.reset());
 
       expect(next).toEqual(initialSendState);
+    });
+
+    it('leaves a send with an open channel running when signaling is lost', () => {
+      const next = sendFeature.reducer(
+        channelOpen,
+        SendActions.connectionLost({ reason: 'connection-lost' }),
+      );
+
+      expect(next).toEqual(channelOpen);
+    });
+
+    it('still fails a send whose channel has not opened when signaling is lost', () => {
+      const next = sendFeature.reducer(
+        transferring,
+        SendActions.connectionLost({ reason: 'connection-lost' }),
+      );
+
+      expect(next.status).toEqual({ _tag: 'Failed', error: 'connection-lost' });
+    });
+
+    it('leaves every phase with an open channel running when the connection is lost', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...establishedSends),
+          fc.constantFrom('peer-lost', 'room-expired', 'connection-lost'),
+          (state, reason) => {
+            const next = sendFeature.reducer(state, SendActions.connectionLost({ reason }));
+
+            expect(next).toEqual(state);
+          },
+        ),
+        { seed: 42 },
+      );
     });
 
     it('fails every running phase with peer-lost when the peer leaves', () => {

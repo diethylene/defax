@@ -1,6 +1,7 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
@@ -38,6 +39,8 @@ export type ReceiveStatus =
     }
   | {
       readonly _tag: 'Transferring';
+      /** Whether the data channel is still being negotiated or already open. */
+      readonly channel: 'opening' | 'open';
       readonly file: FileMetadata;
       readonly peerIdentity: Identity;
       readonly digest: string;
@@ -93,6 +96,19 @@ export const withFailure = (status: ReceiveStatus, error: ReceiveErrorTag): Rece
   );
 
 /**
+ * Fails a receive that still depends on the signaling connection.
+ * @param status Current receive status.
+ * @param reason Why the signaling connection went away.
+ * @returns Failed status, or the status unchanged once the channel is open or the receive finished.
+ */
+export const withSignalLoss = (status: ReceiveStatus, reason: SignalLoss): ReceiveStatus =>
+  Match.value(status).pipe(
+    Match.tag('Connecting', 'Confirming', () => failed(reason)),
+    Match.when({ _tag: 'Transferring', channel: 'opening' }, () => failed(reason)),
+    Match.orElse(() => status),
+  );
+
+/**
  * Reads the file and digest from a confirming status.
  * @param confirming Status waiting for the user to accept.
  * @returns Both values, or none while one is still missing.
@@ -113,6 +129,7 @@ export const startable = (confirming: ConfirmingReceive): ReceiveStatus =>
     onNone: () => failed('missing-metadata'),
     onSome: ({ file, digest }) => ({
       _tag: 'Transferring',
+      channel: 'opening',
       file,
       peerIdentity: confirming.peerIdentity,
       digest,
@@ -159,6 +176,20 @@ export const routed = (status: ReceiveStatus, route: TransferRoute): ReceiveStat
   );
 
 /**
+ * Marks the data channel as open on a transferring status.
+ * @param status Current status.
+ * @returns Status with the channel open, or the status unchanged.
+ */
+export const channelOpened = (status: ReceiveStatus): ReceiveStatus =>
+  Match.value(status).pipe(
+    Match.when(
+      { _tag: 'Transferring' },
+      (active): ReceiveStatus => ({ ...active, channel: 'open' }),
+    ),
+    Match.orElse(() => status),
+  );
+
+/**
  * Records the announced byte count on a transferring status.
  * @param status Current status.
  * @param total Bytes the sender announced.
@@ -197,7 +228,7 @@ export const completed = (status: ReceiveStatus): ReceiveStatus =>
   Match.value(status).pipe(
     Match.when(
       { _tag: 'Transferring' },
-      (active): ReceiveStatus => ({
+      ({ channel: _channel, ...active }): ReceiveStatus => ({
         ...active,
         _tag: 'Verifying',
       }),

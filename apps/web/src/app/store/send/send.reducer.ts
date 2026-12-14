@@ -2,11 +2,13 @@ import { createFeature, createReducer, on } from '@ngrx/store';
 import { SendActions } from './send.actions';
 import {
   type SendStatus,
+  withChannelOpen,
   withFailure,
   withHash,
   withPassword,
   withRoom,
   withSas,
+  withSignalLoss,
   withTransferComplete,
   withTransferProgress,
   withTransferRoute,
@@ -104,6 +106,12 @@ export const sendFeature = createFeature({
       }),
     ),
     on(
+      SendActions.transferConnected,
+      (state): SendState => ({
+        status: withChannelOpen(state.status),
+      }),
+    ),
+    on(
       SendActions.transferRouted,
       (state, { route }): SendState => ({
         status: withTransferRoute(state.status, route),
@@ -136,7 +144,7 @@ export const sendFeature = createFeature({
     on(
       SendActions.connectionLost,
       (state, { reason }): SendState => ({
-        status: withFailure(state.status, reason),
+        status: withSignalLoss(state.status, reason),
       }),
     ),
     on(SendActions.reset, SendActions.disconnect, () => initialSendState),

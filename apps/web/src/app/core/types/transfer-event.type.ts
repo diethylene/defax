@@ -7,6 +7,8 @@ export type TransferErrorTag = 'storage-full' | 'verification-failed' | 'peer-lo
 export type TransferEvent =
   /** Transfer began, carrying the total byte count. */
   | { readonly type: 'started'; readonly total: number }
+  /** The data channel opened; the transfer no longer depends on signaling. */
+  | { readonly type: 'connected' }
   /** Path the bytes travel, known once the channel opens. */
   | { readonly type: 'route'; readonly route: TransferRoute }
   /** Bytes moved so far. */
