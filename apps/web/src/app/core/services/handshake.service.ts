@@ -22,12 +22,12 @@ import {
   mapToGroup,
   secretFromBytes,
 } from '../../shared/utils/cpace.util';
-import { deriveSessionKeys } from '../../shared/utils/hkdf.util';
 import { deriveIsk } from '../../shared/utils/isk.util';
 import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { HandshakeResult, InitiatorSession } from '../interfaces/handshake.interface';
 import { parsePasscode } from '../utils/passcode.util';
 import { normalizePassword } from '../utils/password.util';
+import { deriveSessionKeys } from '../utils/session-keys.util';
 import type { SignalTransport } from './signal-transport.service';
 
 /** PAKE message carrying the sender's public key. */

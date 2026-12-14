@@ -1,14 +1,6 @@
-import { deriveSessionKeys, formatSas } from './hkdf.util';
+import { deriveSessionKeys } from './session-keys.util';
 
 const encoder = new TextEncoder();
-
-describe('formatSas', () => {
-  it('formats 32 bits as a zero-padded 6-digit number', () => {
-    expect(formatSas(new Uint8Array([0x00, 0x00, 0x00, 0x2a]))).toBe('000042');
-    expect(formatSas(new Uint8Array([0xff, 0xff, 0xff, 0xff]))).toBe('967295');
-    expect(formatSas(new Uint8Array([0x00, 0x0f, 0x42, 0x40]))).toBe('000000');
-  });
-});
 
 describe('deriveSessionKeys', () => {
   it('derives a non-extractable AES-GCM key and a SAS string', async () => {
