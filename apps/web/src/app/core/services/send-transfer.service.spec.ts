@@ -21,6 +21,8 @@ interface SendHarness {
   readonly transfer: SendTransferService;
   /** Channel the sender opens. */
   readonly channel: FakeRtcChannel;
+  /** Records each close of the signaling connection. */
+  readonly closeSignaling: ReturnType<typeof vi.fn>;
 }
 
 /**
@@ -29,17 +31,18 @@ interface SendHarness {
  */
 const aSender = (): SendHarness => {
   const channel = new FakeRtcChannel();
+  const closeSignaling = vi.fn();
   const transfer = Injector.create({
     providers: [
       {
         provide: SignalingService,
-        useValue: { sendSealed: () => of(undefined), sealed$: () => of({}) },
+        useValue: { sendSealed: () => of(undefined), sealed$: () => of({}), close: closeSignaling },
       },
       { provide: WebRtcService, useValue: { openInitiator: () => of(channel) } },
       { provide: SendTransferService, useClass: SendTransferService },
     ],
   }).get(SendTransferService);
-  return { transfer, channel };
+  return { transfer, channel, closeSignaling };
 };
 
 describe('SendTransferService', () => {
@@ -77,6 +80,18 @@ describe('SendTransferService', () => {
   });
 
   describe('invariants', () => {
+    it('closes signaling on the first frame from the receiver, not on channel open', async () => {
+      const { transfer, channel, closeSignaling } = aSender();
+      transfer.send(new File([aChunk(4)], 'report.pdf')).subscribe(() => undefined);
+
+      await vi.advanceTimersByTimeAsync(10);
+      expect(closeSignaling).not.toHaveBeenCalled();
+
+      channel.control$.next({ type: 'ping' });
+
+      expect(closeSignaling).toHaveBeenCalledOnce();
+    });
+
     it('emits peer-lost when the channel is lost while awaiting the verdict', async () => {
       const { transfer, channel } = aSender();
       const events: TransferEvent[] = [];

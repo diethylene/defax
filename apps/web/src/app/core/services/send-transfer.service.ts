@@ -16,6 +16,7 @@ import {
   share,
   switchMap,
   take,
+  tap,
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { bytesUpTo } from '../../shared/utils/bytes-up-to.util';
@@ -83,12 +84,23 @@ export class SendTransferService {
           of<TransferEvent>({ type: 'complete' }),
           this.awaitVerdict(channel),
         );
-        const transfer$ = sent$.pipe(
+        const transfer$ = merge(
+          sent$,
+          // The receiver is only heard once its own wrap has announced the open
+          // channel, so closing signaling here never races its store.
+          channel.heard$.pipe(
+            tap(() => this.signaling.close()),
+            ignoreElements(),
+          ),
+        ).pipe(
           failOnLoss(channel),
           finalize(() => channel.close()),
           share(),
         );
-        return merge(routeEventsOf(channel, transfer$), transfer$);
+        return concat(
+          of<TransferEvent>({ type: 'connected' }),
+          merge(routeEventsOf(channel, transfer$), transfer$),
+        );
       }),
     );
   }

@@ -18,6 +18,7 @@ const aChannel = (route: Observable<TransferRoute>): RtcChannel => ({
   route$: route,
   sendControl: () => undefined,
   control$: NEVER,
+  heard$: NEVER,
   lost$: NEVER,
 });
 

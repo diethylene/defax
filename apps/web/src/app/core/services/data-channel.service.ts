@@ -129,6 +129,10 @@ export class DataChannelService {
         map((json) => Option.getOrUndefined(decodeControlFrame(json))),
         filter(isVerdict),
       ),
+      heard$: inbound$.pipe(
+        take(1),
+        map(() => undefined),
+      ),
       lost$: loss$.pipe(shareReplay({ bufferSize: 1, refCount: false })),
     };
   }

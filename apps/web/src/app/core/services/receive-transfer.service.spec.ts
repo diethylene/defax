@@ -78,6 +78,8 @@ interface ReceiveHarness {
   readonly channel: FakeRtcChannel;
   /** Store the receiver uses. */
   readonly storage: StorageFake;
+  /** Records each close of the signaling connection. */
+  readonly closeSignaling: ReturnType<typeof vi.fn>;
 }
 
 /**
@@ -87,11 +89,12 @@ interface ReceiveHarness {
 const aReceiver = (): ReceiveHarness => {
   const channel = new FakeRtcChannel();
   const storage = aStorage();
+  const closeSignaling = vi.fn();
   const transfer = Injector.create({
     providers: [
       {
         provide: SignalingService,
-        useValue: { sendSealed: () => of(undefined), sealed$: () => of({}) },
+        useValue: { sendSealed: () => of(undefined), sealed$: () => of({}), close: closeSignaling },
       },
       { provide: WebRtcService, useValue: { openResponder: () => of(channel) } },
       { provide: StorageService, useValue: storage.service },
@@ -102,7 +105,7 @@ const aReceiver = (): ReceiveHarness => {
       { provide: ReceiveTransferService, useClass: ReceiveTransferService },
     ],
   }).get(ReceiveTransferService);
-  return { transfer, channel, storage };
+  return { transfer, channel, storage, closeSignaling };
 };
 
 describe('ReceiveTransferService', () => {
@@ -127,6 +130,7 @@ describe('ReceiveTransferService', () => {
 
       expect(events).toEqual([
         { type: 'started', total: 20 },
+        { type: 'connected' },
         { type: 'progress', transferred: 10 },
         { type: 'progress', transferred: 20 },
         { type: 'complete' },
@@ -146,6 +150,17 @@ describe('ReceiveTransferService', () => {
   });
 
   describe('invariants', () => {
+    it('closes signaling on the first frame from the sender, not on channel open', () => {
+      const { transfer, channel, closeSignaling } = aReceiver();
+      transfer.receive({ metadata: aMetadata(20), digest: DIGEST }).subscribe(() => undefined);
+
+      expect(closeSignaling).not.toHaveBeenCalled();
+
+      channel.messages$.next(aChunk(1));
+
+      expect(closeSignaling).toHaveBeenCalledOnce();
+    });
+
     it('emits peer-lost when the channel is lost mid-transfer', () => {
       const { transfer, channel } = aReceiver();
       const events: TransferEvent[] = [];
@@ -194,7 +209,7 @@ describe('ReceiveTransferService', () => {
 
       subscription.unsubscribe();
 
-      expect(events).toEqual([{ type: 'started', total: 20 }]);
+      expect(events).toEqual([{ type: 'started', total: 20 }, { type: 'connected' }]);
     });
 
     it('never reports complete when the channel closes before every byte arrives', () => {
