@@ -4,6 +4,7 @@ import { type Action, Store } from '@ngrx/store';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HashProgressToastComponent } from '@web/core/components/hash-progress-toast/hash-progress-toast.component';
 import * as Match from 'effect/Match';
+import * as Option from 'effect/Option';
 import {
   catchError,
   concat,
@@ -19,6 +20,8 @@ import {
   withLatestFrom,
 } from 'rxjs';
 import { createRouteToPhaseEffect } from '../../core/effects/route-to-phase.effect';
+import type { TransferProgressSample } from '../../core/effects/transfer-sampling.effect';
+import { createTransferSamplingEffect } from '../../core/effects/transfer-sampling.effect';
 import { HashService } from '../../core/services/hash.service';
 import { IdentityService } from '../../core/services/identity.service';
 import { SendTransferService } from '../../core/services/send-transfer.service';
@@ -31,7 +34,7 @@ import {
 import { timeTransferEvents } from '../../core/utils/transfer-event-time.util';
 import type { FileHashEvent } from '../../shared/utils/hash-protocol.interface';
 import { SendActions } from './send.actions';
-import { hashOf, selectSendPhase, selectSendStatus } from './send.selectors';
+import { hashOf, selectSendPhase, selectSendStatus, transferProgressOf } from './send.selectors';
 import type { SendPhase } from './send-phase.type';
 import { routeForPhase } from './send-phase.util';
 import type { SendErrorTag, SendStatus } from './send-transitions';
@@ -84,6 +87,23 @@ export const sendRouteToPhase$ = createRouteToPhaseEffect<SendPhase, SendPhase>(
   selectStatus: selectSendPhase,
   phaseForStatus: (phase) => phase,
   routeForPhase,
+});
+
+/**
+ * Bytes the send reports while a transfer runs.
+ * @param status Current send status.
+ * @returns Bytes moved and total bytes, or undefined before the transfer starts.
+ */
+const sendBytesOf = (status: SendStatus): TransferProgressSample | undefined =>
+  Option.match(Option.fromUndefinedOr(transferProgressOf(status)), {
+    onNone: () => undefined,
+    onSome: ({ sent, total }) => ({ transferred: sent, total }),
+  });
+
+/** Samples the transfer speed while the send moves bytes. */
+export const sendSampling$ = createTransferSamplingEffect<SendStatus>({
+  selectStatus: selectSendStatus,
+  progressOf: sendBytesOf,
 });
 
 /** Creates the room and runs the handshake when a file is chosen. */
@@ -271,6 +291,7 @@ export const sendHashToast$ = createEffect(
 /** Every send effect, registered together. */
 export const sendEffects = {
   sendRouteToPhase$,
+  sendSampling$,
   sendStartSession$,
   sendCloseRoom$,
   sendDisconnect$,
