@@ -17,7 +17,7 @@ const meta: Meta<StepListComponent> = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="w-full max-w-3xl p-4"><app-step-list [steps]="steps" [current]="current" [variant]="variant"></app-step-list></div>',
+      '<div class="w-full max-w-3xl p-4"><app-step-list [steps]="steps" [variant]="variant"></app-step-list></div>',
   }),
   argTypes: {
     variant: {
@@ -27,7 +27,6 @@ const meta: Meta<StepListComponent> = {
   },
   args: {
     steps,
-    current: 2,
     variant: 'inline',
   },
 };
@@ -36,10 +35,10 @@ export default meta;
 /** One step list story. */
 type Story = StoryObj<StepListComponent>;
 
-/** Inline rows with the second step ringed. */
-export const InlineWithCurrent: Story = {};
+/** Inline rows. */
+export const Inline: Story = {};
 
-/** Three cards with the current step ringed. */
+/** Three cards. */
 export const Cards: Story = {
   args: { variant: 'card' },
 };

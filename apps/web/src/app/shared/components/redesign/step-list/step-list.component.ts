@@ -6,7 +6,7 @@ import type { StepItem } from './step-item.interface';
 /** Supported layouts for the numbered steps. */
 type StepListVariant = 'inline' | 'card';
 
-/** One step prepared with its number and current state. */
+/** One step prepared with its display number. */
 interface StepRow {
   /** One-based step number. */
   readonly number: number;
@@ -14,11 +14,9 @@ interface StepRow {
   readonly title: string;
   /** Step description. */
   readonly description: string;
-  /** Whether the step is the current one. */
-  readonly current: boolean;
 }
 
-/** Numbered steps shown as inline rows or cards, with the current step ringed. */
+/** Numbered steps shown as inline rows or cards. */
 @Component({
   selector: 'app-step-list',
   imports: [HlmBadge, HlmCard, HlmCardDescription, HlmCardTitle],
@@ -29,18 +27,15 @@ interface StepRow {
 export class StepListComponent {
   /** Steps to show in order. */
   readonly steps = input.required<readonly StepItem[]>();
-  /** One-based number of the current step, if any. */
-  readonly current = input<number>();
   /** Layout of the step list. */
   readonly variant = input<StepListVariant>('inline');
 
-  /** Steps prepared with their display numbers and current flag. */
+  /** Steps prepared with their display numbers. */
   protected readonly rows = computed<readonly StepRow[]>(() =>
     this.steps().map((step, index) => ({
       number: index + 1,
       title: step.title,
       description: step.description,
-      current: index + 1 === this.current(),
     })),
   );
 }
