@@ -37,8 +37,7 @@ export class ReceiveIdleComponent {
   protected readonly steps: PageStep[] = [
     {
       title: 'Enter the code.',
-      description:
-        'Establish a direct connection between sender and receiver devices by entering the code provided by the sender above.',
+      description: "Enter the sender's code above to connect directly.",
     },
     {
       title: 'Check the details.',
@@ -46,8 +45,7 @@ export class ReceiveIdleComponent {
     },
     {
       title: 'Receive the file.',
-      description:
-        'The file is transferred using end-to-end encryption and completes an integrity check upon confirmation.',
+      description: 'Encrypted end to end, then checked for integrity.',
     },
   ];
 
