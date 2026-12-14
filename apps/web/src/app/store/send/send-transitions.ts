@@ -234,10 +234,12 @@ export const withTransferProgress = (status: SendStatus, sent: number): SendStat
  * @param status Transferring status.
  * @returns The status without its channel flag.
  */
-const withoutChannel = <T extends { readonly channel: 'opening' | 'open' }>({
-  channel: _channel,
-  ...rest
-}: T): Omit<T, 'channel'> => rest;
+const withoutChannel = <T extends { readonly channel: 'opening' | 'open' }>(
+  status: T,
+): Omit<T, 'channel'> => {
+  const { channel: _channel, ...rest } = status;
+  return rest;
+};
 
 /**
  * Moves a transferring status to verifying once every byte has left.
