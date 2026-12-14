@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFile } from '@ng-icons/lucide';
@@ -13,8 +13,7 @@ import { SpinnerComponent } from '@web/core/components/spinner/spinner.component
 import { FileSizePipe } from '@web/shared/pipes/file-size.pipe';
 import { FileTypePipe } from '@web/shared/pipes/file-type.pipe';
 import { SendActions } from '@web/store/send/send.actions';
-import { hashDigestOf, selectSendStatus } from '@web/store/send/send.selectors';
-import * as Match from 'effect/Match';
+import { selectSendCode } from '@web/store/send/send.selectors';
 import { SendCodeFieldComponent } from './send-code-field.component';
 
 /** Shows the code the receiver enters while the sender waits for a connection. */
@@ -45,35 +44,8 @@ export class SendCodeComponent {
   /** Router, used to leave the page after a cancel. */
   private readonly router = inject(Router);
 
-  /** Current send status. */
-  private readonly status = this.store.selectSignal(selectSendStatus);
-
-  /** Awaiting-peer status, or undefined while the send is elsewhere. */
-  private readonly awaiting = computed(() =>
-    Match.value(this.status()).pipe(
-      Match.tag('AwaitingPeer', (status) => status),
-      Match.orElse(() => undefined),
-    ),
-  );
-
-  /** Room id half of the code. */
-  protected readonly roomId = computed(() => this.awaiting()?.roomId);
-
-  /** Password half of the code. */
-  protected readonly password = computed(() => this.awaiting()?.password);
-
-  /** Full code the receiver types. */
-  protected readonly passcode = computed(() => {
-    const roomId = this.roomId();
-    const password = this.password();
-    return roomId && password ? `${roomId}-${password}` : '';
-  });
-
-  /** Metadata of the file being sent. */
-  protected readonly metadata = computed(() => this.awaiting()?.metadata);
-
-  /** Digest of the file being sent. */
-  protected readonly digest = computed(() => hashDigestOf(this.status()));
+  /** Code, file and checksum the waiting screen shows. */
+  protected readonly sendCode = this.store.selectSignal(selectSendCode);
 
   /** Cancels the transfer and returns to the send page. */
   protected cancel(): void {

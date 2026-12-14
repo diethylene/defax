@@ -1,5 +1,8 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
+import { decodeRoomId } from '@contract/signal/room-id.model';
+import type { ReceiveCode } from '@web/core/utils/passcode.util';
+import * as Option from 'effect/Option';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { ReceiveActions } from './receive.actions';
@@ -22,9 +25,14 @@ const file: FileMetadata = {
 
 const digest = 'a1b2c3';
 
+const code: ReceiveCode = {
+  roomId: Option.getOrThrow(decodeRoomId('123456')),
+  password: 'apple-bird',
+};
+
 const connecting: ReceiveState = receiveFeature.reducer(
   initialReceiveState,
-  ReceiveActions.codeEntered({ code: '123456-apple-bird' }),
+  ReceiveActions.codeEntered({ code }),
 );
 
 const confirming: ReceiveState = receiveFeature.reducer(
@@ -196,12 +204,9 @@ describe('receiveFeature.reducer', () => {
         ReceiveActions.handshakeFailed(),
       );
 
-      const next = receiveFeature.reducer(
-        failed,
-        ReceiveActions.codeEntered({ code: '123456-apple-bird' }),
-      );
+      const next = receiveFeature.reducer(failed, ReceiveActions.codeEntered({ code }));
 
-      expect(next.status).toEqual({ _tag: 'Connecting', code: '123456-apple-bird' });
+      expect(next.status).toEqual({ _tag: 'Connecting', code });
     });
 
     it('fails with handshake-failed when the handshake fails', () => {

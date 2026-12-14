@@ -14,9 +14,9 @@
         </p>
       </div>
 
-      @let sasValue = sas();
-      @if (sasValue) {
-        <app-sas-number [sas]="sasValue" />
+      @let sas = confirmation().sas;
+      @if (sas) {
+        <app-sas-number [sas]="sas" />
       }
     </div>
   </section>
@@ -29,9 +29,9 @@
         Sender metadata
       </h2>
       <app-fingerprint-card
-        [identity]="peerIdentity()"
-        [file]="fileSummary()"
-        [checksum]="digest()"
+        [identity]="confirmation().peerIdentity"
+        [file]="confirmation().file"
+        [checksum]="confirmation().digest"
       />
     </div>
   </section>
@@ -55,7 +55,7 @@
       hlmBtn
       size="lg"
       class="w-full sm:w-auto"
-      [disabled]="!digest()"
+      [disabled]="!confirmation().digest"
       (click)="accept()"
     >
       Yes, receive file

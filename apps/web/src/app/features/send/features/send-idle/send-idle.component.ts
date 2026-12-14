@@ -7,7 +7,6 @@ import {
 import { DropzoneComponent } from '@web/shared/components/dropzone/dropzone.component';
 import type { DropzoneResult } from '@web/shared/components/dropzone/dropzone.interface';
 import { SendActions } from '@web/store/send/send.actions';
-import { toFileMetadata } from './file-metadata.util';
 
 /** Asks the user to choose a file and starts the send. */
 @Component({
@@ -50,6 +49,6 @@ export class SendIdleComponent {
     const file = this.pendingFile();
     if (file === undefined) return;
     this.pendingFile.set(undefined);
-    this.store.dispatch(SendActions.fileSelected({ file, metadata: toFileMetadata(file) }));
+    this.store.dispatch(SendActions.fileSelected({ file }));
   }
 }

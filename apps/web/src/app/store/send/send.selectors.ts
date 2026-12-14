@@ -1,9 +1,19 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { createSelector } from '@ngrx/store';
+import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
+import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
+import type { ProgressTransfer } from '@web/core/interfaces/progress-transfer.interface';
+import type { SendCodeView } from '@web/core/interfaces/send-code-view.interface';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
+import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
+import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
+import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import * as Match from 'effect/Match';
+import * as Option from 'effect/Option';
+import { transferMetricsFeature } from '../transfer-metrics/transfer-metrics.reducer';
 import { sendFeature } from './send.reducer';
 import type { SendPhase } from './send-phase.type';
 import type { HashStatus, SendErrorTag, SendStatus } from './send-transitions';
@@ -172,3 +182,138 @@ export const isVerifying = (status: SendStatus): boolean =>
     Match.tag('Verifying', () => true),
     Match.orElse(() => false),
   );
+
+/**
+ * Bytes the sender hashed so far.
+ * @param status Current send status.
+ * @returns Bytes hashed, or zero outside hashing.
+ */
+const processedOf = (status: SendStatus): number =>
+  Match.value(hashOf(status)).pipe(
+    Match.tag('Hashing', ({ progress }) => progress),
+    Match.orElse(() => 0),
+  );
+
+/**
+ * Code the receiver types to join the sender.
+ * @param status Current send status.
+ * @returns The formatted code, or empty outside the waiting step.
+ */
+const codeOf = (status: SendStatus): string =>
+  Match.value(status).pipe(
+    Match.tag('AwaitingPeer', ({ roomId, password }) =>
+      Option.match(Option.fromUndefinedOr(roomId), {
+        onNone: () => '',
+        onSome: (roomId) => formatReceiveCode({ roomId, password }),
+      }),
+    ),
+    Match.orElse(() => ''),
+  );
+
+/**
+ * Verification number both screens compare.
+ * @param status Current send status.
+ * @returns The sas, or undefined outside the confirm step.
+ */
+const sasOf = (status: SendStatus): string | undefined =>
+  Match.value(status).pipe(
+    Match.tag('SasConfirm', ({ sas }) => sas),
+    Match.orElse(() => undefined),
+  );
+
+/**
+ * Name and size shown on the fingerprint card.
+ * @param metadata Metadata of the file being sent, or undefined when none is known.
+ * @returns The summary, or undefined before metadata arrives.
+ */
+const fileSummaryOf = (metadata: FileMetadata | undefined): FileSummary | undefined =>
+  Option.match(Option.fromUndefinedOr(metadata), {
+    onNone: () => undefined,
+    onSome: ({ name, size }) => ({ name, size }),
+  });
+
+/**
+ * Live state of the running send, before the sampling throttle.
+ * @param status Current send status.
+ * @returns Bytes, route, peer and verification of the transfer.
+ */
+const liveTransferOf = (status: SendStatus): LiveTransfer => {
+  const progress = transferProgressOf(status);
+  const peer = peerIdentityOf(status);
+
+  return {
+    transferred: progress?.sent ?? 0,
+    total: progress?.total ?? 0,
+    route: progress?.route,
+    verified: status._tag === 'Done',
+    verifying: isVerifying(status),
+    fileName: metadataOf(status)?.name ?? '',
+    peerBrowser: peer?.browser ?? '',
+    peerOs: peer?.os ?? '',
+  };
+};
+
+/** Summary shown before the send finishes. */
+const EMPTY_SUMMARY: TransferSummary = {
+  fileName: '',
+  fileSize: 0,
+  peerBrowser: '',
+  peerOs: '',
+  timeTaken: undefined,
+  digest: undefined,
+};
+
+/**
+ * Result of a finished send.
+ * @param status Current send status.
+ * @returns The summary, empty until the send finishes.
+ */
+const summaryOf = (status: SendStatus): TransferSummary =>
+  Match.value(status).pipe(
+    Match.tag('Done', (done) => ({
+      fileName: done.metadata.name,
+      fileSize: done.metadata.size,
+      peerBrowser: done.peerIdentity.browser,
+      peerOs: done.peerIdentity.os,
+      timeTaken: done.durationMs / 1000,
+      digest: hashDigestOf(done),
+    })),
+    Match.orElse(() => EMPTY_SUMMARY),
+  );
+
+/** What the sender sees while waiting for the receiver to enter the code. */
+export const selectSendCode = createSelector(
+  selectSendStatus,
+  (status): SendCodeView => ({
+    code: codeOf(status),
+    metadata: metadataOf(status),
+    digest: hashDigestOf(status),
+  }),
+);
+
+/** What the sender compares before the transfer starts. */
+export const selectSendApproval = createSelector(
+  selectSendStatus,
+  (status): TransferConfirmation => ({
+    sas: sasOf(status),
+    peerIdentity: peerIdentityOf(status),
+    file: fileSummaryOf(metadataOf(status)),
+    digest: hashDigestOf(status),
+  }),
+);
+
+/** Values the sender's progress view shows. */
+export const selectSendProgress = createSelector(
+  selectSendStatus,
+  transferMetricsFeature.selectSample,
+  (status, sample): ProgressTransfer => toProgressTransfer(liveTransferOf(status), sample),
+);
+
+/** Result of a finished send. */
+export const selectSendSummary = createSelector(selectSendStatus, summaryOf);
+
+/** Share of the file hashed so far, as a whole percentage. */
+export const selectHashPercent = createSelector(selectSendStatus, (status): number => {
+  const total = metadataOf(status)?.size ?? 0;
+  return total > 0 ? Math.round((processedOf(status) / total) * 100) : 0;
+});

@@ -26,14 +26,16 @@ import {
 } from 'rxjs';
 import { open, seal } from '../../shared/utils/aead.util';
 import { decodeJson } from '../../shared/utils/decode-json.util';
-import { generatePassword } from '../../shared/utils/password.util';
-import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { InitiatorSession } from '../interfaces/handshake.interface';
 import type {
   InitiatorConnection,
   ResponderConnection,
 } from '../interfaces/signaling-connection.interface';
 import type { Connection, EstablishedConnection } from '../types/connection.type';
+import type { ReceiveCode } from '../utils/passcode.util';
+import { generatePassword } from '../utils/password.util';
+import { signalAad } from '../utils/signal-aad.util';
+import type { SignalMessage } from '../utils/signal-message.util';
 import { HandshakeService } from './handshake.service';
 import { SignalTransport } from './signal-transport.service';
 
@@ -125,11 +127,11 @@ export class SignalingService {
 
   /**
    * Runs the handshake as the responder and exchanges peer details.
-   * @param code Passcode carrying the room id and password.
+   * @param code Parsed code carrying the room id and password.
    * @param identity Details sent to the initiator.
    * @returns Observable of the sas, the initiator's details, and the file.
    */
-  connectAsResponder(code: string, identity: Identity): Observable<ResponderConnection> {
+  connectAsResponder(code: ReceiveCode, identity: Identity): Observable<ResponderConnection> {
     return defer(() => this.handshake.runAsResponder(this.transport, code)).pipe(
       switchMap(({ signalingKey, sas, roomId }) => {
         this.connection = {
@@ -156,7 +158,9 @@ export class SignalingService {
     return Match.value(this.connection).pipe(
       Match.tag('established', ({ signalingKey, roomId, role }) =>
         defer(() =>
-          from(seal(signalingKey, utf8ToBytes(JSON.stringify(payload)), roomId, role, kind)).pipe(
+          from(
+            seal(signalingKey, utf8ToBytes(JSON.stringify(payload)), signalAad(roomId, role, kind)),
+          ).pipe(
             tap((ct) =>
               this.transport.send({
                 type: 'sealed',
@@ -291,9 +295,7 @@ export class SignalingService {
       open(
         connection.signalingKey,
         decodeBase64Url(message.ct),
-        connection.roomId,
-        opposite(connection.role),
-        message.kind,
+        signalAad(connection.roomId, opposite(connection.role), message.kind),
       ),
     ).pipe(map((bytes) => parse(decoder.decode(bytes))));
   }

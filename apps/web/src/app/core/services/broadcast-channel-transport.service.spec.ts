@@ -3,8 +3,8 @@ import { encodeBase64Url } from '@contract/signal/base64url.util';
 import { randomRoomId } from '@contract/signal/room-id.model';
 import { firstValueFrom, fromEvent, timeout } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { SignalLoss } from '../types/signal-loss.type';
+import type { SignalMessage } from '../utils/signal-message.util';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
 
 const pakeY = encodeBase64Url(new Uint8Array(32).fill(1));

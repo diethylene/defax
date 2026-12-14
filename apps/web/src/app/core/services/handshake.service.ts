@@ -22,12 +22,13 @@ import {
   mapToGroup,
   secretFromBytes,
 } from '../../shared/utils/cpace.util';
-import { deriveSessionKeys } from '../../shared/utils/hkdf.util';
 import { deriveIsk } from '../../shared/utils/isk.util';
-import { parsePasscode } from '../../shared/utils/passcode.util';
-import { normalizePassword } from '../../shared/utils/password.util';
-import type { SignalMessage } from '../../shared/utils/signal-message.util';
+import { CPACE_CI } from '../constants/cpace-ci.constant';
 import type { HandshakeResult, InitiatorSession } from '../interfaces/handshake.interface';
+import type { ReceiveCode } from '../utils/passcode.util';
+import { normalizePassword } from '../utils/password.util';
+import { deriveSessionKeys } from '../utils/session-keys.util';
+import type { SignalMessage } from '../utils/signal-message.util';
 import type { SignalTransport } from './signal-transport.service';
 
 /** PAKE message carrying the sender's public key. */
@@ -64,11 +65,11 @@ export class HandshakeService {
   /**
    * Joins a room and completes the handshake as the responder.
    * @param transport Transport carrying the handshake messages.
-   * @param code Passcode carrying the room id and password.
+   * @param code Parsed code carrying the room id and password.
    * @returns Observable of the signalling key, sas, and room id.
    */
-  runAsResponder(transport: SignalTransport, code: string): Observable<HandshakeResult> {
-    const { roomId, password } = parsePasscode(code);
+  runAsResponder(transport: SignalTransport, code: ReceiveCode): Observable<HandshakeResult> {
+    const { roomId, password } = code;
 
     return combineLatest([this.peerKey(transport), defer(() => transport.joinRoom(roomId))]).pipe(
       switchMap(([peerPublicKey, sid]) => {
@@ -87,7 +88,9 @@ export class HandshakeService {
    */
   private deriveKeyPair(sid: Sid, password: string): { secret: bigint; publicKey: Uint8Array } {
     const generator = mapToGroup(
-      deriveGeneratorString(sidToBytes(sid), utf8ToBytes(normalizePassword(password))),
+      deriveGeneratorString(sidToBytes(sid), utf8ToBytes(normalizePassword(password)), {
+        ci: CPACE_CI,
+      }),
     );
     const secret = this.generateSecret();
     return { secret, publicKey: derivePublicKey(secret, generator) };

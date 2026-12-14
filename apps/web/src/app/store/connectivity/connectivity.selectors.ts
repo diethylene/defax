@@ -22,3 +22,9 @@ export const selectStatus = createSelector(
       Option.getOrElse((): ConnectivityStatus => readiness),
     ),
 );
+
+/** Whether the self-check found that a transfer needs a relay. */
+export const selectNeedsRelay = createSelector(
+  connectivityFeature.selectReadiness,
+  (readiness): boolean => readiness._tag === 'RelayRequired',
+);

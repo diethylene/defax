@@ -17,6 +17,7 @@ import { RELAY_PRIVACY } from '@web/core/constants/relay-privacy.constant';
 import { relativeTime } from '@web/shared/utils/relative-time.util';
 import { ConnectivityActions } from '@web/store/connectivity/connectivity.actions';
 import { connectivityFeature } from '@web/store/connectivity/connectivity.reducer';
+import { selectNeedsRelay } from '@web/store/connectivity/connectivity.selectors';
 import type { Readiness } from '@web/store/connectivity/connectivity-status.type';
 import { interval } from 'rxjs';
 
@@ -91,7 +92,7 @@ export class RelayHelpComponent {
     return `Checked ${relativeTime(this.nowMs(), checkedAt)}`;
   });
   /** Whether the prediction is a relay, which shows the relay-only cards. */
-  protected readonly needsRelay = computed(() => this.readiness()._tag === 'RelayRequired');
+  protected readonly needsRelay = this.store.selectSignal(selectNeedsRelay);
   /** Steps offered when a relay is needed. */
   protected readonly steps = directConnectionSteps;
   /** Relay privacy text, shared with the help page. */

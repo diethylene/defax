@@ -1,56 +1,38 @@
-import { PROTOCOL_VERSION } from '@contract/signal/protocol-version.constant';
-import { bytesToNumberBE } from '@noble/curves/utils.js';
-import { utf8ToBytes } from '@noble/hashes/utils.js';
-
 /**
- * Builds the protocol-versioned HKDF info label for a purpose.
- * @param value Purpose of the derived key.
- * @returns The label bytes.
+ * Derives an AES-GCM key and a bit string from input key material.
+ * @param ikm Input key material, zeroed once imported.
+ * @param salt HKDF salt.
+ * @param info Info labels for the derived key and the derived bits.
+ * @param bitLength Length of the derived bits in bits.
+ * @returns The non-extractable key and the derived bits.
  */
-const label = (value: string): Uint8Array<ArrayBuffer> =>
-  utf8ToBytes(`defax-${PROTOCOL_VERSION} ${value}`);
-
-/**
- * Formats SAS bits as the six-digit code both peers compare.
- * @param bits Derived SAS bits.
- * @returns The six-digit code as text.
- */
-export const formatSas = (bits: Uint8Array): string =>
-  (bytesToNumberBE(bits) % 1_000_000n).toString().padStart(6, '0');
-
-/**
- * Derives the signaling key and the SAS from the implicit session key.
- * @param isk Implicit session key, zeroed once imported.
- * @param sid Session id used as the HKDF salt.
- * @returns The AES-GCM signaling key and the six-digit SAS.
- */
-export const deriveSessionKeys = async (
-  isk: Uint8Array<ArrayBuffer>,
-  sid: Uint8Array<ArrayBuffer>,
-): Promise<{ signalingKey: CryptoKey; sas: string }> => {
-  const base = await crypto.subtle.importKey('raw', isk, 'HKDF', false, [
+export const deriveKeyAndBits = async (
+  ikm: Uint8Array<ArrayBuffer>,
+  salt: Uint8Array<ArrayBuffer>,
+  info: { readonly key: Uint8Array<ArrayBuffer>; readonly bits: Uint8Array<ArrayBuffer> },
+  bitLength: number,
+): Promise<{ readonly key: CryptoKey; readonly bits: Uint8Array }> => {
+  const base = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, [
     'deriveKey',
     'deriveBits',
   ]);
-  isk.fill(0);
+  ikm.fill(0);
 
-  const signalingKey = await crypto.subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-512', salt: sid, info: label('signaling-key') },
+  const key = await crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-512', salt, info: info.key },
     base,
     { name: 'AES-GCM', length: 256 },
     false,
     ['encrypt', 'decrypt'],
   );
 
-  const sasBits = new Uint8Array(
+  const bits = new Uint8Array(
     await crypto.subtle.deriveBits(
-      { name: 'HKDF', hash: 'SHA-512', salt: sid, info: label('sas') },
+      { name: 'HKDF', hash: 'SHA-512', salt, info: info.bits },
       base,
-      32,
+      bitLength,
     ),
   );
-  const sas = formatSas(sasBits);
-  sasBits.fill(0);
 
-  return { signalingKey, sas };
+  return { key, bits };
 };

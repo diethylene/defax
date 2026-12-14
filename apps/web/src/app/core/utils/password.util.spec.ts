@@ -1,4 +1,4 @@
-import { PGP_WORDS } from '../constants/pgp-wordlist';
+import { PGP_WORDS } from '../../shared/constants/pgp-wordlist';
 import { generatePassword, normalizePassword } from './password.util';
 
 describe('generatePassword', () => {

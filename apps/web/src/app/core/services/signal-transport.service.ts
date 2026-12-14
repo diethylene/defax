@@ -2,9 +2,9 @@ import type { RoomCreated } from '@contract/signal/room-created.model';
 import type { RoomId } from '@contract/signal/room-id.model';
 import type { Sid } from '@contract/signal/sid.model';
 import { type Observable, Subject, takeUntil } from 'rxjs';
-import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import type { SignalLoss } from '../types/signal-loss.type';
 import type { IdlePhase, Phase } from '../types/transport-phase.type';
+import type { SignalMessage } from '../utils/signal-message.util';
 
 /** Phase with no room open. */
 const IDLE: IdlePhase = { _tag: 'idle' };

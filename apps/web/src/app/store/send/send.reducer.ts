@@ -1,4 +1,5 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
+import { toFileMetadata } from '@web/core/utils/file-metadata.util';
 import { SendActions } from './send.actions';
 import {
   type SendStatus,
@@ -32,11 +33,11 @@ export const sendFeature = createFeature({
     initialSendState,
     on(
       SendActions.fileSelected,
-      (_, { file, metadata }): SendState => ({
+      (_, { file }): SendState => ({
         status: {
           _tag: 'AwaitingPeer',
           file,
-          metadata,
+          metadata: toFileMetadata(file),
           password: '',
           hash: { _tag: 'Idle' },
         },

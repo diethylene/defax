@@ -14,7 +14,7 @@
         </p>
       </div>
 
-      @let sasValue = sas();
+      @let sasValue = approval().sas;
       @if (sasValue) {
         <app-sas-number [sas]="sasValue" />
       }
@@ -27,9 +27,9 @@
         Receiver metadata
       </h2>
       <app-fingerprint-card
-        [identity]="peerIdentity()"
-        [file]="fileSummary()"
-        [checksum]="digest()"
+        [identity]="approval().peerIdentity"
+        [file]="approval().file"
+        [checksum]="approval().digest"
       />
     </div>
   </section>

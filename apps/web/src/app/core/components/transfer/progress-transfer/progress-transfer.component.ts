@@ -6,32 +6,9 @@ import * as Match from 'effect/Match';
 import { StatusLightComponent } from '../../../../shared/components/status-light/status-light.component';
 import { DurationPipe } from '../../../../shared/pipes/duration.pipe';
 import { FileSizePipe } from '../../../../shared/pipes/file-size.pipe';
-import type { TransferMode, TransferRoute } from '../../../interfaces/transfer.interface';
+import type { ProgressTransfer } from '../../../interfaces/progress-transfer.interface';
+import type { TransferMode } from '../../../interfaces/transfer.interface';
 import { TransferFileSummaryComponent } from '../transfer-file-summary/transfer-file-summary.component';
-
-/** Progress values shown while a transfer runs. */
-export interface ProgressTransfer {
-  /** Name of the file being moved. */
-  fileName: string;
-  /** Browser of the peer. */
-  peerBrowser: string;
-  /** Operating system of the peer. */
-  peerOs: string;
-  /** Whole percentage of the file moved, capped below 100 until verified. */
-  percent: number;
-  /** Bytes moved so far. */
-  sent: number;
-  /** Total bytes in the file. */
-  total: number;
-  /** Current throughput in bytes per second. */
-  speed: number;
-  /** Estimated seconds left, or undefined while the speed is unknown. */
-  timeLeft: number | undefined;
-  /** Route the transfer takes. */
-  route: TransferRoute;
-  /** Whether the arrived file is being verified. */
-  verifying: boolean;
-}
 
 /** Card with the progress, speed and route of a running transfer. */
 @Component({

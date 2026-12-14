@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
-import * as Match from 'effect/Match';
-import { hashOf, metadataOf, selectSendStatus } from '../../../store/send/send.selectors';
+import { selectHashPercent } from '../../../store/send/send.selectors';
 
 /** Shows how far the file hash has progressed. */
 @Component({
@@ -28,22 +27,7 @@ import { hashOf, metadataOf, selectSendStatus } from '../../../store/send/send.s
 export class HashProgressToastComponent {
   /** Global store. */
   private readonly store = inject(Store);
-  /** The latest send status. */
-  private readonly status = this.store.selectSignal(selectSendStatus);
-
-  /** Bytes hashed so far. */
-  private readonly processed = computed(() =>
-    Match.value(hashOf(this.status())).pipe(
-      Match.tag('Hashing', ({ progress }) => progress),
-      Match.orElse(() => 0),
-    ),
-  );
-
-  /** Size of the file being hashed, or zero when unknown. */
-  private readonly total = computed(() => metadataOf(this.status())?.size ?? 0);
 
   /** Share of the file hashed, as a whole percentage. */
-  protected readonly percent = computed(() =>
-    this.total() > 0 ? Math.round((this.processed() / this.total()) * 100) : 0,
-  );
+  protected readonly percent = this.store.selectSignal(selectHashPercent);
 }

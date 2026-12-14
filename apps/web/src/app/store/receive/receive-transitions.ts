@@ -2,6 +2,7 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { SignalLoss } from '@web/core/types/signal-loss.type';
+import type { ReceiveCode } from '@web/core/utils/passcode.util';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 
@@ -29,7 +30,7 @@ export interface ReceiveProgress {
 /** Where a receive stands. */
 export type ReceiveStatus =
   | { readonly _tag: 'Idle' }
-  | { readonly _tag: 'Connecting'; readonly code: string }
+  | { readonly _tag: 'Connecting'; readonly code: ReceiveCode }
   | {
       readonly _tag: 'Confirming';
       readonly sas: string;
@@ -75,6 +76,21 @@ interface ReceiveReady {
 
 /** Progress of a transfer that has not reported its first byte yet. */
 const freshProgress: ReceiveProgress = { received: 0, total: 0, route: 'direct' };
+
+/** Status of a receive that is moving a file. */
+export type ActiveReceive = Extract<ReceiveStatus, { _tag: 'Transferring' | 'Verifying' }>;
+
+/**
+ * Narrows a status to one that is moving a file.
+ * @param status Current receive status.
+ * @returns The status while a transfer runs, or none.
+ */
+export const activeOf = (status: ReceiveStatus): ActiveReceive | undefined =>
+  Match.value(status).pipe(
+    Match.when({ _tag: 'Transferring' }, (active) => active),
+    Match.when({ _tag: 'Verifying' }, (active) => active),
+    Match.orElse(() => undefined),
+  );
 
 /**
  * Builds a failed status.

@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TransferCompleteComponent } from '@web/core/components/transfer/transfer-complete/transfer-complete.component';
 import { SendActions } from '@web/store/send/send.actions';
-import { hashDigestOf, selectSendStatus } from '@web/store/send/send.selectors';
-import * as Match from 'effect/Match';
+import { selectSendSummary } from '@web/store/send/send.selectors';
 
 /** Shows the result of a finished send. */
 @Component({
@@ -13,12 +12,12 @@ import * as Match from 'effect/Match';
   template: `
     <app-transfer-complete
       mode="send"
-      [fileName]="fileName()"
-      [fileSize]="fileSize()"
-      [peerBrowser]="peerBrowser()"
-      [peerOs]="peerOs()"
-      [timeTaken]="timeTaken()"
-      [checksum]="digest()"
+      [fileName]="summary().fileName"
+      [fileSize]="summary().fileSize"
+      [peerBrowser]="summary().peerBrowser"
+      [peerOs]="summary().peerOs"
+      [timeTaken]="summary().timeTaken"
+      [checksum]="summary().digest"
       (restart)="onRestart()"
     />
   `,
@@ -27,37 +26,8 @@ export class SendCompleteComponent {
   /** Global store. */
   private readonly store = inject(Store);
 
-  /** Current send status. */
-  private readonly status = this.store.selectSignal(selectSendStatus);
-
-  /** Done status, or undefined while the send has not finished. */
-  private readonly done = computed(() =>
-    Match.value(this.status()).pipe(
-      Match.tag('Done', (status) => status),
-      Match.orElse(() => undefined),
-    ),
-  );
-
-  /** Digest of the sent file. */
-  protected readonly digest = computed(() => hashDigestOf(this.status()));
-
-  /** Name of the sent file. */
-  protected readonly fileName = computed(() => this.done()?.metadata.name ?? '');
-
-  /** Size of the sent file in bytes. */
-  protected readonly fileSize = computed(() => this.done()?.metadata.size ?? 0);
-
-  /** Browser of the receiving peer. */
-  protected readonly peerBrowser = computed(() => this.done()?.peerIdentity.browser ?? '');
-
-  /** Operating system of the receiving peer. */
-  protected readonly peerOs = computed(() => this.done()?.peerIdentity.os ?? '');
-
-  /** Seconds the send took, or undefined while it is unfinished. */
-  protected readonly timeTaken = computed(() => {
-    const durationMs = this.done()?.durationMs;
-    return durationMs === undefined ? undefined : durationMs / 1000;
-  });
+  /** Result the complete screen shows. */
+  protected readonly summary = this.store.selectSignal(selectSendSummary);
 
   /** Starts a new send. */
   protected onRestart(): void {
