@@ -6,8 +6,8 @@ import { Store } from '@ngrx/store';
 import * as Match from 'effect/Match';
 import { type Observable, throttleTime } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import type { ProgressTransfer } from '../../interfaces/progress-transfer.interface';
 import type { TransferSnapshot } from '../../interfaces/transfer.interface';
-import type { ProgressTransfer } from './progress-transfer/progress-transfer.component';
 import { TransferMetricsStore } from './transfer-metrics.store';
 
 /** Snapshot shown before a transfer reports its first byte. */

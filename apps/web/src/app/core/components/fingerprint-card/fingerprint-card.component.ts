@@ -3,14 +3,7 @@ import type { Identity } from '@contract/signal/identity.model';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
 import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
 import { chunk } from '../../../shared/utils/chunk.util';
-
-/** Name and size of the file being verified. */
-export interface FileSummary {
-  /** File name shown to the user. */
-  name: string;
-  /** File size in bytes. */
-  size: number;
-}
+import type { FileSummary } from '../../interfaces/file-summary.interface';
 
 /** Digits shown per checksum group. */
 const GROUP_SIZE = 4;

@@ -3,12 +3,10 @@ import { Store } from '@ngrx/store';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
-import {
-  type FileSummary,
-  FingerprintCardComponent,
-} from '@web/core/components/fingerprint-card/fingerprint-card.component';
+import { FingerprintCardComponent } from '@web/core/components/fingerprint-card/fingerprint-card.component';
 import { PageShellComponent } from '@web/core/components/page-shell/page-shell.component';
 import { SasNumberComponent } from '@web/core/components/sas-number/sas-number.component';
+import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
 import { SendActions } from '@web/store/send/send.actions';
 import { hashDigestOf, selectSendStatus } from '@web/store/send/send.selectors';
 import * as Match from 'effect/Match';
