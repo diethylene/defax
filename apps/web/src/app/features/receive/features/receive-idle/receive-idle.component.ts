@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HlmButton } from '@spartan-ng/helm/button';
 import {
@@ -6,8 +6,7 @@ import {
   type PageStep,
 } from '@web/core/components/page-shell/page-shell.component';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
-import { receiveFeature } from '@web/store/receive/receive.reducer';
-import * as Match from 'effect/Match';
+import { selectReceiveConnecting } from '@web/store/receive/receive.selectors';
 import { ReceiveCodeFormComponent } from './components/receive-code-form/receive-code-form.component';
 
 /** Asks for the sender's code and starts the receive. */
@@ -22,16 +21,8 @@ export class ReceiveIdleComponent {
   /** Global store. */
   private readonly store = inject(Store);
 
-  /** Current receive status. */
-  private readonly status = this.store.selectSignal(receiveFeature.selectStatus);
-
   /** True while the receive is connecting. */
-  protected readonly connecting = computed(() =>
-    Match.value(this.status()).pipe(
-      Match.tag('Connecting', () => true),
-      Match.orElse(() => false),
-    ),
-  );
+  protected readonly connecting = this.store.selectSignal(selectReceiveConnecting);
 
   /** Steps shown beside the form. */
   protected readonly steps: PageStep[] = [

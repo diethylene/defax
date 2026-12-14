@@ -1,8 +1,95 @@
+import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import { createSelector } from '@ngrx/store';
+import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
+import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
+import type { ProgressTransfer } from '@web/core/interfaces/progress-transfer.interface';
+import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
+import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
+import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
+import { transferMetricsFeature } from '@web/store/transfer-metrics/transfer-metrics.reducer';
+import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
+import * as Option from 'effect/Option';
 import { receiveFeature } from './receive.reducer';
-import type { ReceiveErrorTag } from './receive-transitions';
+import {
+  type ActiveReceive,
+  activeOf,
+  type ReceiveErrorTag,
+  type ReceiveStatus,
+} from './receive-transitions';
+
+/** Live transfer shown while no file is moving. */
+const EMPTY_LIVE: LiveTransfer = {
+  transferred: 0,
+  total: 0,
+  route: undefined,
+  verified: false,
+  verifying: false,
+  fileName: '',
+  peerBrowser: '',
+  peerOs: '',
+};
+
+/** Confirmation shown while no transfer is offered. */
+const EMPTY_CONFIRMATION: TransferConfirmation = {
+  sas: undefined,
+  peerIdentity: undefined,
+  file: undefined,
+  digest: undefined,
+};
+
+/** Summary shown before a transfer finishes. */
+const EMPTY_SUMMARY: TransferSummary = {
+  fileName: '',
+  fileSize: 0,
+  peerBrowser: '',
+  peerOs: '',
+  timeTaken: undefined,
+  digest: undefined,
+};
+
+/** Whether each running status is checking the arrived file. */
+const VERIFYING = { Transferring: false, Verifying: true } as const satisfies Record<
+  ActiveReceive['_tag'],
+  boolean
+>;
+
+/**
+ * Reads the name and size of a file.
+ * @param file Metadata of the file, or undefined when none is known.
+ * @returns Name and size of the file, or undefined when none is known.
+ */
+const summaryOf = (file: FileMetadata | undefined): FileSummary | undefined =>
+  pipe(
+    Option.fromUndefinedOr(file),
+    Option.map(({ name, size }): FileSummary => ({ name, size })),
+    Option.getOrUndefined,
+  );
+
+/**
+ * Reads the live transfer a status describes.
+ * @param status Current receive status.
+ * @returns Bytes, route and peers of the running transfer, or the empty transfer outside one.
+ */
+const liveOf = (status: ReceiveStatus): LiveTransfer =>
+  pipe(
+    Option.fromUndefinedOr(activeOf(status)),
+    Option.map(
+      (active): LiveTransfer => ({
+        transferred: active.progress.received,
+        total: active.progress.total,
+        route: active.progress.route,
+        // The receiver checks the bytes after the file lands, so the bar never shows 100 early.
+        verified: false,
+        verifying: VERIFYING[active._tag],
+        fileName: active.file.name,
+        peerBrowser: active.peerIdentity.browser,
+        peerOs: active.peerIdentity.os,
+      }),
+    ),
+    Option.getOrElse(() => EMPTY_LIVE),
+  );
 
 /** Copy for every reason a receive can stop. */
 export const receiveErrorCopy = {
@@ -54,4 +141,49 @@ export const selectReceiveErrorCopy = createSelector(
       Match.when({ _tag: 'Failed' }, (failed) => receiveErrorCopy[failed.error]),
       Match.orElse(() => undefined),
     ),
+);
+
+/** What both peers compare before the transfer starts. */
+export const selectReceiveConfirmation = createSelector(
+  receiveFeature.selectStatus,
+  (status): TransferConfirmation =>
+    Match.value(status).pipe(
+      Match.when({ _tag: 'Confirming' }, (confirming) => ({
+        sas: confirming.sas,
+        peerIdentity: confirming.peerIdentity,
+        file: summaryOf(confirming.file),
+        digest: confirming.digest,
+      })),
+      Match.orElse(() => EMPTY_CONFIRMATION),
+    ),
+);
+
+/** Values the progress view shows while a receive runs. */
+export const selectReceiveProgress = createSelector(
+  receiveFeature.selectStatus,
+  transferMetricsFeature.selectSample,
+  (status, sample): ProgressTransfer => toProgressTransfer(liveOf(status), sample),
+);
+
+/** Result of a finished receive. */
+export const selectReceiveSummary = createSelector(
+  receiveFeature.selectStatus,
+  (status): TransferSummary =>
+    Match.value(status).pipe(
+      Match.when({ _tag: 'Done' }, (done) => ({
+        fileName: done.file.name,
+        fileSize: done.file.size,
+        peerBrowser: done.peerIdentity.browser,
+        peerOs: done.peerIdentity.os,
+        timeTaken: done.elapsedMs / 1000,
+        digest: done.digest,
+      })),
+      Match.orElse(() => EMPTY_SUMMARY),
+    ),
+);
+
+/** Whether the receive is waiting for the handshake to finish. */
+export const selectReceiveConnecting = createSelector(
+  receiveFeature.selectStatus,
+  (status): boolean => status._tag === 'Connecting',
 );
