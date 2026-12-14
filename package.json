@@ -54,6 +54,8 @@
     "@noble/hashes": "2.4.0",
     "@spartan-ng/brain": "1.8.2",
     "@tailwindcss/postcss": "4.3.3",
+    "@tanstack/angular-charts": "0.16.0",
+    "@tanstack/charts": "0.16.0",
     "class-variance-authority": "0.7.0",
     "clsx": "2.1.1",
     "effect": "4.0.6",
