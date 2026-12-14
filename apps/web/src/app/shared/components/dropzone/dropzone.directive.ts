@@ -40,6 +40,9 @@ import type {
 import { matchesMimeType } from './dropzone-accept.util';
 import { evaluateFiles } from './dropzone-validator.util';
 
+/** Element the directive listens on for drag events. */
+type DropTarget = 'host' | 'document';
+
 /** Empty drop used when an item yields neither files nor directories. */
 const EMPTY_DROP: ExtractedDrop = { files: [], directories: [] };
 
@@ -157,6 +160,8 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   readonly noKeyboard = input(false);
   /** Whether the dropzone is disabled. */
   readonly disabled = input(false);
+  /** Where drag events are captured; document accepts drags anywhere on the page. */
+  readonly dropTarget = input<DropTarget>('host');
 
   /** Emits the result of every selection. */
   readonly filesChange = output<DropzoneResult>();
@@ -212,7 +217,9 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     effect(() => this.store.setDisabled(this.config().disabled || this.formDisabled()));
     effect(() => this.syncAccessibility());
 
-    this.bindDragEvents();
+    effect((onCleanup) => {
+      onCleanup(this.bindDragEvents(this.dropTarget()));
+    });
     this.bindActivationEvents();
     this.bindPickerEvents();
   }
@@ -287,9 +294,17 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     this.onValidatorChange?.();
   }
 
-  /** Subscribes to drag enter, over, leave, and drop. */
-  private bindDragEvents(): void {
-    const element = this.elementRef.nativeElement;
+  /**
+   * Subscribes to drag enter, over, leave, and drop on the chosen target.
+   * @param target Element that receives the drag events.
+   * @returns Teardown that removes every drag subscription.
+   */
+  private bindDragEvents(target: DropTarget): () => void {
+    const element = Match.value(target).pipe(
+      Match.when('host', () => this.elementRef.nativeElement),
+      Match.when('document', () => this.document),
+      Match.exhaustive,
+    );
     const enter$ = fromEvent<DragEvent>(element, 'dragenter');
     const over$ = fromEvent<DragEvent>(element, 'dragover');
     const leave$ = fromEvent<DragEvent>(element, 'dragleave');
@@ -301,7 +316,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
       drop$.pipe(map(() => ({ kind: 'reset' }) as const)),
     ).pipe(scan(reduceDepth, 0));
 
-    depth$
+    const depthSubscription = depth$
       .pipe(
         map((depth) => depth > 0),
         distinctUntilChanged(),
@@ -309,7 +324,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
       )
       .subscribe((active) => this.onDragActive(active));
 
-    merge(enter$, over$)
+    const dragSubscription = merge(enter$, over$)
       .pipe(takeUntil(this.destroy$))
       .subscribe((event) => {
         event.preventDefault();
@@ -317,13 +332,19 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
         if (!this.isDisabled()) this.updateDragState(event);
       });
 
-    drop$.pipe(takeUntil(this.destroy$)).subscribe((event) => {
+    const dropSubscription = drop$.pipe(takeUntil(this.destroy$)).subscribe((event) => {
       event.preventDefault();
       event.stopPropagation();
       if (this.isDisabled()) return;
       const { files, directories } = extractDrop(event.dataTransfer);
       this.process(files, directories);
     });
+
+    return () => {
+      depthSubscription.unsubscribe();
+      dragSubscription.unsubscribe();
+      dropSubscription.unsubscribe();
+    };
   }
 
   /** Subscribes to click and keyboard activation. */
