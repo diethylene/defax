@@ -37,6 +37,7 @@ import { applicationConfigFeature } from './store/application-config/application
 import { ConnectivityActions } from './store/connectivity/connectivity.actions';
 import { liveRoute$, recheck$, startCheck$ } from './store/connectivity/connectivity.effects';
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
+import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -47,6 +48,7 @@ export const appConfig: ApplicationConfig = {
       applicationConfig: applicationConfigFeature.reducer,
       connectivity: connectivityFeature.reducer,
       router: routerReducer,
+      transferMetrics: transferMetricsFeature.reducer,
     }),
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
