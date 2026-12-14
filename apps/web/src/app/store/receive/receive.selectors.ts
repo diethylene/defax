@@ -40,8 +40,9 @@ export const receiveErrorCopy = {
     detail: 'The connection to the server dropped. Check your network, then start over.',
   },
   'room-expired': {
-    message: 'The session expired',
-    detail: 'The transfer code ran out of time. Ask the sender for a new code.',
+    message: 'The session timed out',
+    detail:
+      "The connection to the other device wasn't set up in time. Start over to get a new code.",
   },
 } satisfies Record<ReceiveErrorTag, TransferErrorCopy>;
 
