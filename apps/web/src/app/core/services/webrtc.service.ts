@@ -17,9 +17,9 @@ import {
   timeout,
 } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { DATA_CHANNEL_LABEL } from '../../shared/constants/transfer-protocol';
 import { decodeJson } from '../../shared/utils/decode-json.util';
 import { TurnCredentialApiService } from '../api/turn-credential-api.service';
+import { DATA_CHANNEL_LABEL } from '../constants/data-channel-label.constant';
 import type { IceHandle, RtcChannel } from '../interfaces/rtc-channel.interface';
 import { DataChannelService } from './data-channel.service';
 import { SignalingService } from './signaling.service';

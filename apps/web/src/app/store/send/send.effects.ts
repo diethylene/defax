@@ -20,6 +20,7 @@ import {
 } from 'rxjs';
 import { createRouteToPhaseEffect } from '../../core/effects/route-to-phase.effect';
 import { HashService } from '../../core/services/hash.service';
+import { IdentityService } from '../../core/services/identity.service';
 import { SendTransferService } from '../../core/services/send-transfer.service';
 import { SignalingService } from '../../core/services/signaling.service';
 import type { TransferErrorTag } from '../../core/types/transfer-event.type';
@@ -28,7 +29,6 @@ import {
   transferEventActionFor,
 } from '../../core/utils/transfer-event-action.util';
 import { timeTransferEvents } from '../../core/utils/transfer-event-time.util';
-import { IdentityService } from '../../shared/services/identity.service';
 import type { FileHashEvent } from '../../shared/utils/hash-protocol.interface';
 import { SendActions } from './send.actions';
 import { hashOf, selectSendPhase, selectSendStatus } from './send.selectors';

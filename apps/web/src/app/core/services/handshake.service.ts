@@ -23,12 +23,12 @@ import {
   secretFromBytes,
 } from '../../shared/utils/cpace.util';
 import { deriveIsk } from '../../shared/utils/isk.util';
-import type { SignalMessage } from '../../shared/utils/signal-message.util';
 import { CPACE_CI } from '../constants/cpace-ci.constant';
 import type { HandshakeResult, InitiatorSession } from '../interfaces/handshake.interface';
 import { parsePasscode } from '../utils/passcode.util';
 import { normalizePassword } from '../utils/password.util';
 import { deriveSessionKeys } from '../utils/session-keys.util';
+import type { SignalMessage } from '../utils/signal-message.util';
 import type { SignalTransport } from './signal-transport.service';
 
 /** PAKE message carrying the sender's public key. */

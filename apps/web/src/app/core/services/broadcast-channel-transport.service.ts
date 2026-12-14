@@ -15,9 +15,9 @@ import { type RoomId, randomRoomId } from '@contract/signal/room-id.model';
 import { randomSid, type Sid } from '@contract/signal/sid.model';
 import * as Match from 'effect/Match';
 import { filter, fromEvent, Observable, of, Subject, switchMap } from 'rxjs';
-import type { SignalMessage } from '../../shared/utils/signal-message.util';
-import { parseSignalMessage } from '../../shared/utils/signal-message.util';
 import type { HostPhase } from '../types/transport-phase.type';
+import type { SignalMessage } from '../utils/signal-message.util';
+import { parseSignalMessage } from '../utils/signal-message.util';
 import { SignalTransport } from './signal-transport.service';
 
 /** Occupancy of a room with both parties connected. */

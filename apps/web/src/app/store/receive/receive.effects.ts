@@ -3,6 +3,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { type Action, Store } from '@ngrx/store';
 import { toast } from '@spartan-ng/brain/sonner';
 import { createRouteToPhaseEffect } from '@web/core/effects/route-to-phase.effect';
+import { IdentityService } from '@web/core/services/identity.service';
 import { ReceiveTransferService } from '@web/core/services/receive-transfer.service';
 import { SignalingService } from '@web/core/services/signaling.service';
 import {
@@ -10,7 +11,6 @@ import {
   transferEventActionFor,
 } from '@web/core/utils/transfer-event-action.util';
 import { timeTransferEvents } from '@web/core/utils/transfer-event-time.util';
-import { IdentityService } from '@web/shared/services/identity.service';
 import * as Match from 'effect/Match';
 import {
   catchError,
