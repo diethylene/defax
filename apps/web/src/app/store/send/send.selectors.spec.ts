@@ -2,7 +2,12 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { roomIdFromValue } from '@contract/signal/room-id.model';
 import { describe, expect, it } from 'vitest';
-import { selectSendErrorCopy, sendErrorCopy, transferProgressOf } from './send.selectors';
+import {
+  selectHashPercent,
+  selectSendErrorCopy,
+  sendErrorCopy,
+  transferProgressOf,
+} from './send.selectors';
 import type { SendErrorTag, SendStatus } from './send-transitions';
 
 const failed = (error: SendErrorTag): SendStatus => ({
@@ -24,6 +29,20 @@ const peerIdentity: Identity = {
   timeZone: 'Europe/London',
   language: 'en-GB',
 };
+
+/**
+ * Status of a send hashing a file of the given size.
+ * @param processed Bytes hashed so far.
+ * @param size Size of the file being hashed.
+ * @returns The awaiting status carrying the hash progress.
+ */
+const hashing = (processed: number, size: number): SendStatus => ({
+  _tag: 'AwaitingPeer',
+  file: new File(['abc'], 'report.pdf', { type: 'application/pdf' }),
+  metadata: { ...metadata, size },
+  password: 'pw',
+  hash: { _tag: 'Hashing', progress: processed },
+});
 
 const transferring: SendStatus = {
   _tag: 'Transferring',
@@ -92,6 +111,20 @@ describe('transferProgressOf', () => {
   describe('invariants', () => {
     it('returns undefined before the transfer starts', () => {
       expect(transferProgressOf({ _tag: 'Idle' })).toBeUndefined();
+    });
+  });
+});
+
+describe('selectHashPercent', () => {
+  describe('success', () => {
+    it('rounds the hashed share of the file to a whole percent', () => {
+      expect(selectHashPercent.projector(hashing(1, 3))).toBe(33);
+    });
+  });
+
+  describe('invariants', () => {
+    it('returns 0 while the file size is unknown', () => {
+      expect(selectHashPercent.projector(hashing(1, 0))).toBe(0);
     });
   });
 });
