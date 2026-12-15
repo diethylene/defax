@@ -232,6 +232,9 @@ importers:
       clsx:
         specifier: 2.1.1
         version: 2.1.1
+      d3-shape:
+        specifier: 3.2.0
+        version: 3.2.0
       effect:
         specifier: 4.0.6
         version: 4.0.6
@@ -302,6 +305,9 @@ importers:
       '@swc/helpers':
         specifier: 0.5.18
         version: 0.5.18
+      '@types/d3-shape':
+        specifier: ^3.2.0
+        version: 3.2.0
       '@types/node':
         specifier: 24.12.4
         version: 24.12.4

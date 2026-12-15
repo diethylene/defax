@@ -1,0 +1,38 @@
+@switch (variant()) {
+  @case ('card') {
+    <ol class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
+      @for (row of rows(); track $index) {
+        <li hlmCard class="gap-2 p-4">
+          <span
+            hlmBadge
+            variant="outline"
+            class="size-6 shrink-0 justify-center rounded-full p-0 text-xs tabular-nums text-muted-foreground"
+          >
+            {{ row.number }}
+          </span>
+          <h2 hlmCardTitle>{{ row.title }}</h2>
+          <p hlmCardDescription>{{ row.description }}</p>
+        </li>
+      }
+    </ol>
+  }
+  @default {
+    <ol class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
+      @for (row of rows(); track $index) {
+        <li class="flex items-start gap-3">
+          <span
+            hlmBadge
+            variant="outline"
+            class="size-6 shrink-0 justify-center rounded-full p-0 text-xs tabular-nums text-muted-foreground"
+          >
+            {{ row.number }}
+          </span>
+          <div class="min-w-0">
+            <span class="block text-sm font-medium text-foreground">{{ row.title }}</span>
+            <span class="block text-[13px] text-muted-foreground">{{ row.description }}</span>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+}

@@ -1,0 +1,30 @@
+<fieldset
+  [attr.aria-label]="label()"
+  class="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 p-0"
+>
+  <div #digitsSegment class="flex cursor-text items-center gap-2" (click)="selectText(digitsSegment)">
+    @for (group of digitGroups(); track $index; let groupIndex = $index) {
+      @if (groupIndex > 0) {
+        <hlm-input-otp-separator />
+      }
+      <div hlmInputOtpGroup>
+        @for (digit of group; track $index) {
+          <div
+            class="dark:bg-input/30 border-input size-9 border-y border-e text-sm shadow-xs outline-none first:rounded-s-md first:border-s last:rounded-e-md relative flex items-center justify-center font-mono tabular-nums"
+          >
+            {{ digit }}
+          </div>
+        }
+      </div>
+    }
+  </div>
+  @for (word of words(); track $index) {
+    <span class="font-mono text-sm text-muted-foreground" aria-hidden="true">-</span>
+    <span
+      #wordBox
+      class="inline-flex h-9 cursor-text items-center rounded-md border border-input bg-transparent px-2.5 font-mono text-sm text-foreground shadow-xs dark:bg-input/30"
+      (click)="selectText(wordBox)"
+      >{{ word }}</span
+    >
+  }
+</fieldset>
