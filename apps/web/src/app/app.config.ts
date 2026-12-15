@@ -106,9 +106,10 @@ export const appConfig: ApplicationConfig = {
           const document = inject(DOCUMENT);
           const root = document.documentElement;
           root.setAttribute('data-nav-direction', navDirection(from, to));
-          if (flowFromUrl(snapshotPath(from)) !== flowFromUrl(snapshotPath(to))) {
-            root.setAttribute('data-flow-switch', '');
-          }
+          root.toggleAttribute(
+            'data-flow-switch',
+            flowFromUrl(snapshotPath(from)) !== flowFromUrl(snapshotPath(to)),
+          );
           const clearAttributes = (): void => {
             root.removeAttribute('data-nav-direction');
             root.removeAttribute('data-flow-switch');

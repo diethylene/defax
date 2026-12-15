@@ -117,7 +117,7 @@
   view-transition-name: none;
 }
 
-.side-transition {
+:root[data-flow-switch] .side-transition {
   view-transition-name: side;
 }
 
