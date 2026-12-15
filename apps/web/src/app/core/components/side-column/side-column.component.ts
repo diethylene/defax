@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight } from '@ng-icons/lucide';
@@ -38,6 +46,10 @@ export class SideColumnComponent {
   readonly view = input.required<SessionColumnView>();
   /** Global store the preflight and session log are read from. */
   private readonly store = inject(Store);
+  /** Whether the column has completed its first render. */
+  private readonly rendered = signal(false);
+  /** Class binding for the Preflight entrance, empty until the column is on screen. */
+  protected readonly preflightEnter = computed(() => (this.rendered() ? 'side-section-enter' : ''));
   /** Connectivity preflight rows and pass counts. */
   protected readonly preflight = this.store.selectSignal(selectPreflight);
   /** Session log entries shown in the Log card. */
@@ -52,4 +64,8 @@ export class SideColumnComponent {
   protected readonly preflightCount = computed(
     () => `${this.preflight().passed} of ${this.preflight().total}`,
   );
+
+  constructor() {
+    afterNextRender(() => this.rendered.set(true));
+  }
 }

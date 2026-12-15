@@ -10,7 +10,7 @@
 @if (view().preflight) {
   <div
     class="side-section"
-    animate.enter="side-section-enter"
+    [animate.enter]="preflightEnter()"
     animate.leave="side-section-leave"
   >
     <div class="min-h-0 overflow-hidden">
