@@ -10,7 +10,9 @@
     </hlm-tabs>
     <div><router-outlet /></div>
   </main>
-  <aside class="flex max-w-full flex-[1_1_300px] flex-col gap-4">
-    <p>frame works</p>
+  <aside class="flex max-w-full flex-[1_1_300px] flex-col">
+    <div class="side-transition flex flex-col">
+      <router-outlet name="side" />
+    </div>
   </aside>
 </div>
