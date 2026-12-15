@@ -16,6 +16,8 @@ export const IceStatEntry = Schema.Struct({
   remoteCandidateId: Schema.optional(Schema.String),
   /** ICE candidate kind, such as `host`, `srflx`, or `relay`. */
   candidateType: Schema.optional(Schema.String),
+  /** Round-trip time of this candidate pair, in seconds. */
+  currentRoundTripTime: Schema.optional(Schema.Number),
 });
 
 /** The stat fields the route and link stats read. */

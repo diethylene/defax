@@ -42,6 +42,7 @@ import {
   startCheck$,
 } from './store/connectivity/connectivity.effects';
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
+import { linkStats$ } from './store/transfer-metrics/transfer-metrics.effects';
 import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
 
 export const appConfig: ApplicationConfig = {
@@ -58,6 +59,7 @@ export const appConfig: ApplicationConfig = {
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
       { startCheck$, recheck$, liveRoute$, measureSignaling$ },
+      { linkStats$ },
     ),
     provideRouter(
       routes,
