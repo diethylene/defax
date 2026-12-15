@@ -56,15 +56,22 @@ import { linkStats$ } from './store/transfer-metrics/transfer-metrics.effects';
 import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
 
 /**
- * Builds the URL path a route snapshot points at.
- * @param snapshot Snapshot whose route chain is read.
- * @returns Leading-slash path joined from the snapshot's URL segments.
+ * Collects the URL segment paths along a snapshot's first-child chain.
+ * @param snapshot Snapshot to walk.
+ * @returns Segment paths from the snapshot down to its leaf.
+ */
+const leafSegments = (snapshot: ActivatedRouteSnapshot): readonly string[] => [
+  ...snapshot.url.map((segment) => segment.path),
+  ...(snapshot.firstChild ? leafSegments(snapshot.firstChild) : []),
+];
+
+/**
+ * Builds the URL path a route snapshot subtree points at.
+ * @param snapshot Root snapshot whose first-child chain is read.
+ * @returns Leading-slash path joined from the segments along that chain.
  */
 const snapshotPath = (snapshot: ActivatedRouteSnapshot): string =>
-  `/${snapshot.pathFromRoot
-    .flatMap((route) => route.url)
-    .map((segment) => segment.path)
-    .join('/')}`;
+  `/${leafSegments(snapshot).join('/')}`;
 
 export const appConfig: ApplicationConfig = {
   providers: [
