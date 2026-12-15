@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import {
-  type ActivatedRouteSnapshot,
   PreloadAllModules,
   provideRouter,
   withPreloading,
@@ -25,8 +24,7 @@ import { BroadcastChannelTransport } from './core/services/broadcast-channel-tra
 import { ServerTransport } from './core/services/server-transport.service';
 import { SignalTransport } from './core/services/signal-transport.service';
 import { WEB_SOCKET_CONSTRUCTOR } from './core/services/web-socket-constructor.token';
-import { flowFromUrl } from './core/utils/flow-from-url.util';
-import { navDirection } from './core/utils/navigation-direction.util';
+import { flowOfSnapshot, navDirection } from './core/utils/navigation-direction.util';
 import { readAppliedMode } from './core/utils/theme-preference.util';
 import { provideMaskedUrls } from './shared/services/masking-location-strategy.service';
 import { ApplicationConfigActions } from './store/application-config/application-config.actions';
@@ -54,24 +52,6 @@ import {
 import { sessionLogFeature } from './store/session-log/session-log.reducer';
 import { linkStats$ } from './store/transfer-metrics/transfer-metrics.effects';
 import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
-
-/**
- * Collects the URL segment paths along a snapshot's first-child chain.
- * @param snapshot Snapshot to walk.
- * @returns Segment paths from the snapshot down to its leaf.
- */
-const leafSegments = (snapshot: ActivatedRouteSnapshot): readonly string[] => [
-  ...snapshot.url.map((segment) => segment.path),
-  ...(snapshot.firstChild ? leafSegments(snapshot.firstChild) : []),
-];
-
-/**
- * Builds the URL path a route snapshot subtree points at.
- * @param snapshot Root snapshot whose first-child chain is read.
- * @returns Leading-slash path joined from the segments along that chain.
- */
-const snapshotPath = (snapshot: ActivatedRouteSnapshot): string =>
-  `/${leafSegments(snapshot).join('/')}`;
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -106,10 +86,7 @@ export const appConfig: ApplicationConfig = {
           const document = inject(DOCUMENT);
           const root = document.documentElement;
           root.setAttribute('data-nav-direction', navDirection(from, to));
-          root.toggleAttribute(
-            'data-flow-switch',
-            flowFromUrl(snapshotPath(from)) !== flowFromUrl(snapshotPath(to)),
-          );
+          root.toggleAttribute('data-flow-switch', flowOfSnapshot(from) !== flowOfSnapshot(to));
           const clearAttributes = (): void => {
             root.removeAttribute('data-nav-direction');
             root.removeAttribute('data-flow-switch');
