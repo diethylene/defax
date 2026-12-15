@@ -248,6 +248,10 @@
     animation: 250ms ease-out both page-slide-in;
   }
 
+  :root[data-flow-switch]::view-transition-group(side) {
+    animation: none;
+  }
+
   :root[data-flow-switch]::view-transition-old(side) {
     animation: 200ms ease-out both side-slide-out;
   }
