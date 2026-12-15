@@ -36,7 +36,7 @@ import type { ReceiveCode } from '../utils/passcode.util';
 import { generatePassword } from '../utils/password.util';
 import { signalAad } from '../utils/signal-aad.util';
 import type { SignalMessage } from '../utils/signal-message.util';
-import { HandshakeService } from './handshake.service';
+import { ObservedHandshakeService } from './observed-handshake.service';
 import { SignalTransport } from './signal-transport.service';
 
 /** Sealed message carrying one kind of signalling payload. */
@@ -60,7 +60,7 @@ export class SignalingService {
   /** Transport carrying the raw signalling messages. */
   private readonly transport = inject(SignalTransport);
   /** Handshake producing the shared signalling key. */
-  private readonly handshake = inject(HandshakeService);
+  private readonly handshake = inject(ObservedHandshakeService);
   /** Emits when the connection closes. */
   private readonly close$ = new Subject<void>();
   /** Emits the disconnect notices received from the peer. */
