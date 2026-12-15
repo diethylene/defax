@@ -9,19 +9,21 @@ import { selectSendStepper } from '@web/store/send/send.selectors';
   imports: [StepperComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-col gap-6">
-      <app-stepper
-        class="hidden sm:block"
-        [steps]="stepper().steps"
-        [current]="stepper().current"
-        variant="circles"
-      />
-      <app-stepper
-        class="sm:hidden"
-        [steps]="stepper().steps"
-        [current]="stepper().current"
-        variant="bar"
-      />
+    <div class="flex flex-col gap-5 sm:gap-6">
+      <div class="hidden sm:block">
+        <app-stepper
+          [steps]="stepper().steps"
+          [current]="stepper().current"
+          variant="circles"
+        />
+      </div>
+      <div class="sm:hidden">
+        <app-stepper
+          [steps]="stepper().steps"
+          [current]="stepper().current"
+          variant="bar"
+        />
+      </div>
       <p>send works</p>
     </div>
   `,
