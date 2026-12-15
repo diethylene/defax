@@ -1,17 +1,24 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
-import { createSelector } from '@ngrx/store';
+import { createSelector, type MemoizedSelector } from '@ngrx/store';
 import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
+import type { LinkStats } from '@web/core/interfaces/link-stats.interface';
 import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
 import type { ProgressTransfer } from '@web/core/interfaces/progress-transfer.interface';
+import type { SessionColumnView } from '@web/core/interfaces/session-column-view.interface';
 import type { StepperView } from '@web/core/interfaces/stepper-view.interface';
+import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
+import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import { transferMetricsFeature } from '@web/store/transfer-metrics/transfer-metrics.reducer';
+import { selectLinkStats } from '@web/store/transfer-metrics/transfer-metrics.selectors';
 import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
+import type { CodeFieldValidity } from './code-entry.type';
 import { receiveFeature } from './receive.reducer';
 import type { ReceivePhase } from './receive-phase.type';
 import { phaseForStatus } from './receive-phase.util';
@@ -213,3 +220,157 @@ export const selectReceiveStepper = createSelector(
     current: RECEIVE_STEP_BY_PHASE[phaseForStatus(status)],
   }),
 );
+
+/** Label and tone shown in the session card for each receive status. */
+const RECEIVE_STATE_VIEW = {
+  Idle: { value: 'Entering Code' },
+  Connecting: { value: 'Pairing' },
+  Confirming: { value: 'Awaiting You', tone: 'warning' },
+  Transferring: { value: 'Streaming' },
+  Verifying: { value: 'Verifying' },
+  Done: { value: 'Closed' },
+  Failed: { value: 'Failed', tone: 'destructive' },
+} as const satisfies Record<ReceiveStatus['_tag'], Pick<KeyValueItem, 'value' | 'tone'>>;
+
+/** Value and decoration shown for each code field validity. */
+const CODE_FIELD_VIEW = {
+  empty: { value: '--' },
+  valid: { value: 'Valid', check: true },
+  incomplete: { value: 'Incomplete', tone: 'warning' },
+  invalid: { value: 'Invalid', tone: 'destructive' },
+} as const satisfies Record<CodeFieldValidity, Pick<KeyValueItem, 'value' | 'tone' | 'check'>>;
+
+/** Pairing value and decoration shown for each receive status. */
+const RECEIVE_PAIRING_VIEW = {
+  Idle: { value: '--' },
+  Connecting: { value: 'In Progress', tone: 'warning' },
+  Confirming: { value: 'Verified', check: true },
+  Transferring: { value: 'Verified', check: true },
+  Verifying: { value: 'Verified', check: true },
+  Done: { value: 'Verified', check: true },
+  Failed: { value: '--' },
+} as const satisfies Record<ReceiveStatus['_tag'], Pick<KeyValueItem, 'value' | 'tone' | 'check'>>;
+
+/** Badge visibility for each receive status. */
+const RECEIVE_COLUMN_FLAGS = {
+  Idle: { live: false, preflight: true },
+  Connecting: { live: true, preflight: false },
+  Confirming: { live: true, preflight: false },
+  Transferring: { live: true, preflight: false },
+  Verifying: { live: true, preflight: false },
+  Done: { live: false, preflight: false },
+  Failed: { live: false, preflight: false },
+} satisfies Record<ReceiveStatus['_tag'], { readonly live: boolean; readonly preflight: boolean }>;
+
+/** Display label for each transfer route. */
+const ROUTE_LABEL = {
+  direct: 'Direct',
+  relay: 'Relay',
+} satisfies Record<TransferRoute, string>;
+
+/**
+ * Reads the peer text for a receive status.
+ * @param status Current receive status.
+ * @returns Browser and OS when the peer is known, else `--`.
+ */
+const peerValue = (status: ReceiveStatus): string =>
+  Match.value(status).pipe(
+    Match.tag(
+      'Confirming',
+      'Transferring',
+      'Verifying',
+      'Done',
+      ({ peerIdentity }): string => `${peerIdentity.browser} on ${peerIdentity.os}`,
+    ),
+    Match.orElse(() => '--'),
+  );
+
+/**
+ * Reads the route carried by a receive status.
+ * @param status Current receive status.
+ * @returns Route while a transfer runs or verifies, else undefined.
+ */
+const routeOf = (status: ReceiveStatus): TransferRoute | undefined =>
+  Match.value(status).pipe(
+    Match.tag(
+      'Transferring',
+      'Verifying',
+      ({ progress }): TransferRoute | undefined => progress.route,
+    ),
+    Match.orElse((): TransferRoute | undefined => undefined),
+  );
+
+/**
+ * Reads the route text for a receive status.
+ * @param status Current receive status.
+ * @returns Route label once known, else `--`.
+ */
+const routeValue = (status: ReceiveStatus): string =>
+  Option.match(Option.fromUndefinedOr(routeOf(status)), {
+    onNone: () => '--',
+    onSome: (route): string => ROUTE_LABEL[route],
+  });
+
+/**
+ * Reads link stats while a receive is moving or verifying.
+ * @param status Current receive status.
+ * @param link Latest link sample, or undefined when none arrived.
+ * @returns Link stats for the live receive phases, else undefined.
+ */
+const liveLinkOf = (status: ReceiveStatus, link: LinkStats | undefined): LinkStats | undefined =>
+  Match.value(status).pipe(
+    Match.tag('Transferring', 'Verifying', () => link),
+    Match.orElse((): LinkStats | undefined => undefined),
+  );
+
+/**
+ * Formats the round-trip time of a link sample.
+ * @param link Link sample for the live receive, or undefined.
+ * @returns Round-trip time in milliseconds, else `--`.
+ */
+const rttValue = (link: LinkStats | undefined): string =>
+  Option.match(Option.fromUndefinedOr(link), {
+    onNone: () => '--',
+    onSome: ({ rttMs }): string =>
+      Option.match(Option.fromUndefinedOr(rttMs), {
+        onNone: () => '--',
+        onSome: (ms): string => `${Math.round(ms)} ms`,
+      }),
+  });
+
+/**
+ * Formats the buffered bytes of a link sample.
+ * @param link Link sample for the live receive, or undefined.
+ * @returns Formatted buffer size, else `--`.
+ */
+const bufferedValue = (link: LinkStats | undefined): string =>
+  Option.match(Option.fromUndefinedOr(link), {
+    onNone: () => '--',
+    onSome: ({ bufferedBytes }): string => formatFileSize(bufferedBytes),
+  });
+
+/** Rows and flags the receive side column shows. */
+export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnView> =
+  createSelector(
+    receiveFeature.selectStatus,
+    receiveFeature.selectCodeEntry,
+    selectLinkStats,
+    (status, codeEntry, link): SessionColumnView => {
+      const liveLink = liveLinkOf(status, link);
+      return {
+        rows: [
+          { label: 'State', ...RECEIVE_STATE_VIEW[status._tag] },
+          { label: 'Role', value: 'Receiver' },
+          { label: 'PIN', ...CODE_FIELD_VIEW[codeEntry.pin] },
+          { label: 'Word 1', ...CODE_FIELD_VIEW[codeEntry.word1] },
+          { label: 'Word 2', ...CODE_FIELD_VIEW[codeEntry.word2] },
+          { label: 'Peer', value: peerValue(status) },
+          { label: 'Pairing', ...RECEIVE_PAIRING_VIEW[status._tag] },
+          { label: 'Route', value: routeValue(status) },
+          { label: 'RTT', value: rttValue(liveLink) },
+          { label: 'Buffered', value: bufferedValue(liveLink) },
+        ],
+        ...RECEIVE_COLUMN_FLAGS[status._tag],
+      };
+    },
+  );
