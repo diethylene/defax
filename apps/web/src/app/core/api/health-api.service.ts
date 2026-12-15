@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Health } from '@contract/health/health.model';
 import { apiEnvelopeOf } from '@contract/http/api-envelope.model';
@@ -7,6 +7,7 @@ import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import { catchError, map, type Observable, of, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { httpErrorBody } from '../../shared/utils/http-error-body.util';
 import {
   type HealthApiError,
   HealthRequestFailed,
@@ -15,14 +16,6 @@ import {
 
 /** Envelope the health endpoint returns on success. */
 const HealthEnvelope = apiEnvelopeOf(Health);
-
-/**
- * Reads the response body of a failure; undefined when there was no HTTP response.
- * @param error The failure.
- * @returns The raw error body.
- */
-const bodyOf = (error: unknown): unknown =>
-  error instanceof HttpErrorResponse ? error.error : undefined;
 
 /**
  * Decodes a successful body into the health report.
@@ -43,7 +36,7 @@ const decodeHealth = (body: unknown): Result.Result<Health, HealthApiError> =>
  */
 const decodeFailure = (error: unknown): Result.Result<never, HealthApiError> =>
   pipe(
-    Schema.decodeUnknownResult(HealthWireError)(bodyOf(error)),
+    Schema.decodeUnknownResult(HealthWireError)(httpErrorBody(error)),
     Result.match({
       onSuccess: (problem) => Result.fail(problem),
       onFailure: () => Result.fail(new HealthRequestFailed({ cause: error })),
