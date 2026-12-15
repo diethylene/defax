@@ -22,6 +22,7 @@ import { TurnCredentialApiService } from '../api/turn-credential-api.service';
 import { DATA_CHANNEL_LABEL } from '../constants/data-channel-label.constant';
 import type { IceHandle, RtcChannel } from '../interfaces/rtc-channel.interface';
 import { DataChannelService } from './data-channel.service';
+import { LinkStatsService } from './link-stats.service';
 import { SignalingService } from './signaling.service';
 
 /**
@@ -44,6 +45,8 @@ export class WebRtcService {
   private readonly channels = inject(DataChannelService);
   /** Client minting the ICE servers the peer connection gathers candidates from. */
   private readonly turnCredentials = inject(TurnCredentialApiService);
+  /** Samples link stats while a channel is open. */
+  private readonly linkStats = inject(LinkStatsService);
 
   /**
    * Opens the sender's data channel.
@@ -232,7 +235,10 @@ export class WebRtcService {
         channel.removeEventListener('error', onError);
         channel.removeEventListener('close', onClose);
       };
-    }).pipe(map(() => this.channels.wrap(channel, peer)));
+    }).pipe(
+      tap(() => this.linkStats.attach(channel, peer)),
+      map(() => this.channels.wrap(channel, peer)),
+    );
   }
 
   /**

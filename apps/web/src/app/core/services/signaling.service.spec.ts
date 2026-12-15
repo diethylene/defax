@@ -6,7 +6,8 @@ import type { ReceiveCode } from '@web/core/utils/passcode.util';
 import { firstValueFrom, timeout } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
-import { HandshakeService } from './handshake.service';
+import { HandshakeEventsService } from './handshake-events.service';
+import { ObservedHandshakeService } from './observed-handshake.service';
 import { SignalTransport } from './signal-transport.service';
 import { SignalingService } from './signaling.service';
 
@@ -36,7 +37,8 @@ const createSignaling = (transport: SignalTransport): SignalingService => {
   return Injector.create({
     providers: [
       { provide: SignalTransport, useValue: transport },
-      { provide: HandshakeService, useClass: HandshakeService },
+      { provide: ObservedHandshakeService, useClass: ObservedHandshakeService },
+      { provide: HandshakeEventsService, useClass: HandshakeEventsService },
       { provide: SignalingService, useClass: SignalingService },
     ],
   }).get(SignalingService);

@@ -9,6 +9,11 @@ export const TransferMetricsActions = createActionGroup({
       readonly total: number;
       readonly at: number;
     }>(),
+    'Link Sampled': props<{
+      readonly rttMs: number | undefined;
+      readonly bufferedBytes: number;
+      readonly at: number;
+    }>(),
     Reset: emptyProps(),
   },
 });

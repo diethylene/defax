@@ -7,14 +7,7 @@ import { d3Curve } from '@tanstack/charts/d3/shape';
 import { decorative } from '@tanstack/charts/mark/decorative';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { curveMonotoneX } from 'd3-shape';
-
-/** One sparkline sample positioned by its sequence index. */
-interface SparkSample {
-  /** Zero-based sample index. */
-  readonly index: number;
-  /** Sample value. */
-  readonly value: number;
-}
+import type { SparkSample } from './spark-sample.interface';
 
 /** Sparkline height in pixels. */
 const HEIGHT = 48;

@@ -28,3 +28,6 @@ export const selectNeedsRelay = createSelector(
   connectivityFeature.selectReadiness,
   (readiness): boolean => readiness._tag === 'RelayRequired',
 );
+
+/** Latest signaling latency measurement. */
+export const selectSignalingLatency = connectivityFeature.selectSignaling;

@@ -8,6 +8,8 @@ export const ConnectivityActions = createActionGroup({
   events: {
     Check: emptyProps(),
     'Check Succeeded': props<{ readonly readiness: Readiness; readonly checkedAt: number }>(),
+    'Signaling Measured': props<{ readonly latencyMs: number; readonly measuredAt: number }>(),
+    'Signaling Unreachable': props<{ readonly measuredAt: number }>(),
     'Route Changed': props<{ readonly route: TransferRoute }>(),
     'Route Cleared': emptyProps(),
   },

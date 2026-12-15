@@ -35,8 +35,21 @@ import {
 } from './store/application-config/application-config.effects';
 import { applicationConfigFeature } from './store/application-config/application-config.reducer';
 import { ConnectivityActions } from './store/connectivity/connectivity.actions';
-import { liveRoute$, recheck$, startCheck$ } from './store/connectivity/connectivity.effects';
+import {
+  liveRoute$,
+  measureSignaling$,
+  recheck$,
+  startCheck$,
+} from './store/connectivity/connectivity.effects';
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
+import {
+  logKeysDerived$,
+  logReceiveActions$,
+  logSendActions$,
+  logSignalMessages$,
+} from './store/session-log/session-log.effects';
+import { sessionLogFeature } from './store/session-log/session-log.reducer';
+import { linkStats$ } from './store/transfer-metrics/transfer-metrics.effects';
 import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
 
 export const appConfig: ApplicationConfig = {
@@ -48,11 +61,14 @@ export const appConfig: ApplicationConfig = {
       applicationConfig: applicationConfigFeature.reducer,
       connectivity: connectivityFeature.reducer,
       router: routerReducer,
+      sessionLog: sessionLogFeature.reducer,
       transferMetrics: transferMetricsFeature.reducer,
     }),
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
-      { startCheck$, recheck$, liveRoute$ },
+      { startCheck$, recheck$, liveRoute$, measureSignaling$ },
+      { logSendActions$, logReceiveActions$, logSignalMessages$, logKeysDerived$ },
+      { linkStats$ },
     ),
     provideRouter(
       routes,
