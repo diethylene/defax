@@ -1,12 +1,16 @@
 import { inject } from '@angular/core';
 import type { SealedKind } from '@contract/signal/sealed-kind.model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { HandshakeEventsService } from '@web/core/services/handshake-events.service';
 import { SignalTransport } from '@web/core/services/signal-transport.service';
+import type { Flow } from '@web/core/types/flow.type';
 import type { SessionEvent } from '@web/core/types/session-event.type';
+import { flowFromUrl } from '@web/core/utils/flow-from-url.util';
 import type { SignalMessage } from '@web/core/utils/signal-message.util';
+import { selectUrl } from '@web/store/router/router.selectors';
 import * as Match from 'effect/Match';
-import { concatMap, map, timestamp } from 'rxjs';
+import { concatMap, distinctUntilChanged, filter, map, skip, timestamp } from 'rxjs';
 import { ReceiveActions } from '../receive/receive.actions';
 import { SendActions } from '../send/send.actions';
 import { SessionLogActions } from './session-log.actions';
@@ -226,6 +230,26 @@ export const logKeysDerived$ = createEffect(
       map(({ timestamp: at }) =>
         SessionLogActions.recorded({ event: { _tag: 'KeysDerived' }, at }),
       ),
+    ),
+  { functional: true },
+);
+
+/**
+ * Tells whether a URL names a send or receive flow.
+ * @param flow Flow read from the URL, or undefined outside send and receive.
+ * @returns Whether the URL names a flow.
+ */
+const isFlow = (flow: Flow | undefined): flow is Flow => flow !== undefined;
+
+/** Clears the session log whenever the flow switches between send and receive. */
+export const clearLogOnFlowSwitch$ = createEffect(
+  (store = inject(Store)) =>
+    store.select(selectUrl).pipe(
+      map((url) => flowFromUrl(url)),
+      filter(isFlow),
+      distinctUntilChanged(),
+      skip(1),
+      map(() => SessionLogActions.cleared()),
     ),
   { functional: true },
 );

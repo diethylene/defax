@@ -43,6 +43,7 @@ import {
 } from './store/connectivity/connectivity.effects';
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
 import {
+  clearLogOnFlowSwitch$,
   logKeysDerived$,
   logReceiveActions$,
   logSendActions$,
@@ -67,7 +68,13 @@ export const appConfig: ApplicationConfig = {
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
       { startCheck$, recheck$, liveRoute$, measureSignaling$ },
-      { logSendActions$, logReceiveActions$, logSignalMessages$, logKeysDerived$ },
+      {
+        logSendActions$,
+        logReceiveActions$,
+        logSignalMessages$,
+        logKeysDerived$,
+        clearLogOnFlowSwitch$,
+      },
       { linkStats$ },
     ),
     provideRouter(

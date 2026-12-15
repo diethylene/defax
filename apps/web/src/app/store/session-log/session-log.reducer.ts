@@ -31,6 +31,10 @@ export const sessionLogFeature = createFeature({
       }),
     ),
     on(
+      SessionLogActions.cleared,
+      (state): SessionLogState => ({ entries: [], nextId: state.nextId }),
+    ),
+    on(
       SendActions.fileSelected,
       ReceiveActions.codeEntered,
       (state): SessionLogState => ({ entries: [], nextId: state.nextId }),
