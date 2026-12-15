@@ -36,6 +36,7 @@ describe('connectivityFeature.reducer', () => {
         readiness: { _tag: 'Checking' },
         liveRoute: undefined,
         checkedAt: undefined,
+        signaling: { _tag: 'Measuring' },
       });
     });
 

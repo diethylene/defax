@@ -35,7 +35,12 @@ import {
 } from './store/application-config/application-config.effects';
 import { applicationConfigFeature } from './store/application-config/application-config.reducer';
 import { ConnectivityActions } from './store/connectivity/connectivity.actions';
-import { liveRoute$, recheck$, startCheck$ } from './store/connectivity/connectivity.effects';
+import {
+  liveRoute$,
+  measureSignaling$,
+  recheck$,
+  startCheck$,
+} from './store/connectivity/connectivity.effects';
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
 import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
 
@@ -52,7 +57,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
-      { startCheck$, recheck$, liveRoute$ },
+      { startCheck$, recheck$, liveRoute$, measureSignaling$ },
     ),
     provideRouter(
       routes,
