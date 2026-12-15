@@ -4,6 +4,7 @@ import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { SignalLoss } from '@web/core/types/signal-loss.type';
 import type { ReceiveCode } from '@web/core/utils/passcode.util';
+import type { CodeEntry, CodeFieldValidity } from './code-entry.type';
 import type { ReceiveErrorTag } from './receive-transitions';
 
 /** Everything that can happen to the receive slice. */
@@ -11,6 +12,10 @@ export const ReceiveActions = createActionGroup({
   source: 'Receive',
   events: {
     'Code Entered': props<{ readonly code: ReceiveCode }>(),
+    'Code Field Checked': props<{
+      readonly field: keyof CodeEntry;
+      readonly validity: CodeFieldValidity;
+    }>(),
     'Sas Computed': props<{
       readonly sas: string;
       readonly peerIdentity: Identity;
