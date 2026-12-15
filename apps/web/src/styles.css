@@ -117,6 +117,14 @@
   view-transition-name: none;
 }
 
+.side-transition {
+  view-transition-name: side;
+}
+
+:root[data-theme-transition] .side-transition {
+  view-transition-name: none;
+}
+
 :root {
   --page-slide-out-x: -100%;
   --page-slide-in-x: 100%;
@@ -157,6 +165,75 @@
   }
 }
 
+@keyframes side-slide-out {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes side-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.side-section {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.side-section-enter {
+  animation: side-section-enter 200ms ease-out both;
+}
+
+.side-section-leave {
+  animation: side-section-leave 200ms ease-out both;
+}
+
+@keyframes side-section-enter {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateX(16px);
+    margin-top: -1rem;
+  }
+
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: none;
+    margin-top: 0;
+  }
+}
+
+@keyframes side-section-leave {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: none;
+    margin-top: 0;
+  }
+
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transform: translateX(16px);
+    margin-top: -1rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
@@ -169,6 +246,14 @@
 
   :root[data-nav-direction]::view-transition-new(page) {
     animation: 250ms ease-out both page-slide-in;
+  }
+
+  :root[data-flow-switch]::view-transition-old(side) {
+    animation: 200ms ease-out both side-slide-out;
+  }
+
+  :root[data-flow-switch]::view-transition-new(side) {
+    animation: 200ms ease-out both side-slide-in;
   }
 
   :root[data-theme-transition]::view-transition-old(root) {
@@ -185,7 +270,14 @@
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-old(page),
-  ::view-transition-new(page) {
+  ::view-transition-new(page),
+  ::view-transition-old(side),
+  ::view-transition-new(side) {
     animation: none;
+  }
+
+  .side-section-enter,
+  .side-section-leave {
+    animation-duration: 1ms;
   }
 }

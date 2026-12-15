@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import {
+  type ActivatedRouteSnapshot,
   PreloadAllModules,
   provideRouter,
   withPreloading,
@@ -24,6 +25,7 @@ import { BroadcastChannelTransport } from './core/services/broadcast-channel-tra
 import { ServerTransport } from './core/services/server-transport.service';
 import { SignalTransport } from './core/services/signal-transport.service';
 import { WEB_SOCKET_CONSTRUCTOR } from './core/services/web-socket-constructor.token';
+import { flowFromUrl } from './core/utils/flow-from-url.util';
 import { navDirection } from './core/utils/navigation-direction.util';
 import { readAppliedMode } from './core/utils/theme-preference.util';
 import { provideMaskedUrls } from './shared/services/masking-location-strategy.service';
@@ -52,6 +54,17 @@ import {
 import { sessionLogFeature } from './store/session-log/session-log.reducer';
 import { linkStats$ } from './store/transfer-metrics/transfer-metrics.effects';
 import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
+
+/**
+ * Builds the URL path a route snapshot points at.
+ * @param snapshot Snapshot whose route chain is read.
+ * @returns Leading-slash path joined from the snapshot's URL segments.
+ */
+const snapshotPath = (snapshot: ActivatedRouteSnapshot): string =>
+  `/${snapshot.pathFromRoot
+    .flatMap((route) => route.url)
+    .map((segment) => segment.path)
+    .join('/')}`;
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -86,8 +99,14 @@ export const appConfig: ApplicationConfig = {
           const document = inject(DOCUMENT);
           const root = document.documentElement;
           root.setAttribute('data-nav-direction', navDirection(from, to));
-          const clearDirection = (): void => root.removeAttribute('data-nav-direction');
-          void transition.finished.then(clearDirection, clearDirection);
+          if (flowFromUrl(snapshotPath(from)) !== flowFromUrl(snapshotPath(to))) {
+            root.setAttribute('data-flow-switch', '');
+          }
+          const clearAttributes = (): void => {
+            root.removeAttribute('data-nav-direction');
+            root.removeAttribute('data-flow-switch');
+          };
+          void transition.finished.then(clearAttributes, clearAttributes);
         },
       }),
     ),
