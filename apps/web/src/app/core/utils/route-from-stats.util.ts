@@ -2,11 +2,9 @@ import { pipe } from 'effect/Function';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import type { TransferRoute } from '../interfaces/transfer.interface';
-import { IceStatEntry } from '../models/ice-stat-entry.model';
+import type { IceStatEntry } from '../models/ice-stat-entry.model';
+import { IceStats } from '../models/ice-stats.model';
 import { chosenPair } from './chosen-pair.util';
-
-/** Decoder for a whole stats snapshot. */
-const IceStats = Schema.Array(IceStatEntry);
 
 /**
  * Reads each candidate's type by its stats id.

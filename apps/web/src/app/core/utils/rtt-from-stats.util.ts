@@ -2,11 +2,8 @@ import { pipe } from 'effect/Function';
 import * as Option from 'effect/Option';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
-import { IceStatEntry } from '../models/ice-stat-entry.model';
+import { IceStats } from '../models/ice-stats.model';
 import { chosenPair } from './chosen-pair.util';
-
-/** Decoder for a whole stats snapshot. */
-const IceStats = Schema.Array(IceStatEntry);
 
 /**
  * Reads the chosen pair's round-trip time from a WebRTC stats snapshot.
