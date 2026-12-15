@@ -1,0 +1,14 @@
+<div class="mx-auto flex w-full max-w-6xl flex-wrap gap-6 px-6 py-6">
+  <main class="min-w-0 flex-[999_1_560px]">
+    <hlm-tabs [tab]="flow()" activationMode="manual" (tabActivated)="onTabActivated($event)">
+      <hlm-tabs-list class="w-full! sm:w-fit!">
+        <button hlmTabsTrigger="send" type="button">Send</button>
+        <button hlmTabsTrigger="receive" type="button">Receive</button>
+      </hlm-tabs-list>
+    </hlm-tabs>
+    <router-outlet />
+  </main>
+  <aside class="flex-[1_1_300px]">
+    <p>frame works</p>
+  </aside>
+</div>

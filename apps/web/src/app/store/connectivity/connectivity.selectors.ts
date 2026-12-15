@@ -1,6 +1,8 @@
 import { createSelector } from '@ngrx/store';
+import type { SignalingBadgeView } from '@web/core/interfaces/signaling-badge-view.interface';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import { pipe } from 'effect/Function';
+import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import { connectivityFeature } from './connectivity.reducer';
 import type { ConnectivityStatus } from './connectivity-status.type';
@@ -31,3 +33,36 @@ export const selectNeedsRelay = createSelector(
 
 /** Latest signaling latency measurement. */
 export const selectSignalingLatency = connectivityFeature.selectSignaling;
+
+/** Header badge view derived from the latest signaling latency measurement. */
+export const selectSignalingBadge = createSelector(
+  selectSignalingLatency,
+  (latency): SignalingBadgeView =>
+    Match.value(latency).pipe(
+      Match.when(
+        { _tag: 'Measuring' },
+        (): SignalingBadgeView => ({
+          tone: 'muted',
+          pulse: true,
+          label: 'Signaling -- ms',
+        }),
+      ),
+      Match.when(
+        { _tag: 'Measured' },
+        ({ latencyMs }): SignalingBadgeView => ({
+          tone: 'success',
+          pulse: false,
+          label: `Signaling ${Math.round(latencyMs)} ms`,
+        }),
+      ),
+      Match.when(
+        { _tag: 'Unreachable' },
+        (): SignalingBadgeView => ({
+          tone: 'destructive',
+          pulse: false,
+          label: 'Signaling Offline',
+        }),
+      ),
+      Match.exhaustive,
+    ),
+);

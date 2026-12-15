@@ -3,6 +3,7 @@ import { createSelector } from '@ngrx/store';
 import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
 import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
 import type { ProgressTransfer } from '@web/core/interfaces/progress-transfer.interface';
+import type { StepperView } from '@web/core/interfaces/stepper-view.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
@@ -12,6 +13,8 @@ import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import { receiveFeature } from './receive.reducer';
+import type { ReceivePhase } from './receive-phase.type';
+import { phaseForStatus } from './receive-phase.util';
 import {
   type ActiveReceive,
   activeOf,
@@ -186,4 +189,27 @@ export const selectReceiveSummary = createSelector(
 export const selectReceiveConnecting = createSelector(
   receiveFeature.selectStatus,
   (status): boolean => status._tag === 'Connecting',
+);
+
+/** Step labels of the receive flow. */
+const RECEIVE_STEPS = ['Code', 'Pair', 'Verify', 'Transfer', 'Done'] as const;
+
+/** One-based step shown for each receive phase. */
+const RECEIVE_STEP_BY_PHASE = {
+  idle: 1,
+  connecting: 2,
+  confirming: 3,
+  transferring: 4,
+  verifying: 4,
+  done: RECEIVE_STEPS.length + 1,
+  failed: 1,
+} satisfies Record<ReceivePhase, number>;
+
+/** Labels and position of the receive flow stepper. */
+export const selectReceiveStepper = createSelector(
+  receiveFeature.selectStatus,
+  (status): StepperView => ({
+    steps: RECEIVE_STEPS,
+    current: RECEIVE_STEP_BY_PHASE[phaseForStatus(status)],
+  }),
 );

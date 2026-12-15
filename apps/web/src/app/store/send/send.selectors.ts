@@ -5,6 +5,7 @@ import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
 import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
 import type { ProgressTransfer } from '@web/core/interfaces/progress-transfer.interface';
 import type { SendCodeView } from '@web/core/interfaces/send-code-view.interface';
+import type { StepperView } from '@web/core/interfaces/stepper-view.interface';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
@@ -36,6 +37,26 @@ export const phaseForStatus = {
 export const selectSendPhase = createSelector(
   selectSendStatus,
   (status) => phaseForStatus[status._tag],
+);
+
+/** Step labels of the send flow. */
+const SEND_STEPS = ['File', 'Code', 'Verify', 'Transfer', 'Done'] as const;
+
+/** One-based step shown for each send phase. */
+const SEND_STEP_BY_PHASE = {
+  idle: 1,
+  awaitingPeer: 2,
+  sasConfirm: 3,
+  transferring: 4,
+  verifying: 4,
+  done: SEND_STEPS.length + 1,
+  failed: 1,
+} satisfies Record<SendPhase, number>;
+
+/** Labels and position of the send flow stepper. */
+export const selectSendStepper = createSelector(
+  selectSendPhase,
+  (phase): StepperView => ({ steps: SEND_STEPS, current: SEND_STEP_BY_PHASE[phase] }),
 );
 
 /** Copy for every reason a send can stop. */
