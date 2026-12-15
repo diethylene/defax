@@ -3,8 +3,10 @@ import { HLM_CHART_THEME, HlmChartImports, hlmChartTooltip } from '@spartan-ng/h
 import type { ChartOptions } from '@tanstack/angular-charts';
 import { areaY, defineChart, lineY } from '@tanstack/charts';
 import { crosshair } from '@tanstack/charts/crosshair';
+import { d3Curve } from '@tanstack/charts/d3/shape';
 import { decorative } from '@tanstack/charts/mark/decorative';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
+import { curveMonotoneX } from 'd3-shape';
 
 /** One sparkline sample positioned by its sequence index. */
 interface SparkSample {
@@ -16,6 +18,9 @@ interface SparkSample {
 
 /** Sparkline height in pixels. */
 const HEIGHT = 48;
+
+/** Monotone curve that smooths straight segments without overshooting samples. */
+const CURVE = d3Curve(curveMonotoneX);
 
 /** Tooltip classes keeping numeric values monospaced and tabular. */
 const TOOLTIP_CLASSES =
@@ -62,6 +67,7 @@ export class SparklineComponent {
                 x: 'index',
                 y: 'value',
                 y1: baseline,
+                curve: CURVE,
                 fill: 'var(--chart-1)',
                 fillOpacity: 0.18,
               }),
@@ -69,6 +75,7 @@ export class SparklineComponent {
             lineY(rows, {
               x: 'index',
               y: 'value',
+              curve: CURVE,
               stroke: 'var(--primary)',
               strokeWidth: 1.5,
             }),
