@@ -1,5 +1,6 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import { createSelector, type MemoizedSelector } from '@ngrx/store';
+import { UNSET_VALUE } from '@web/core/constants/unset-value.constant';
 import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
 import type { LinkStats } from '@web/core/interfaces/link-stats.interface';
 import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
@@ -10,9 +11,10 @@ import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
+import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
+import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
-import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import { transferMetricsFeature } from '@web/store/transfer-metrics/transfer-metrics.reducer';
 import { selectLinkStats } from '@web/store/transfer-metrics/transfer-metrics.selectors';
 import { pipe } from 'effect/Function';
@@ -234,7 +236,7 @@ const RECEIVE_STATE_VIEW = {
 
 /** Value and decoration shown for each code field validity. */
 const CODE_FIELD_VIEW = {
-  empty: { value: '--' },
+  empty: { value: UNSET_VALUE },
   valid: { value: 'Valid', check: true },
   incomplete: { value: 'Incomplete', tone: 'warning' },
   invalid: { value: 'Invalid', tone: 'destructive' },
@@ -242,13 +244,13 @@ const CODE_FIELD_VIEW = {
 
 /** Pairing value and decoration shown for each receive status. */
 const RECEIVE_PAIRING_VIEW = {
-  Idle: { value: '--' },
+  Idle: { value: UNSET_VALUE },
   Connecting: { value: 'In Progress', tone: 'warning' },
   Confirming: { value: 'Verified', check: true },
   Transferring: { value: 'Verified', check: true },
   Verifying: { value: 'Verified', check: true },
   Done: { value: 'Verified', check: true },
-  Failed: { value: '--' },
+  Failed: { value: UNSET_VALUE },
 } as const satisfies Record<ReceiveStatus['_tag'], Pick<KeyValueItem, 'value' | 'tone' | 'check'>>;
 
 /** Badge visibility for each receive status. */
@@ -261,12 +263,6 @@ const RECEIVE_COLUMN_FLAGS = {
   Done: { live: false, preflight: false },
   Failed: { live: false, preflight: false },
 } satisfies Record<ReceiveStatus['_tag'], { readonly live: boolean; readonly preflight: boolean }>;
-
-/** Display label for each transfer route. */
-const ROUTE_LABEL = {
-  direct: 'Direct',
-  relay: 'Relay',
-} satisfies Record<TransferRoute, string>;
 
 /**
  * Reads the peer text for a receive status.
@@ -282,7 +278,7 @@ const peerValue = (status: ReceiveStatus): string =>
       'Done',
       ({ peerIdentity }): string => `${peerIdentity.browser} on ${peerIdentity.os}`,
     ),
-    Match.orElse(() => '--'),
+    Match.orElse(() => UNSET_VALUE),
   );
 
 /**
@@ -307,8 +303,8 @@ const routeOf = (status: ReceiveStatus): TransferRoute | undefined =>
  */
 const routeValue = (status: ReceiveStatus): string =>
   Option.match(Option.fromUndefinedOr(routeOf(status)), {
-    onNone: () => '--',
-    onSome: (route): string => ROUTE_LABEL[route],
+    onNone: () => UNSET_VALUE,
+    onSome: (route): string => transferRouteLabel[route],
   });
 
 /**
@@ -322,32 +318,6 @@ const liveLinkOf = (status: ReceiveStatus, link: LinkStats | undefined): LinkSta
     Match.tag('Transferring', 'Verifying', () => link),
     Match.orElse((): LinkStats | undefined => undefined),
   );
-
-/**
- * Formats the round-trip time of a link sample.
- * @param link Link sample for the live receive, or undefined.
- * @returns Round-trip time in milliseconds, else `--`.
- */
-const rttValue = (link: LinkStats | undefined): string =>
-  Option.match(Option.fromUndefinedOr(link), {
-    onNone: () => '--',
-    onSome: ({ rttMs }): string =>
-      Option.match(Option.fromUndefinedOr(rttMs), {
-        onNone: () => '--',
-        onSome: (ms): string => `${Math.round(ms)} ms`,
-      }),
-  });
-
-/**
- * Formats the buffered bytes of a link sample.
- * @param link Link sample for the live receive, or undefined.
- * @returns Formatted buffer size, else `--`.
- */
-const bufferedValue = (link: LinkStats | undefined): string =>
-  Option.match(Option.fromUndefinedOr(link), {
-    onNone: () => '--',
-    onSome: ({ bufferedBytes }): string => formatFileSize(bufferedBytes),
-  });
 
 /** Rows and flags the receive side column shows. */
 export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnView> =
@@ -367,8 +337,7 @@ export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnV
           { label: 'Peer', value: peerValue(status) },
           { label: 'Pairing', ...RECEIVE_PAIRING_VIEW[status._tag] },
           { label: 'Route', value: routeValue(status) },
-          { label: 'RTT', value: rttValue(liveLink) },
-          { label: 'Buffered', value: bufferedValue(liveLink) },
+          ...linkStatsRows(liveLink),
         ],
         ...RECEIVE_COLUMN_FLAGS[status._tag],
       };

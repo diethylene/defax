@@ -1,6 +1,7 @@
 import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { createSelector, type MemoizedSelector } from '@ngrx/store';
+import { UNSET_VALUE } from '@web/core/constants/unset-value.constant';
 import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
 import type { LinkStats } from '@web/core/interfaces/link-stats.interface';
 import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
@@ -12,10 +13,11 @@ import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
+import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
+import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
-import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import { transferMetricsFeature } from '../transfer-metrics/transfer-metrics.reducer';
@@ -357,13 +359,13 @@ const SEND_STATE_VIEW = {
 
 /** Code uses shown for each send status. */
 const SEND_CODE_USES = {
-  Idle: '--',
+  Idle: UNSET_VALUE,
   AwaitingPeer: '0 of 1',
   SasConfirm: '1 of 1',
   Transferring: '1 of 1',
   Verifying: '1 of 1',
   Done: '1 of 1',
-  Failed: '--',
+  Failed: UNSET_VALUE,
 } satisfies Record<SendStatus['_tag'], string>;
 
 /** Badge visibility for each send status. */
@@ -377,12 +379,6 @@ const SEND_COLUMN_FLAGS = {
   Failed: { live: false, preflight: false },
 } satisfies Record<SendStatus['_tag'], { readonly live: boolean; readonly preflight: boolean }>;
 
-/** Display label for each transfer route. */
-const ROUTE_LABEL = {
-  direct: 'Direct',
-  relay: 'Relay',
-} satisfies Record<TransferRoute, string>;
-
 /**
  * Reads the peer text for a send status.
  * @param status Current send status.
@@ -390,7 +386,7 @@ const ROUTE_LABEL = {
  */
 const peerValue = (status: SendStatus): string =>
   Option.match(Option.fromUndefinedOr(peerIdentityOf(status)), {
-    onNone: () => '--',
+    onNone: () => UNSET_VALUE,
     onSome: ({ browser, os }): string => `${browser} on ${os}`,
   });
 
@@ -401,8 +397,8 @@ const peerValue = (status: SendStatus): string =>
  */
 const routeValue = (status: SendStatus): string =>
   Option.match(Option.fromUndefinedOr(transferProgressOf(status)), {
-    onNone: () => '--',
-    onSome: ({ route }): string => ROUTE_LABEL[route],
+    onNone: () => UNSET_VALUE,
+    onSome: ({ route }): string => transferRouteLabel[route],
   });
 
 /**
@@ -417,32 +413,6 @@ const liveLinkOf = (status: SendStatus, link: LinkStats | undefined): LinkStats 
     Match.orElse((): LinkStats | undefined => undefined),
   );
 
-/**
- * Formats the round-trip time of a link sample.
- * @param link Link sample for the live transfer, or undefined.
- * @returns Round-trip time in milliseconds, else `--`.
- */
-const rttValue = (link: LinkStats | undefined): string =>
-  Option.match(Option.fromUndefinedOr(link), {
-    onNone: () => '--',
-    onSome: ({ rttMs }): string =>
-      Option.match(Option.fromUndefinedOr(rttMs), {
-        onNone: () => '--',
-        onSome: (ms): string => `${Math.round(ms)} ms`,
-      }),
-  });
-
-/**
- * Formats the buffered bytes of a link sample.
- * @param link Link sample for the live transfer, or undefined.
- * @returns Formatted buffer size, else `--`.
- */
-const bufferedValue = (link: LinkStats | undefined): string =>
-  Option.match(Option.fromUndefinedOr(link), {
-    onNone: () => '--',
-    onSome: ({ bufferedBytes }): string => formatFileSize(bufferedBytes),
-  });
-
 /** Rows and flags the send side column shows. */
 export const selectSendSessionColumn: MemoizedSelector<object, SessionColumnView> = createSelector(
   selectSendStatus,
@@ -456,8 +426,7 @@ export const selectSendSessionColumn: MemoizedSelector<object, SessionColumnView
         { label: 'Code Uses', value: SEND_CODE_USES[status._tag] },
         { label: 'Peer', value: peerValue(status) },
         { label: 'Route', value: routeValue(status) },
-        { label: 'RTT', value: rttValue(liveLink) },
-        { label: 'Buffered', value: bufferedValue(liveLink) },
+        ...linkStatsRows(liveLink),
       ],
       ...SEND_COLUMN_FLAGS[status._tag],
     };
