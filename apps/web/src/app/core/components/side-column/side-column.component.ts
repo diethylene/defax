@@ -16,13 +16,14 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import type { SessionColumnView } from '@web/core/interfaces/session-column-view.interface';
+import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { EventLogComponent } from '@web/shared/components/redesign/event-log/event-log.component';
 import { KeyValueListComponent } from '@web/shared/components/redesign/key-value-list/key-value-list.component';
 import { ToneBadgeComponent } from '@web/shared/components/redesign/tone-badge/tone-badge.component';
 import { selectPreflight } from '@web/store/connectivity/connectivity.selectors';
 import { selectSessionLog } from '@web/store/session-log/session-log.selectors';
 
-/** Shared side column showing the Session, Preflight and Log cards for a flow. */
+/** Shared side column showing the Session, Preflight and Log sections for a flow. */
 @Component({
   selector: 'app-side-column',
   imports: [
@@ -42,8 +43,10 @@ import { selectSessionLog } from '@web/store/session-log/session-log.selectors';
   templateUrl: './side-column.component.html',
 })
 export class SideColumnComponent {
-  /** Flow-specific session rows, live flag and preflight visibility. */
+  /** Flow-specific session rows, status, live flag and preflight visibility. */
   readonly view = input.required<SessionColumnView>();
+  /** Presentation of the column: cards on desktop, flat sections in the drawer. */
+  readonly variant = input<'cards' | 'flat'>('cards');
   /** Global store the preflight and session log are read from. */
   private readonly store = inject(Store);
   /** Whether the column has completed its first render. */
@@ -56,10 +59,8 @@ export class SideColumnComponent {
   protected readonly entries = this.store.selectSignal(selectSessionLog);
   /** Whether the Log card has entries to render. */
   protected readonly hasEntries = computed(() => this.entries().length > 0);
-  /** Tone of the Preflight count badge, success once every row passes. */
-  protected readonly preflightTone = computed(() =>
-    this.preflight().passed === this.preflight().total ? 'success' : 'warning',
-  );
+  /** Tone of the Preflight count badge, from the preflight rows and pass count. */
+  protected readonly preflightBadgeTone = computed(() => preflightTone(this.preflight()));
   /** Label of the Preflight count badge. */
   protected readonly preflightCount = computed(
     () => `${this.preflight().passed} of ${this.preflight().total}`,
