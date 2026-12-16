@@ -65,12 +65,9 @@ const idleVisual = (hasFiles: boolean): DropVisual =>
 /** Visual states that show the idle copy. */
 const IDLE_COPY_VISUALS: ReadonlySet<DropVisual> = new Set(['idle', 'disabled', 'picker-open']);
 
-/** Visual states that show the drag copy. */
-const DRAG_VISUALS: ReadonlySet<DropVisual> = new Set(['drag-valid', 'drag-invalid']);
-
 /** Base classes for the icon box. */
 const ICON_BOX_BASE =
-  'relative mb-2 flex size-10 shrink-0 items-center justify-center transition-[background-color,border-radius,color] duration-200 ease-out motion-reduce:transition-none';
+  'file-drop-icon-box relative mb-2 flex size-10 shrink-0 items-center justify-center transition-[background-color,border-radius,color,opacity] duration-200 ease-out motion-reduce:transition-none';
 
 /** Icon box classes for each visual state. */
 const ICON_BOX_CLASSES_BY_VISUAL = {
@@ -178,8 +175,10 @@ export class FileDropComponent {
   protected readonly iconBoxClasses = computed(() => ICON_BOX_CLASSES_BY_VISUAL[this.visual()]);
   /** Whether the idle copy is showing. */
   protected readonly isIdleCopy = computed(() => IDLE_COPY_VISUALS.has(this.visual()));
-  /** Whether a drag is over the page. */
-  protected readonly isDragging = computed(() => DRAG_VISUALS.has(this.visual()));
+  /** Whether a valid drag is over the page. */
+  protected readonly isValidDrag = computed(() => this.visual() === 'drag-valid');
+  /** Whether an invalid drag is over the page. */
+  protected readonly isInvalidDrag = computed(() => this.visual() === 'drag-invalid');
   /** Whether an accepted file is showing. */
   protected readonly isAccepted = computed(() => this.visual() === 'accepted');
   /** Heading shown during a drag. */

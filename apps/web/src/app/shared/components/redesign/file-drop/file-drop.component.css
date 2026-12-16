@@ -31,10 +31,19 @@
   pointer-events: none;
 }
 
-.file-drop[data-visual="drag-valid"] .file-drop-copy--drag,
 .file-drop[data-visual="drag-invalid"] .file-drop-copy--drag {
   opacity: 1;
   transform: translateY(0);
+}
+
+.file-drop[data-visual="drag-valid"] .file-drop-icon-box {
+  opacity: 0;
+}
+
+.file-drop[data-visual="drag-valid"] .file-drop-actions {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
 }
 
 .file-drop[data-visual="drag-valid"] .file-drop-copy--idle,
@@ -98,42 +107,73 @@
 .file-drop[data-visual="idle"] .file-drop-icon--upload,
 .file-drop[data-visual="disabled"] .file-drop-icon--upload,
 .file-drop[data-visual="picker-open"] .file-drop-icon--upload,
-.file-drop[data-visual="drag-valid"] .file-drop-icon--march,
 .file-drop[data-visual="drag-invalid"] .file-drop-icon--invalid,
 .file-drop[data-visual="accepted"] .file-drop-icon--accepted {
   opacity: 1;
 }
 
-.file-drop-march-stem {
-  opacity: 0.2;
-  animation: file-drop-march 1.2s linear infinite;
+.file-drop-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  pointer-events: none;
 }
 
-.file-drop-march-stem--1 {
+.file-drop-strip-chevrons {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 120px;
+  height: 70%;
+}
+
+@media (min-width: 640px) {
+  .file-drop-strip-chevrons {
+    width: 160px;
+  }
+}
+
+.file-drop-strip-chevron {
+  display: block;
+  width: 100%;
+  height: auto;
+  opacity: 0.15;
+  animation: file-drop-strip-light 1.4s ease-in-out infinite;
+}
+
+.file-drop-strip-chevron:nth-child(1) {
   animation-delay: 0s;
 }
 
-.file-drop-march-stem--2 {
-  animation-delay: 0.15s;
+.file-drop-strip-chevron:nth-child(2) {
+  animation-delay: 0.12s;
 }
 
-.file-drop-march-stem--3 {
-  animation-delay: 0.3s;
+.file-drop-strip-chevron:nth-child(3) {
+  animation-delay: 0.24s;
 }
 
-@keyframes file-drop-march {
+.file-drop-strip-chevron:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+.file-drop-strip-chevron:nth-child(5) {
+  animation-delay: 0.48s;
+}
+
+@keyframes file-drop-strip-light {
   0%,
   100% {
-    opacity: 0.2;
+    opacity: 0.15;
   }
 
-  25%,
-  45% {
+  50% {
     opacity: 1;
-  }
-
-  70% {
-    opacity: 0.2;
   }
 }
 
@@ -187,7 +227,7 @@
     transform: none;
   }
 
-  .file-drop-march-stem {
+  .file-drop-strip-chevron {
     animation: none;
     opacity: 1;
   }
