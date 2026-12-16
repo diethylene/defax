@@ -1,4 +1,5 @@
-import { STAGGER_MS } from '../constants/stagger-ms.constant';
+/** Delay between staggered rows in milliseconds. */
+const STAGGER_MS = 40;
 
 /**
  * Delay before an item enters at a stagger step.

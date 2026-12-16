@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import type { StatusTone } from '../../../types/status-tone.type';
+import { rowEnter } from '../../../utils/row-enter.util';
 import { staggerDelayMs } from '../../../utils/stagger-delay-ms.util';
 import type { KeyValueItem } from './key-value-item.interface';
 
@@ -25,19 +26,6 @@ const VALUE_ALIGNMENT = {
 /** Shared row classes with the hover background and short colour transition. */
 const ROW_BASE =
   'rounded-md px-1 py-1.5 transition-colors duration-150 ease-out hover:bg-muted/50 motion-reduce:transition-none';
-
-/** Row classes for a layout, with the entrance animation when stagger is on. */
-const rowClasses = (layout: KeyValueLayout, stagger: boolean): string => {
-  const classes = `${ROW_BASE} ${ROW_CLASSES[layout]}`;
-  if (stagger) return `${classes} row-enter`;
-  return classes;
-};
-
-/** Entrance delay for a row at an index, or null when stagger is off. */
-const rowDelay = (stagger: boolean, index: number): number | null => {
-  if (stagger) return staggerDelayMs(index);
-  return null;
-};
 
 /** Value colour class per tone, with neutral as the default foreground. */
 const TONE_CLASSES = {
@@ -88,10 +76,9 @@ export class KeyValueListComponent {
     return this.items().map((item, index) => ({
       label: item.label,
       value: item.value,
-      rowClass: rowClasses(layout, stagger),
+      ...rowEnter(`${ROW_BASE} ${ROW_CLASSES[layout]}`, stagger, staggerDelayMs(index)),
       valueClass: `flex min-w-0 items-center gap-1.5 font-mono text-[13px] tabular-nums ${VALUE_ALIGNMENT[layout]} ${TONE_CLASSES[item.tone ?? 'neutral']}`,
       check: item.check === true,
-      delay: rowDelay(stagger, index),
     }));
   });
 }

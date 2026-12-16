@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { rowEnter } from '../../../utils/row-enter.util';
 import { staggerDelayMs } from '../../../utils/stagger-delay-ms.util';
 import { StatusDotComponent } from '../status-dot/status-dot.component';
 import type { LogEntry } from './log-entry.interface';
@@ -24,18 +25,6 @@ interface EventLogRow {
   /** Animation delay in milliseconds, or null when stagger is off. */
   readonly delay: number | null;
 }
-
-/** Row classes with the entrance animation when stagger is on. */
-const rowClasses = (stagger: boolean): string => {
-  if (stagger) return `${ROW_BASE} row-enter`;
-  return ROW_BASE;
-};
-
-/** Delay for a row, or null when stagger is off. */
-const rowDelayMs = (stagger: boolean, delay: number): number | null => {
-  if (stagger) return delay;
-  return null;
-};
 
 /** Delay for the nth entry new in one update, capped at the step limit. */
 const newEntryDelayMs = (newIndex: number): number =>
@@ -92,8 +81,7 @@ export class EventLogComponent {
     const delays = this.delays();
     return this.entries().map((entry) => ({
       entry,
-      rowClass: rowClasses(stagger),
-      delay: rowDelayMs(stagger, delays.get(entry.id) ?? 0),
+      ...rowEnter(ROW_BASE, stagger, delays.get(entry.id) ?? 0),
     }));
   });
 }
