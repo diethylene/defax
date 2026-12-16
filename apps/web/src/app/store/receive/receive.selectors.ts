@@ -12,12 +12,15 @@ import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirm
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
 import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
+import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
+import { peerLabel } from '@web/core/utils/peer-label.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
 import { toTransferView } from '@web/core/utils/transfer-view.util';
+import { toVerifyView } from '@web/core/utils/verify-view.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import { selectPreflight } from '@web/store/connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '@web/store/transfer-metrics/transfer-metrics.reducer';
@@ -179,6 +182,12 @@ export const selectReceiveConfirmation = createSelector(
     ),
 );
 
+/** Display data the receiver's verify screen shows. */
+export const selectReceiveVerifyView = createSelector(
+  selectReceiveConfirmation,
+  (confirmation): VerifyView => toVerifyView('receive', confirmation),
+);
+
 /** Values the progress view shows while a receive runs. */
 export const selectReceiveProgress = createSelector(
   receiveFeature.selectStatus,
@@ -288,12 +297,8 @@ const RECEIVE_COLUMN_FLAGS = {
  */
 const peerValue = (status: ReceiveStatus): string =>
   Match.value(status).pipe(
-    Match.tag(
-      'Confirming',
-      'Transferring',
-      'Verifying',
-      'Done',
-      ({ peerIdentity }): string => `${peerIdentity.browser} on ${peerIdentity.os}`,
+    Match.tag('Confirming', 'Transferring', 'Verifying', 'Done', ({ peerIdentity }): string =>
+      peerLabel(peerIdentity),
     ),
     Match.orElse(() => UNSET_VALUE),
   );

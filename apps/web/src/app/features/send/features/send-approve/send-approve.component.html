@@ -1,58 +1,38 @@
-<app-page-shell
-  heading="Receiver connected"
-  subheading="Confirm the receiver has the same verification number shown below. Nothing will be transferred until the receiver confirms this verification number."
->
-  <section hlmCard class="w-full">
-    <div hlmCardContent class="flex flex-col items-center gap-4 text-center">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-lg font-semibold tracking-tight text-foreground">
-          Verification number
-        </h2>
-        <p class="text-sm text-muted-foreground">
-          The receiver sees the same number. If they read you a different one,
-          cancel.
-        </p>
-      </div>
+<app-page-heading heading="Compare the Verification Number">
+  <span class="hidden sm:inline">
+    Read these digits to the receiver. The transfer starts when they accept.
+  </span>
+  <span class="sm:hidden">Read these digits to the receiver.</span>
+</app-page-heading>
 
-      @let sasValue = approval().sas;
-      @if (sasValue) {
-        <app-sas-number [sas]="sasValue" />
-      }
-    </div>
-  </section>
-
-  <section hlmCard class="w-full">
-    <div hlmCardContent>
-      <h2 class="text-lg font-semibold tracking-tight text-foreground">
-        Receiver metadata
-      </h2>
-      <app-fingerprint-card
-        [identity]="approval().peerIdentity"
-        [file]="approval().file"
-        [checksum]="approval().digest"
-      />
-    </div>
-  </section>
-
-  <div
-    class="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-  >
-    <div class="flex items-center gap-3">
-      <hlm-spinner class="text-xl" />
-      <p class="text-sm font-medium text-foreground">
-        Waiting for the receiver to accept...
-      </p>
-    </div>
-
-    <button
-      type="button"
-      hlmBtn
-      variant="outline"
-      size="lg"
-      class="w-full sm:w-auto"
-      (click)="cancel()"
-    >
-      Cancel
-    </button>
+<div class="flex flex-wrap items-stretch gap-4">
+  <div class="grid min-w-0 flex-[1_1_380px]">
+    <app-verification-card
+      [view]="view()"
+      description="The receiver sees the same six digits. If they read you different ones, cancel."
+      phoneNote="The receiver sees the same digits. If not, cancel."
+    />
   </div>
-</app-page-shell>
+  <div class="grid min-w-0 flex-[1_1_380px]">
+    <app-transfer-details-card [view]="view()" />
+  </div>
+</div>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3">
+    <hlm-spinner class="text-xl" />
+    <p class="text-sm font-medium text-foreground">Waiting for the receiver to accept</p>
+  </div>
+  <div class="hidden sm:flex">
+    <app-confirm-button label="Cancel" [keys]="cancelKeys" (confirmed)="cancel()" />
+  </div>
+</div>
+
+<ng-template appBottomBarActions>
+  <app-confirm-button
+    class="w-full"
+    label="Cancel"
+    [keys]="cancelKeys"
+    (confirmed)="cancel()"
+  />
+</ng-template>

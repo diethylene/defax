@@ -8,6 +8,7 @@ import {
   inject,
   input,
   output,
+  viewChild,
 } from '@angular/core';
 import { outputToObservable, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -67,6 +68,8 @@ export class HoldButtonComponent {
   private readonly document = inject(DOCUMENT);
   /** Tear-down scope that stops the streams and timers. */
   private readonly destroyRef = inject(DestroyRef);
+  /** Native button element inside the component. */
+  private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');
 
   /** Whether the assistive fallback is armed for a second activation. */
   protected readonly armed = this.confirmPress.armed;
@@ -150,6 +153,11 @@ export class HoldButtonComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.confirmPress.press());
+  }
+
+  /** Focuses the inner button. */
+  focus(): void {
+    this.button().nativeElement.focus();
   }
 
   /**
