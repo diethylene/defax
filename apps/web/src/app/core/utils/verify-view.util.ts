@@ -5,10 +5,10 @@ import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirm
 import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
 import { extensionOf } from '@web/core/utils/file-metadata.util';
 import { peerLabel } from '@web/core/utils/peer-label.util';
-import { shortFingerprint } from '@web/core/utils/short-fingerprint.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import { chunk } from '@web/shared/utils/chunk.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
+import { shortFingerprint } from '@web/shared/utils/short-fingerprint.util';
 import * as Option from 'effect/Option';
 
 /** Details card title shown for each flow. */
