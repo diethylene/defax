@@ -31,10 +31,10 @@
 
 <div class="hidden flex-wrap gap-3 sm:flex">
   <div class="min-w-0 flex-[1_1_140px]">
-    <app-stat-tile class="block h-full" [label]="view().bytesLabel" [value]="view().bytes" />
+    <app-stat-tile [label]="view().bytesLabel" [value]="view().bytes" />
   </div>
   <div class="min-w-0 flex-[1_1_140px]">
-    <app-stat-tile class="block h-full" label="Speed" [value]="view().speed">
+    <app-stat-tile label="Speed" [value]="view().speed">
       <app-sparkline
         class="mt-1.5"
         [samples]="view().speedSamples"
@@ -45,11 +45,10 @@
     </app-stat-tile>
   </div>
   <div class="min-w-0 flex-[1_1_140px]">
-    <app-stat-tile class="block h-full" label="Time Left" [value]="view().timeLeft" />
+    <app-stat-tile label="Time Left" [value]="view().timeLeft" />
   </div>
   <div class="min-w-0 flex-[1_1_140px]">
     <app-stat-tile
-      class="block h-full"
       label="Route"
       [value]="view().route"
       [tone]="view().routeTone"
@@ -67,11 +66,12 @@
 
 <div class="grid grid-cols-2 gap-2 sm:hidden">
   <div class="min-w-0">
-    <app-stat-tile class="block h-full" [label]="view().bytesLabel" [value]="view().bytes" />
+    <app-stat-tile [label]="view().bytesLabel" [value]="view().bytes" />
   </div>
   <div class="min-w-0">
-    <app-stat-tile class="block h-full" label="Speed" [value]="view().speed">
+    <app-stat-tile label="Speed" [value]="view().speed">
       <app-sparkline
+        class="mt-1.5"
         [samples]="view().speedSamples"
         [label]="view().speedLabel"
         [format]="formatByteRate"
@@ -80,10 +80,10 @@
     </app-stat-tile>
   </div>
   <div class="min-w-0">
-    <app-stat-tile class="block h-full" label="Time Left" [value]="view().timeLeft" />
+    <app-stat-tile label="Time Left" [value]="view().timeLeft" />
   </div>
   <div class="min-w-0">
-    <app-stat-tile class="block h-full" label="Route" [value]="view().route" />
+    <app-stat-tile label="Route" [value]="view().route" />
   </div>
 </div>
 
