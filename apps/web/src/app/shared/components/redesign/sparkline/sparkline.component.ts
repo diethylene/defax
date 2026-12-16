@@ -9,9 +9,6 @@ import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { curveMonotoneX } from 'd3-shape';
 import type { SparkSample } from './spark-sample.interface';
 
-/** Sparkline height in pixels. */
-const HEIGHT = 48;
-
 /** Monotone curve that smooths straight segments without overshooting samples. */
 const CURVE = d3Curve(curveMonotoneX);
 
@@ -24,13 +21,15 @@ const TOOLTIP_CLASSES =
   selector: 'app-sparkline',
   imports: [HlmChartImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block h-12 w-full' },
+  host: { class: 'w-full' },
   template: `
-    @if (chartOptions(); as options) {
-      <tanstack-chart hlmChart [options]="options" />
-    } @else {
-      <div class="h-12 w-full" role="img" [attr.aria-label]="label()"></div>
-    }
+    <div class="block w-full" [style.height.px]="height()">
+      @if (chartOptions(); as options) {
+        <tanstack-chart hlmChart [options]="options" />
+      } @else {
+        <div class="h-full w-full" role="img" [attr.aria-label]="label()"></div>
+      }
+    </div>
   `,
 })
 export class SparklineComponent {
@@ -40,6 +39,8 @@ export class SparklineComponent {
   readonly label = input.required<string>();
   /** Formats a sample value for the tooltip. */
   readonly format = input<(value: number) => string>(String);
+  /** Sparkline height in pixels. */
+  readonly height = input(48);
 
   /** Chart options for the current samples. */
   protected readonly chartOptions = computed<ChartOptions<SparkSample, number, number> | undefined>(
@@ -89,7 +90,7 @@ export class SparklineComponent {
           }),
         },
       );
-      return { definition, ariaLabel: this.label(), height: HEIGHT };
+      return { definition, ariaLabel: this.label(), height: this.height() };
     },
   );
 }

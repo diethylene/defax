@@ -10,7 +10,7 @@ const meta: Meta<StatTileComponent> = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="w-56 p-4"><app-stat-tile [label]="label" [value]="value"></app-stat-tile></div>',
+      '<div class="w-56 p-4"><app-stat-tile [label]="label" [value]="value" [tone]="tone"></app-stat-tile></div>',
   }),
   args: {
     label: 'Average Speed',
@@ -25,13 +25,22 @@ type Story = StoryObj<StatTileComponent>;
 /** Label and value only. */
 export const Plain: Story = {};
 
+/** Tile with a status dot after the value. */
+export const WithTone: Story = {
+  args: {
+    label: 'Route',
+    value: 'Direct',
+    tone: 'success',
+  },
+};
+
 /** Tile with a projected sparkline. */
 export const WithSparkline: Story = {
   render: (args) => ({
     props: args,
     template: `
       <div class="w-56 p-4">
-        <app-stat-tile [label]="label" [value]="value">
+        <app-stat-tile [label]="label" [value]="value" [tone]="tone">
           <svg
             class="h-8 w-full text-success"
             viewBox="0 0 100 32"
@@ -64,7 +73,7 @@ export const WithDotAndLink: Story = {
     moduleMetadata: { imports: [StatusDotComponent] },
     template: `
       <div class="w-56 p-4">
-        <app-stat-tile [label]="label" [value]="value">
+        <app-stat-tile [label]="label" [value]="value" [tone]="tone">
           <span class="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <app-status-dot tone="success" />
             <a

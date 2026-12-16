@@ -1,11 +1,11 @@
-<div class="flex flex-wrap items-center gap-2">
-  <app-tone-badge tone="neutral" [dot]="true">Acked</app-tone-badge>
-  <app-tone-badge tone="warning" [dot]="true">In Flight</app-tone-badge>
-  <app-tone-badge tone="muted" [dot]="true">Queued</app-tone-badge>
-  @if (hasFailed()) {
-    <app-tone-badge tone="destructive" [dot]="true">Failed</app-tone-badge>
+<div class="flex flex-col gap-3">
+  @if (legend() === 'top') {
+    <app-chunk-legend [failed]="hasFailed()" />
+  }
+  @if (chartOptions(); as options) {
+    <tanstack-chart hlmChart [options]="options" />
+  }
+  @if (legend() === 'bottom') {
+    <app-chunk-legend [failed]="hasFailed()" />
   }
 </div>
-@if (chartOptions(); as options) {
-  <tanstack-chart hlmChart [options]="options" />
-}

@@ -24,11 +24,12 @@ const meta: Meta<SparklineComponent> = {
   render: (args) => ({
     props: { ...args, format: formatSpeed },
     template:
-      '<div class="w-64 p-4"><app-sparkline [samples]="samples" [label]="label" [format]="format"></app-sparkline></div>',
+      '<div class="w-64 p-4"><app-sparkline [samples]="samples" [label]="label" [format]="format" [height]="height"></app-sparkline></div>',
   }),
   args: {
     samples: steadySamples,
     label: 'Speed',
+    height: 48,
   },
 };
 
@@ -41,6 +42,9 @@ export const Steady: Story = {};
 
 /** Rising samples. */
 export const Rising: Story = { args: { samples: risingSamples } };
+
+/** Compact sparkline. */
+export const Compact: Story = { args: { height: 24 } };
 
 /** No samples. */
 export const Empty: Story = { args: { samples: [] } };
