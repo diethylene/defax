@@ -125,33 +125,23 @@
   view-transition-name: none;
 }
 
-:root {
-  --page-slide-out-x: -100%;
-  --page-slide-in-x: 100%;
-}
-
-:root[data-nav-direction="backward"] {
-  --page-slide-out-x: 100%;
-  --page-slide-in-x: -100%;
-}
-
-@keyframes page-slide-out {
+@keyframes page-fade-out {
   from {
-    transform: translateX(0);
+    opacity: 1;
   }
 
   to {
-    transform: translateX(var(--page-slide-out-x));
+    opacity: 0;
   }
 }
 
-@keyframes page-slide-in {
+@keyframes page-fade-in {
   from {
-    transform: translateX(var(--page-slide-in-x));
+    opacity: 0;
   }
 
   to {
-    transform: translateX(0);
+    opacity: 1;
   }
 }
 
@@ -240,12 +230,12 @@
     animation: none;
   }
 
-  :root[data-nav-direction]::view-transition-old(page) {
-    animation: 250ms ease-out both page-slide-out;
+  :root[data-route-transition]::view-transition-old(page) {
+    animation: 200ms ease-out both page-fade-out;
   }
 
-  :root[data-nav-direction]::view-transition-new(page) {
-    animation: 250ms ease-out both page-slide-in;
+  :root[data-route-transition]::view-transition-new(page) {
+    animation: 200ms ease-out both page-fade-in;
   }
 
   :root[data-flow-switch]::view-transition-group(side) {

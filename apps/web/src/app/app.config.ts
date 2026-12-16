@@ -24,7 +24,7 @@ import { BroadcastChannelTransport } from './core/services/broadcast-channel-tra
 import { ServerTransport } from './core/services/server-transport.service';
 import { SignalTransport } from './core/services/signal-transport.service';
 import { WEB_SOCKET_CONSTRUCTOR } from './core/services/web-socket-constructor.token';
-import { flowOfSnapshot, navDirection } from './core/utils/navigation-direction.util';
+import { flowOfSnapshot } from './core/utils/navigation-direction.util';
 import { readAppliedMode } from './core/utils/theme-preference.util';
 import { provideMaskedUrls } from './shared/services/masking-location-strategy.service';
 import { ApplicationConfigActions } from './store/application-config/application-config.actions';
@@ -85,10 +85,10 @@ export const appConfig: ApplicationConfig = {
         onViewTransitionCreated: ({ from, to, transition }) => {
           const document = inject(DOCUMENT);
           const root = document.documentElement;
-          root.setAttribute('data-nav-direction', navDirection(from, to));
+          root.toggleAttribute('data-route-transition', true);
           root.toggleAttribute('data-flow-switch', flowOfSnapshot(from) !== flowOfSnapshot(to));
           const clearAttributes = (): void => {
-            root.removeAttribute('data-nav-direction');
+            root.removeAttribute('data-route-transition');
             root.removeAttribute('data-flow-switch');
           };
           void transition.finished.then(clearAttributes, clearAttributes);
