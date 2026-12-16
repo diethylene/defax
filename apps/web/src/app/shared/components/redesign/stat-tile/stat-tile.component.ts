@@ -8,8 +8,9 @@ import { StatusDotComponent } from '../status-dot/status-dot.component';
   selector: 'app-stat-tile',
   imports: [HlmCard, StatusDotComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block h-full' },
   template: `
-    <div class="block h-full">
+    <div class="h-full">
       <div
         hlmCard
         class="h-full gap-0.5 rounded-[10px] p-3 sm:gap-1 sm:rounded-[14px] sm:p-3.5"
