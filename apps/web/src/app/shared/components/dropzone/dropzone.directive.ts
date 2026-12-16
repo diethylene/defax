@@ -249,7 +249,6 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     this.fileInput.type = 'file';
     this.fileInput.hidden = true;
     this.elementRef.nativeElement.appendChild(this.fileInput);
-    this.elementRef.nativeElement.setAttribute('role', 'button');
 
     effect(() => this.store.setDisabled(this.config().disabled || this.formDisabled()));
     effect(() => this.syncAccessibility());
@@ -383,13 +382,21 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   }
 
   /**
-   * Selects pasted files unless the paste targets a text field.
+   * Selects pasted files unless the paste is disabled, targets a text field, or carries no files.
    * @param event Document paste event.
    */
   private onPaste(event: ClipboardEvent): void {
-    if (this.isDisabled()) return;
-    if (isEditableTarget(event.target)) return;
-    this.process([...filesFromDataTransfer(event.clipboardData)], []);
+    const files = filesFromDataTransfer(event.clipboardData);
+    Match.value({
+      disabled: this.isDisabled(),
+      editable: isEditableTarget(event.target),
+      hasFiles: files.length > 0,
+    }).pipe(
+      Match.when({ disabled: false, editable: false, hasFiles: true }, () =>
+        this.process([...files], []),
+      ),
+      Match.orElse(() => undefined),
+    );
   }
 
   /**
@@ -553,10 +560,19 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     this.onValidatorChange?.();
   }
 
-  /** Mirrors the disabled state to ARIA attributes. */
+  /** Mirrors the host's activation role and disabled state to ARIA attributes. */
   private syncAccessibility(): void {
-    const disabled = this.isDisabled();
     const element = this.elementRef.nativeElement;
+    const { noClick, noKeyboard } = this.config();
+    const activatable = !noClick || !noKeyboard;
+    if (!activatable) {
+      element.removeAttribute('role');
+      element.removeAttribute('tabindex');
+      element.removeAttribute('aria-disabled');
+      return;
+    }
+    const disabled = this.isDisabled();
+    element.setAttribute('role', 'button');
     element.setAttribute('aria-disabled', String(disabled));
     element.setAttribute('tabindex', disabled ? '-1' : '0');
   }
