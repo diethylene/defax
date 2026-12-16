@@ -333,20 +333,8 @@ export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnV
       const liveLink = liveLinkOf(status, link);
       const flags = RECEIVE_COLUMN_FLAGS[status._tag];
       const stateRow: KeyValueItem = { label: 'State', ...RECEIVE_STATE_VIEW[status._tag] };
-      const baseStatus = sessionStatus(stateRow, flags.live);
-      const statusView = Match.value(status).pipe(
-        Match.tag('Idle', () => ({ ...baseStatus, tone: preflightTone(preflight) })),
-        Match.tag(
-          'Connecting',
-          'Confirming',
-          'Transferring',
-          'Verifying',
-          'Done',
-          'Failed',
-          () => baseStatus,
-        ),
-        Match.exhaustive,
-      );
+      const idleTone = { true: preflightTone(preflight), false: undefined }[`${flags.preflight}`];
+      const statusView = sessionStatus(stateRow, flags.live, idleTone);
       return {
         rows: [
           stateRow,

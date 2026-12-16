@@ -425,20 +425,8 @@ export const selectSendSessionColumn: MemoizedSelector<object, SessionColumnView
     const liveLink = liveLinkOf(status, link);
     const flags = SEND_COLUMN_FLAGS[status._tag];
     const stateRow: KeyValueItem = { label: 'State', ...SEND_STATE_VIEW[status._tag] };
-    const baseStatus = sessionStatus(stateRow, flags.live);
-    const statusView = Match.value(status).pipe(
-      Match.tag('Idle', () => ({ ...baseStatus, tone: preflightTone(preflight) })),
-      Match.tag(
-        'AwaitingPeer',
-        'SasConfirm',
-        'Transferring',
-        'Verifying',
-        'Done',
-        'Failed',
-        () => baseStatus,
-      ),
-      Match.exhaustive,
-    );
+    const idleTone = { true: preflightTone(preflight), false: undefined }[`${flags.preflight}`];
+    const statusView = sessionStatus(stateRow, flags.live, idleTone);
     return {
       rows: [
         stateRow,
