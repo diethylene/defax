@@ -349,6 +349,16 @@ export const selectHashPercent = createSelector(selectSendStatus, (status): numb
   return total > 0 ? Math.round((processedOf(status) / total) * 100) : 0;
 });
 
+/** Percent and file name shown while the file hash runs. */
+export const selectHashToast = createSelector(
+  selectHashPercent,
+  selectSendStatus,
+  (percent, status) => ({
+    percent,
+    fileName: metadataOf(status)?.name ?? '',
+  }),
+);
+
 /** Label and tone shown in the session card for each send status. */
 const SEND_STATE_VIEW = {
   Idle: { value: 'Idle' },
