@@ -4,4 +4,6 @@ export interface StepItem {
   readonly title: string;
   /** One-line explanation under the title. */
   readonly description: string;
+  /** Short right-aligned text shown in the rows variant. */
+  readonly hint?: string;
 }

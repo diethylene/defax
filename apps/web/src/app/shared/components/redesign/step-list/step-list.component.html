@@ -16,6 +16,29 @@
       }
     </ol>
   }
+  @case ('rows') {
+    <ol class="m-0 flex list-none flex-col p-0">
+      @for (row of rows(); track $index) {
+        <li
+          class="flex items-center gap-3 py-2.5"
+          [class.border-t]="$index > 0"
+          [class.border-border]="$index > 0"
+        >
+          <span
+            hlmBadge
+            variant="outline"
+            class="size-6 shrink-0 justify-center rounded-full p-0 text-xs tabular-nums text-muted-foreground"
+          >
+            {{ row.number }}
+          </span>
+          <span class="text-sm font-medium text-foreground">{{ row.title }}</span>
+          @if (row.hint; as hint) {
+            <span class="ml-auto text-[13px] text-muted-foreground">{{ hint }}</span>
+          }
+        </li>
+      }
+    </ol>
+  }
   @default {
     <ol class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
       @for (row of rows(); track $index) {

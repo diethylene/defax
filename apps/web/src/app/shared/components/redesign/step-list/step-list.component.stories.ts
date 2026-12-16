@@ -4,12 +4,24 @@ import { StepListComponent } from './step-list.component';
 
 /** Steps shown by the step list stories. */
 const steps: StepItem[] = [
-  { title: 'Choose a file', description: 'Pick the file you want to send.' },
-  { title: 'Share the code', description: 'Read the code to the other device.' },
-  { title: 'Compare the number', description: 'Confirm both screens match.' },
+  {
+    title: 'Choose a file',
+    description: 'Pick the file you want to send.',
+    hint: 'Add Your File Now',
+  },
+  {
+    title: 'Share the code',
+    description: 'Read the code to the other device.',
+    hint: '6 Digits, 2 Words',
+  },
+  {
+    title: 'Compare the number',
+    description: 'Confirm both screens match.',
+    hint: 'Match 6 Digits',
+  },
 ];
 
-/** Numbered steps shown inline or as cards. */
+/** Numbered steps shown inline, as cards, or as separated rows. */
 const meta: Meta<StepListComponent> = {
   title: 'Redesign/StepList',
   component: StepListComponent,
@@ -22,7 +34,7 @@ const meta: Meta<StepListComponent> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['inline', 'card'],
+      options: ['inline', 'card', 'rows'],
     },
   },
   args: {
@@ -41,4 +53,9 @@ export const Inline: Story = {};
 /** Three cards. */
 export const Cards: Story = {
   args: { variant: 'card' },
+};
+
+/** Separated rows with trailing hints. */
+export const Rows: Story = {
+  args: { variant: 'rows' },
 };
