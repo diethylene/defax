@@ -11,15 +11,21 @@ import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
+import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
+import { toTransferView } from '@web/core/utils/transfer-view.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import { selectPreflight } from '@web/store/connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '@web/store/transfer-metrics/transfer-metrics.reducer';
-import { selectLinkStats } from '@web/store/transfer-metrics/transfer-metrics.selectors';
+import {
+  selectChunkMap,
+  selectLinkStats,
+  selectSpeedHistory,
+} from '@web/store/transfer-metrics/transfer-metrics.selectors';
 import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
@@ -178,6 +184,14 @@ export const selectReceiveProgress = createSelector(
   receiveFeature.selectStatus,
   transferMetricsFeature.selectSample,
   (status, sample): ProgressTransfer => toProgressTransfer(liveOf(status), sample),
+);
+
+/** Display data the receiver's transfer screen shows. */
+export const selectReceiveTransferView = createSelector(
+  selectReceiveProgress,
+  selectSpeedHistory,
+  selectChunkMap,
+  (progress, history, chunks): TransferView => toTransferView('receive', progress, history, chunks),
 );
 
 /** Result of a finished receive. */

@@ -13,6 +13,7 @@ import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
+import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
@@ -20,12 +21,17 @@ import { normalizePassword } from '@web/core/utils/password.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
+import { toTransferView } from '@web/core/utils/transfer-view.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import { selectPreflight } from '../connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '../transfer-metrics/transfer-metrics.reducer';
-import { selectLinkStats } from '../transfer-metrics/transfer-metrics.selectors';
+import {
+  selectChunkMap,
+  selectLinkStats,
+  selectSpeedHistory,
+} from '../transfer-metrics/transfer-metrics.selectors';
 import { sendFeature } from './send.reducer';
 import type { SendPhase } from './send-phase.type';
 import type { HashStatus, SendErrorTag, SendStatus } from './send-transitions';
@@ -350,6 +356,14 @@ export const selectSendProgress = createSelector(
   selectSendStatus,
   transferMetricsFeature.selectSample,
   (status, sample): ProgressTransfer => toProgressTransfer(liveTransferOf(status), sample),
+);
+
+/** Display data the sender's transfer screen shows. */
+export const selectSendTransferView = createSelector(
+  selectSendProgress,
+  selectSpeedHistory,
+  selectChunkMap,
+  (progress, history, chunks): TransferView => toTransferView('send', progress, history, chunks),
 );
 
 /** Result of a finished send. */
