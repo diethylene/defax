@@ -46,10 +46,18 @@ const storyProps = {
  */
 const storyTemplate = (directive = '', disabledAttribute = '', slots = ''): string => `
   <div class="mx-auto max-w-xl p-6">
-    <app-file-drop ${directive} [title]="title" [description]="description" ${disabledAttribute}>
+    <app-file-drop
+      #fileDrop
+      ${directive}
+      [title]="title"
+      [description]="description"
+      [noClick]="true"
+      [noKeyboard]="true"
+      ${disabledAttribute}
+    >
       ${slots}
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <button hlmBtn type="button">
+        <button hlmBtn type="button" (click)="fileDrop.dropzone.openPicker()">
           Choose File <app-shortcut-kbd [keys]="chooseKeys" />
         </button>
         <button hlmBtn variant="outline" type="button">
