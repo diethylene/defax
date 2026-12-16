@@ -21,7 +21,7 @@ import { HlmSpinner } from '@spartan-ng/helm/spinner';
 import { parseReceiveCode, type ReceiveCode } from '@web/core/utils/passcode.util';
 import { ShortcutKbdComponent } from '@web/shared/components/redesign/shortcut-kbd/shortcut-kbd.component';
 import { WordInputComponent } from '@web/shared/components/redesign/word-input/word-input.component';
-import { PGP_WORDS } from '@web/shared/constants/pgp-wordlist';
+import { PGP_WORDS_LOWER } from '@web/shared/constants/pgp-words-lower.constant';
 import { ShortcutDirective } from '@web/shared/directives/shortcut.directive';
 import type { CodeEntry, CodeFieldValidity } from '@web/store/receive/code-entry.type';
 import * as Match from 'effect/Match';
@@ -44,9 +44,6 @@ const PIN_LEFT_SLOTS: readonly number[] = [0, 1, 2];
 
 /** Right PIN slot indices in display order. */
 const PIN_RIGHT_SLOTS: readonly number[] = [3, 4, 5];
-
-/** Lowercased PGP words offered as suggestions. */
-const PGP_SUGGESTIONS: readonly string[] = PGP_WORDS.map((word) => word.toLowerCase());
 
 /** Keys that move focus from Word 1 to Word 2. */
 const WORD_SEPARATORS: ReadonlySet<string> = new Set([' ', '-']);
@@ -132,9 +129,9 @@ export class ReceiveCodeFormComponent {
     this.chips() ? 'chips' : 'popover',
   );
   /** Lowercased PGP words offered as suggestions. */
-  protected readonly suggestions = PGP_SUGGESTIONS;
+  protected readonly suggestions = PGP_WORDS_LOWER;
   /** Total number of PGP words for the match count. */
-  protected readonly vocabularySize = PGP_SUGGESTIONS.length;
+  protected readonly vocabularySize = PGP_WORDS_LOWER.length;
   /** Shortcut keys shown on the Connect button. */
   protected readonly connectKeys = ['Enter'] as const;
 
