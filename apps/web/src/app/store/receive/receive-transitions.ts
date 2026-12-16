@@ -59,6 +59,7 @@ export type ReceiveStatus =
       readonly file: FileMetadata;
       readonly peerIdentity: Identity;
       readonly digest: string;
+      readonly route: TransferRoute;
       readonly elapsedMs: number;
     }
   | { readonly _tag: 'Failed'; readonly error: ReceiveErrorTag };
@@ -267,6 +268,7 @@ export const verified = (status: ReceiveStatus, elapsedMs: number): ReceiveStatu
         file: active.file,
         peerIdentity: active.peerIdentity,
         digest: active.digest,
+        route: active.progress.route,
         elapsedMs,
       }),
     ),

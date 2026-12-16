@@ -12,6 +12,7 @@ import type { StepperView } from '@web/core/interfaces/stepper-view.interface';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
+import type { TransferReceiptView } from '@web/core/interfaces/transfer-receipt-view.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
 import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
 import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
@@ -23,11 +24,13 @@ import { peerLabel } from '@web/core/utils/peer-label.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
+import { toTransferReceiptView } from '@web/core/utils/transfer-receipt-view.util';
 import { toTransferView } from '@web/core/utils/transfer-view.util';
 import { toVerifyView } from '@web/core/utils/verify-view.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
+import { environment } from '../../../environments/environment';
 import { selectPreflight } from '../connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '../transfer-metrics/transfer-metrics.reducer';
 import {
@@ -313,6 +316,8 @@ const EMPTY_SUMMARY: TransferSummary = {
   peerOs: '',
   timeTaken: undefined,
   digest: undefined,
+  route: undefined,
+  chunks: 0,
 };
 
 /**
@@ -329,6 +334,8 @@ const summaryOf = (status: SendStatus): TransferSummary =>
       peerOs: done.peerIdentity.os,
       timeTaken: done.durationMs / 1000,
       digest: hashDigestOf(done),
+      route: done.route,
+      chunks: Math.ceil(done.metadata.size / environment.transfer.chunkSize),
     })),
     Match.orElse(() => EMPTY_SUMMARY),
   );
@@ -378,6 +385,12 @@ export const selectSendTransferView = createSelector(
 /** Result of a finished send. */
 export const selectSendSummary = createSelector(selectSendStatus, summaryOf);
 
+/** Receipt page display data for the send flow. */
+export const selectSendReceiptView: MemoizedSelector<object, TransferReceiptView> = createSelector(
+  selectSendSummary,
+  (summary): TransferReceiptView => toTransferReceiptView('send', summary),
+);
+
 /** Share of the file hashed so far, as a whole percentage. */
 export const selectHashPercent = createSelector(selectSendStatus, (status): number => {
   const total = metadataOf(status)?.size ?? 0;
@@ -418,6 +431,17 @@ const SEND_CODE_USES = {
   Done: '1 of 1',
   Failed: UNSET_VALUE,
 } satisfies Record<SendStatus['_tag'], string>;
+
+/** Keys row value shown for each send status. */
+const SEND_KEYS_VIEW = {
+  Idle: { value: UNSET_VALUE },
+  AwaitingPeer: { value: UNSET_VALUE },
+  SasConfirm: { value: UNSET_VALUE },
+  Transferring: { value: UNSET_VALUE },
+  Verifying: { value: UNSET_VALUE },
+  Done: { value: 'Discarded' },
+  Failed: { value: UNSET_VALUE },
+} as const satisfies Record<SendStatus['_tag'], Pick<KeyValueItem, 'value'>>;
 
 /** Badge visibility for each send status. */
 const SEND_COLUMN_FLAGS = {
@@ -482,6 +506,7 @@ export const selectSendSessionColumn: MemoizedSelector<object, SessionColumnView
         { label: 'Code Uses', value: SEND_CODE_USES[status._tag] },
         { label: 'Peer', value: peerValue(status) },
         { label: 'Route', value: routeValue(status) },
+        { label: 'Keys', ...SEND_KEYS_VIEW[status._tag] },
         ...linkStatsRows(liveLink),
       ],
       ...flags,

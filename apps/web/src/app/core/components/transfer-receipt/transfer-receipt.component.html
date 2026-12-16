@@ -1,0 +1,104 @@
+<div class="flex flex-wrap items-start gap-4 sm:gap-6">
+  <div class="flex flex-[1_1_260px] flex-col gap-3.5 sm:gap-4">
+    <span
+      class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-success/12 ring-1 ring-success/25 sm:size-12"
+    >
+      <ng-icon
+        name="lucideCheck"
+        class="text-[22px] text-success sm:text-[24px]"
+        aria-hidden="true"
+      />
+    </span>
+
+    <app-page-heading heading="Transfer Complete">
+      <span class="hidden sm:inline">{{ view().sentence }}</span>
+      <span class="sm:hidden">{{ view().phoneSentence }}</span>
+    </app-page-heading>
+
+    <div class="hidden flex-wrap gap-2 sm:flex">
+      <button
+        type="button"
+        hlmBtn
+        class="h-10"
+        [appShortcut]="restartKeys"
+        (click)="onRestart()"
+      >
+        {{ view().restartLabel }}
+        <app-shortcut-kbd [keys]="restartKeys" />
+      </button>
+    </div>
+  </div>
+
+  <section
+    hlmCard
+    class="min-w-0 flex-[1_1_420px] gap-2.5 [--card-spacing:--spacing(4)] sm:gap-4 sm:[--card-spacing:--spacing(6)]"
+  >
+    <div hlmCardHeader class="hidden sm:grid">
+      <h2 hlmCardTitle class="font-semibold">Receipt</h2>
+      <p hlmCardDescription>{{ finishedAt() | date: 'MMM d, y, HH:mm:ss' }}</p>
+      <div hlmCardAction>
+        <button
+          type="button"
+          hlmBtn
+          variant="outline"
+          size="sm"
+          appCopy
+          [value]="text()"
+          (copySucceeded)="onCopied()"
+          (copyFailed)="onCopyFailed()"
+        >
+          <ng-icon name="lucideCopy" size="14px" aria-hidden="true" />
+          Copy as Text
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="flex items-center justify-between gap-2 px-(--card-spacing) sm:hidden"
+    >
+      <h2 class="text-[15px] font-semibold">Receipt</h2>
+      <span class="font-mono text-xs tabular-nums text-muted-foreground">{{
+        finishedAt() | date: 'HH:mm:ss'
+      }}</span>
+    </div>
+
+    <div hlmCardContent class="flex flex-col gap-2.5 sm:gap-4">
+      <div class="hidden sm:block">
+        <app-key-value-list layout="leaders" [items]="view().rows" [stagger]="true" />
+      </div>
+      <div class="sm:hidden">
+        <app-key-value-list layout="leaders" [items]="view().phoneRows" [stagger]="true" />
+      </div>
+      <div class="rounded-lg bg-input/30 p-2.5 ring-1 ring-border sm:p-3">
+        <app-hash-block label="File Fingerprint" [hash]="view().digest" />
+      </div>
+    </div>
+  </section>
+</div>
+
+<ng-template appBottomBarActions>
+  <div class="flex flex-col gap-2">
+    <button
+      type="button"
+      hlmBtn
+      class="h-11 w-full text-[15px]"
+      [appShortcut]="restartKeys"
+      (click)="onRestart()"
+    >
+      {{ view().restartLabel }}
+    </button>
+    <button
+      type="button"
+      hlmBtn
+      variant="outline"
+      class="h-11 w-full text-[15px]"
+      appCopy
+      [value]="text()"
+      (copySucceeded)="onCopied()"
+      (copyFailed)="onCopyFailed()"
+    >
+      <ng-icon name="lucideCopy" size="16px" aria-hidden="true" />
+      Copy Receipt
+    </button>
+  </div>
+</ng-template>

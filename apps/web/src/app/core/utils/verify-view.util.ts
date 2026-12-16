@@ -1,15 +1,14 @@
-import { UNSET_VALUE } from '@web/core/constants/unset-value.constant';
 import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
 import type { TransferMode } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
 import { extensionOf } from '@web/core/utils/file-metadata.util';
 import { peerLabel } from '@web/core/utils/peer-label.util';
+import { valueOrUnset } from '@web/core/utils/value-or-unset.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import { chunk } from '@web/shared/utils/chunk.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import { shortFingerprint } from '@web/shared/utils/short-fingerprint.util';
-import * as Option from 'effect/Option';
 
 /** Details card title shown for each flow. */
 const DETAILS_TITLE = {
@@ -22,19 +21,6 @@ const PEER_ROW_LABEL = {
   receive: 'Sender',
   send: 'Receiver',
 } as const satisfies Record<TransferMode, string>;
-
-/**
- * Builds a modifier that maps an optional value to text, or the unset value when absent.
- * @param onSome Maps a present value to text.
- * @returns Modifier from an optional value to text.
- */
-const valueOrUnset =
-  <T>(onSome: (value: T) => string) =>
-  (value: T | undefined): string =>
-    Option.match(Option.fromUndefinedOr(value), {
-      onNone: (): string => UNSET_VALUE,
-      onSome,
-    });
 
 /**
  * Treats an empty text as absent.

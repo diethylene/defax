@@ -126,6 +126,7 @@ const copyOf = (entry: SessionLogEntry, startedAt: number | undefined): EventCop
     PeerVerified: () => copy('Receiver Matched the Fingerprint (SHA-256)', 'success'),
     Verified: () => copy('Fingerprint Matched (SHA-256)', 'success'),
     SessionClosed: () => copy('Session Closed', 'muted'),
+    KeysDiscarded: () => copy('Keys Discarded', 'muted'),
     Canceled: () => copy('Canceled', 'muted'),
     PeerLeft: () => copy('Peer Left', 'destructive'),
     RelayError: ({ code }) => copy(relayErrorCopy[code], 'destructive'),
