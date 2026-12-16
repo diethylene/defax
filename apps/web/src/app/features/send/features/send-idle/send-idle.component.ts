@@ -15,6 +15,7 @@ import { HlmCard } from '@spartan-ng/helm/card';
 import type { DropzoneResult } from '@web/shared/components/dropzone/dropzone.interface';
 import type { DragState, DropzonePhase } from '@web/shared/components/dropzone/dropzone.type';
 import { FileDropComponent } from '@web/shared/components/redesign/file-drop/file-drop.component';
+import { PageHeadingComponent } from '@web/shared/components/redesign/page-heading/page-heading.component';
 import { ShortcutKbdComponent } from '@web/shared/components/redesign/shortcut-kbd/shortcut-kbd.component';
 import type { StepItem } from '@web/shared/components/redesign/step-list/step-item.interface';
 import { StepListComponent } from '@web/shared/components/redesign/step-list/step-list.component';
@@ -67,6 +68,7 @@ const rejectionCopyOf = (result: DropzoneResult): string | undefined => {
   selector: 'app-send-idle',
   imports: [
     FileDropComponent,
+    PageHeadingComponent,
     HlmButton,
     HlmCard,
     NgIcon,
