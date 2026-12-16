@@ -3,13 +3,13 @@ import { formatClockTime } from './format-clock-time.util';
 
 describe('formatClockTime', () => {
   describe('success', () => {
-    it('formats local minutes, seconds, and milliseconds', () => {
+    it('formats local hours, minutes, seconds, and milliseconds', () => {
       const at = new Date(2026, 0, 1, 12, 10, 51, 310).getTime();
 
       expect(formatClockTime(at)).toBe('12:10:51.310');
     });
 
-    it('zero-pads single-digit minutes, seconds, and milliseconds', () => {
+    it('zero-pads single-digit hours, minutes, seconds, and milliseconds', () => {
       const at = new Date(2026, 0, 1, 12, 4, 5, 7).getTime();
 
       expect(formatClockTime(at)).toBe('12:04:05.007');
