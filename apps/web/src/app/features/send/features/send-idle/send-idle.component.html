@@ -14,8 +14,10 @@
   class="gap-4 p-4 max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 max-sm:shadow-none"
 >
   <app-file-drop
-    class="w-full [&>div>div]:gap-4 [&>div>div]:p-[28px_20px] sm:[&>div>div]:gap-6 sm:[&>div>div]:p-[48px_24px]"
+    class="w-full"
     dropTarget="document"
+    [noClick]="true"
+    [noKeyboard]="true"
     [acceptPaste]="true"
     (filesChange)="onFilesChange($event)"
     (pasteFailed)="onPasteFailed($event)"
@@ -38,6 +40,7 @@
         size="lg"
         class="h-11 w-full text-[15px] sm:h-10 sm:w-auto sm:px-5 sm:text-sm"
         [appShortcut]="chooseKeys"
+        (click)="chooseFile()"
       >
         Choose File
         <span class="hidden sm:inline-flex">
@@ -52,7 +55,7 @@
           variant="outline"
           size="lg"
           class="h-11 w-full text-[15px] sm:h-10 sm:w-auto sm:px-5 sm:text-sm"
-          (click)="pasteFromClipboard($event)"
+          (click)="pasteFromClipboard()"
         >
           <ng-icon name="lucideClipboard" aria-hidden="true" />
           <span class="sm:hidden">Paste from Clipboard</span>

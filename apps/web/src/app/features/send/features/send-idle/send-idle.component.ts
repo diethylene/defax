@@ -110,12 +110,13 @@ export class SendIdleComponent {
     toast.error(pasteErrorCopy[error._tag]);
   }
 
-  /**
-   * Reads an image from the clipboard without opening the file picker.
-   * @param event Click event from the Paste button.
-   */
-  protected pasteFromClipboard(event: MouseEvent): void {
-    event.stopPropagation();
+  /** Opens the file picker from the Choose File button or its shortcut. */
+  protected chooseFile(): void {
+    this.fileDrop()?.dropzone.openPicker();
+  }
+
+  /** Reads an image from the clipboard. */
+  protected pasteFromClipboard(): void {
     this.fileDrop()?.dropzone.pasteFromClipboard();
   }
 }
