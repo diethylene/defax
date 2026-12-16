@@ -88,13 +88,15 @@ const meta: Meta<ChunkMapComponent> = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="max-w-3xl p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes"></app-chunk-map></div>',
+      '<div class="max-w-3xl p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes" [legend]="legend" [rowHeight]="rowHeight"></app-chunk-map></div>',
   }),
   args: {
     chunks: inProgressChunks,
     columns: 64,
     chunksPerCell: 1,
     chunkBytes: 65536,
+    legend: 'top',
+    rowHeight: 12,
   },
 };
 
@@ -118,9 +120,15 @@ export const MobileGrouping: Story = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="w-80 p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes"></app-chunk-map></div>',
+      '<div class="w-80 p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes" [legend]="legend" [rowHeight]="rowHeight"></app-chunk-map></div>',
   }),
 };
+
+/** Legend below the map. */
+export const LegendBottom: Story = { args: { legend: 'bottom' } };
+
+/** Legend hidden. */
+export const LegendNone: Story = { args: { legend: 'none' } };
 
 /** Transfer complete. */
 export const Complete: Story = { args: { chunks: completeChunks } };

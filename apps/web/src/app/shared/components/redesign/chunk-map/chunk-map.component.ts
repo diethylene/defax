@@ -9,7 +9,7 @@ import { HLM_CHART_THEME, HlmChartImports, hlmChartTooltip } from '@spartan-ng/h
 import type { ChartOptions } from '@tanstack/angular-charts';
 import { cell, defineChart } from '@tanstack/charts';
 import { scaleBand } from '@tanstack/charts/scales/band';
-import { ToneBadgeComponent } from '../tone-badge/tone-badge.component';
+import { ChunkLegendComponent } from '../chunk-legend/chunk-legend.component';
 import type { ChunkCell } from './chunk-cell.interface';
 import { groupChunks } from './group-chunks.util';
 
@@ -33,9 +33,6 @@ interface ChunkDatum {
   /** Tooltip text for the ack time. */
   readonly ackTimeLabel: string;
 }
-
-/** Height of one map row in pixels. */
-const ROW_HEIGHT = 12;
 
 /** Tooltip classes keeping numeric values monospaced and tabular. */
 const TOOLTIP_CLASSES =
@@ -66,10 +63,9 @@ const byteRange = (startIndex: number, endIndex: number, chunkBytes: number): st
 /** Transfer chunk map on the helm chart with legend and tooltip. */
 @Component({
   selector: 'app-chunk-map',
-  imports: [HlmChartImports, ToneBadgeComponent],
+  imports: [ChunkLegendComponent, HlmChartImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'flex flex-col gap-3' },
   templateUrl: './chunk-map.component.html',
   styles: `
     @keyframes chunk-in-flight-pulse {
@@ -100,6 +96,10 @@ export class ChunkMapComponent {
   readonly chunksPerCell = input(1);
   /** Bytes covered by one chunk. */
   readonly chunkBytes = input.required<number>();
+  /** Where the legend sits relative to the chart. */
+  readonly legend = input<'top' | 'bottom' | 'none'>('top');
+  /** Height of one map row in pixels. */
+  readonly rowHeight = input(12);
 
   /** Effective column count. */
   private readonly columnCount = computed(() => Math.max(1, Math.trunc(this.columns())));
@@ -225,7 +225,7 @@ export class ChunkMapComponent {
       return {
         definition,
         ariaLabel: 'Chunk map',
-        height: rows * ROW_HEIGHT,
+        height: rows * this.rowHeight(),
       };
     },
   );
