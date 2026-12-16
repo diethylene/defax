@@ -29,7 +29,7 @@ export class KeepFocusVisibleDirective {
   /** Listens for keyboard and focus changes while the host is alive. */
   constructor() {
     const viewport = window.visualViewport;
-    if (viewport === null) return;
+    if (!viewport) return;
     merge(fromEvent(viewport, 'resize'), fromEvent<FocusEvent>(this.host.nativeElement, 'focusin'))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.scheduleScroll());
@@ -49,7 +49,7 @@ export class KeepFocusVisibleDirective {
    */
   private keyboardOpen(): boolean {
     const viewport = window.visualViewport;
-    if (viewport === null) return false;
+    if (!viewport) return false;
     return window.innerHeight - viewport.height - viewport.offsetTop > 0;
   }
 
@@ -61,7 +61,7 @@ export class KeepFocusVisibleDirective {
     const host = this.host.nativeElement;
     const offset =
       element.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - 40;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     host.scrollTo({ top: Math.max(0, offset), behavior: reducedMotion ? 'auto' : 'smooth' });
   }
 }

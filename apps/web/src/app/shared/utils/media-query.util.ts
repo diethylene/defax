@@ -9,7 +9,7 @@ import { fromEvent, map } from 'rxjs';
  * @returns Signal that is true while the query matches.
  */
 export const mediaQuery = (query: string): Signal<boolean> => {
-  const list = inject(DOCUMENT).defaultView?.matchMedia(query);
+  const list = inject(DOCUMENT).defaultView?.matchMedia?.(query);
   if (list === undefined) return signal(false);
   return toSignal(
     fromEvent<MediaQueryListEvent>(list, 'change').pipe(map((event) => event.matches)),
