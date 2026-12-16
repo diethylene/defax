@@ -106,10 +106,19 @@ export const Invalid: Story = {
   },
 };
 
-/** Mobile chips view with matching words. */
+/** Mobile chips view capped at three suggestions with the total match count. */
 export const Chips: Story = {
   args: {
     value: 'or',
+    suggestions: ['orca', 'orbit', 'orange', 'orchard'],
+    mode: 'chips',
+  },
+};
+
+/** Mobile chips row hidden when the value is already a whole word. */
+export const ChipsWholeWord: Story = {
+  args: {
+    value: 'orca',
     suggestions: ['orca', 'orbit', 'orange'],
     mode: 'chips',
   },

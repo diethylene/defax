@@ -1,10 +1,6 @@
 import * as Result from 'effect/Result';
 import { catchError, defer, from, map, type Observable, of } from 'rxjs';
-
-/** Why reading an image from the clipboard failed. */
-export type ClipboardFileError =
-  | { readonly _tag: 'ClipboardDenied' }
-  | { readonly _tag: 'ClipboardEmpty' };
+import type { ClipboardReadError } from '../types/clipboard-read-error.type';
 
 /**
  * Builds a failed clipboard result.
@@ -12,8 +8,8 @@ export type ClipboardFileError =
  * @returns Failed result for the clipboard read.
  */
 export const clipboardFailure = (
-  error: ClipboardFileError,
-): Result.Result<File, ClipboardFileError> => Result.fail(error);
+  error: ClipboardReadError,
+): Result.Result<File, ClipboardReadError> => Result.fail(error);
 
 /**
  * Reads the files carried by a clipboard data transfer.
@@ -68,7 +64,7 @@ export const pastedImageName = (type: string, at: Date): string => {
 export const imageFromClipboard = (
   items: readonly Pick<ClipboardItem, 'types' | 'getType'>[],
   at: Date,
-): Observable<Result.Result<File, ClipboardFileError>> => {
+): Observable<Result.Result<File, ClipboardReadError>> => {
   const [first] = items.flatMap((item) =>
     item.types.filter((type) => type.startsWith('image/')).map((type) => ({ item, type })),
   );
@@ -76,7 +72,7 @@ export const imageFromClipboard = (
   return defer(() =>
     from(first.item.getType(first.type)).pipe(
       map(
-        (blob): Result.Result<File, ClipboardFileError> =>
+        (blob): Result.Result<File, ClipboardReadError> =>
           Result.succeed(new File([blob], pastedImageName(first.type, at), { type: first.type })),
       ),
       catchError(() => of(clipboardFailure({ _tag: 'ClipboardDenied' }))),

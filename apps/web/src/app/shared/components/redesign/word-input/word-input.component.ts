@@ -26,6 +26,9 @@ import { ShortcutKbdComponent } from '../shortcut-kbd/shortcut-kbd.component';
 /** Visual state of the word field. */
 type FieldState = 'idle' | 'valid' | 'invalid';
 
+/** Maximum number of suggestion chips shown at once. */
+const CHIP_LIMIT = 3;
+
 /** One suggestion row in the popover listbox. */
 interface WordOption {
   /** DOM id for aria-activedescendant. */
@@ -46,8 +49,9 @@ interface WordOption {
  * @returns Visual state for the field.
  */
 const fieldStateFor = (hasValue: boolean, invalid: boolean, touched: boolean): FieldState => {
+  if (!hasValue) return 'idle';
   if (invalid) return touched ? 'invalid' : 'idle';
-  return hasValue ? 'valid' : 'idle';
+  return 'valid';
 };
 
 /**
@@ -89,6 +93,7 @@ const errorMessageFor = (errors: readonly ValidationError.WithOptionalFieldTree[
   ],
   providers: [provideIcons({ lucideCheck })],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   templateUrl: './word-input.component.html',
 })
 export class WordInputComponent implements FormValueControl<string> {
@@ -136,6 +141,15 @@ export class WordInputComponent implements FormValueControl<string> {
 
   /** Words that match the typed prefix. */
   protected readonly matches = computed(() => matchesFor(this.value(), this.suggestions()));
+  /** Matches rendered as chips, capped at three. */
+  protected readonly chipMatches = computed(() => this.matches().slice(0, CHIP_LIMIT));
+  /** Whether the chips row is shown for the current value. */
+  protected readonly chipsVisible = computed(() => {
+    const value = this.value().trim().toLowerCase();
+    return (
+      this.matches().length > 0 && !this.suggestions().some((word) => word.toLowerCase() === value)
+    );
+  });
   /** Popover rows with ids and highlight state. */
   protected readonly options = computed<readonly WordOption[]>(() => {
     const matches = this.matches();
@@ -181,6 +195,11 @@ export class WordInputComponent implements FormValueControl<string> {
     if (!this.popoverOpen()) return undefined;
     return this.options()[0]?.id;
   });
+
+  /** Focuses the inner text input. */
+  focus(): void {
+    this.inputElement().nativeElement.focus();
+  }
 
   /** Copies the typed text into the model and reopens a dismissed popover. */
   protected onInput(): void {
