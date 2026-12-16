@@ -1,0 +1,198 @@
+.file-drop-copy-stack {
+  display: grid;
+  width: 100%;
+}
+
+.file-drop-copy {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.file-drop-copy > * {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.file-drop-copy--idle,
+.file-drop-copy--drag,
+.file-drop-actions {
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.file-drop-copy--drag {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.file-drop[data-visual="drag-valid"] .file-drop-copy--drag,
+.file-drop[data-visual="drag-invalid"] .file-drop-copy--drag {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.file-drop[data-visual="drag-valid"] .file-drop-copy--idle,
+.file-drop[data-visual="drag-invalid"] .file-drop-copy--idle {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+}
+
+.file-drop-copy--accepted {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.file-drop[data-visual="accepted"] .file-drop-copy--idle,
+.file-drop[data-visual="accepted"] .file-drop-copy--drag {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) 320ms,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 320ms;
+}
+
+.file-drop[data-visual="accepted"] .file-drop-copy--accepted {
+  animation: file-drop-accepted-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+}
+
+.file-drop[data-visual="accepted"] .file-drop-actions {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1) 380ms,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 380ms;
+}
+
+@keyframes file-drop-accepted-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.file-drop-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+
+.file-drop[data-visual="idle"] .file-drop-icon--upload,
+.file-drop[data-visual="disabled"] .file-drop-icon--upload,
+.file-drop[data-visual="picker-open"] .file-drop-icon--upload,
+.file-drop[data-visual="drag-valid"] .file-drop-icon--march,
+.file-drop[data-visual="drag-invalid"] .file-drop-icon--invalid,
+.file-drop[data-visual="accepted"] .file-drop-icon--accepted {
+  opacity: 1;
+}
+
+.file-drop-march-stem {
+  opacity: 0.2;
+  animation: file-drop-march 1.2s linear infinite;
+}
+
+.file-drop-march-stem--1 {
+  animation-delay: 0s;
+}
+
+.file-drop-march-stem--2 {
+  animation-delay: 0.15s;
+}
+
+.file-drop-march-stem--3 {
+  animation-delay: 0.3s;
+}
+
+@keyframes file-drop-march {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+
+  25%,
+  45% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.2;
+  }
+}
+
+.rejection-flash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: rejection-flash 640ms ease-out;
+}
+
+@keyframes rejection-flash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  20% {
+    box-shadow:
+      0 0 0 2px var(--destructive),
+      0 0 12px 1px color-mix(in oklab, var(--destructive) 55%, transparent);
+  }
+
+  40% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  60% {
+    box-shadow:
+      0 0 0 2px var(--destructive),
+      0 0 12px 1px color-mix(in oklab, var(--destructive) 55%, transparent);
+  }
+
+  80% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .file-drop-copy--idle,
+  .file-drop-copy--drag,
+  .file-drop-actions,
+  .file-drop-icon {
+    transition: none;
+  }
+
+  .file-drop[data-visual="accepted"] .file-drop-copy--accepted {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .file-drop-march-stem {
+    animation: none;
+    opacity: 1;
+  }
+
+  .rejection-flash::before {
+    animation: none;
+  }
+}

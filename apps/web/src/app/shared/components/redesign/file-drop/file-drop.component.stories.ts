@@ -24,6 +24,27 @@ class StoryFileDropDragOverDirective {
   }
 }
 
+/** Forces an accepted selection on the file drop for a story. */
+@Directive({
+  selector: '[storyFileDropAccepted]',
+})
+class StoryFileDropAcceptedDirective {
+  /** Dropzone whose store is forced. */
+  private readonly dropzone = inject(DropzoneDirective, { host: true });
+
+  /** Applies the accepted file after the story renders. */
+  constructor() {
+    afterNextRender(() => {
+      this.dropzone.store.setFiles([
+        new File([new Uint8Array(2_500_000)], 'Quarterly Report.pdf', {
+          type: 'application/pdf',
+        }),
+      ]);
+      this.dropzone.store.setInteraction('idle');
+    });
+  }
+}
+
 /** Default heading for the file drop stories. */
 const DEFAULT_TITLE = 'Drop a File to Send It';
 /** Default description for the file drop stories. */
@@ -68,7 +89,7 @@ const storyTemplate = (directive = '', disabledAttribute = '', slots = ''): stri
   </div>
 `;
 
-/** File drop in its idle, drag-over, invalid, and disabled states. */
+/** File drop in its idle, drag-over, invalid, accepted, and disabled states. */
 const meta: Meta<FileDropComponent> = {
   title: 'Redesign/FileDrop',
   component: FileDropComponent,
@@ -110,6 +131,17 @@ export const Invalid: Story = {
       imports: [HlmButton, ShortcutKbdComponent, StoryFileDropDragOverDirective],
     },
     template: storyTemplate('[storyFileDropDragOver]="\'invalid\'"'),
+  }),
+};
+
+/** File drop with an accepted selection. */
+export const Accepted: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: {
+      imports: [HlmButton, ShortcutKbdComponent, StoryFileDropAcceptedDirective],
+    },
+    template: storyTemplate('[storyFileDropAccepted]="true"'),
   }),
 };
 
