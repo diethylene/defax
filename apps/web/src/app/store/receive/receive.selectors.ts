@@ -365,7 +365,7 @@ const peerValue = (status: ReceiveStatus): string =>
 /**
  * Reads the route carried by a receive status.
  * @param status Current receive status.
- * @returns Route while a transfer runs or verifies, else undefined.
+ * @returns Route while a transfer runs, verifies, or finishes, else undefined.
  */
 const routeOf = (status: ReceiveStatus): TransferRoute | undefined =>
   Match.value(status).pipe(
