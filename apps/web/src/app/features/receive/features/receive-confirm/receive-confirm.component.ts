@@ -2,7 +2,6 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
-  type ElementRef,
   inject,
   viewChild,
 } from '@angular/core';
@@ -36,8 +35,8 @@ export class ReceiveConfirmComponent {
   private readonly store = inject(Store);
   /** Display data of the verify step. */
   protected readonly view = this.store.selectSignal(selectReceiveVerifyView);
-  /** Desktop hold button whose inner control takes focus when the page opens. */
-  private readonly holdButton = viewChild.required<ElementRef<HTMLElement>>('holdButton');
+  /** Desktop hold button that takes focus when the page opens. */
+  private readonly holdButton = viewChild.required<HoldButtonComponent>('holdButton');
   /** Shortcut keys that hold to accept. */
   protected readonly acceptKeys = ['Enter'] as const;
   /** Shortcut keys that decline after a second press. */
@@ -45,9 +44,7 @@ export class ReceiveConfirmComponent {
 
   /** Focuses the hold button once the first render completes. */
   constructor() {
-    afterNextRender(() => {
-      this.holdButton().nativeElement.querySelector<HTMLButtonElement>('button')?.focus();
-    });
+    afterNextRender(() => this.holdButton().focus());
   }
 
   /** Accepts the transfer and starts receiving. */
