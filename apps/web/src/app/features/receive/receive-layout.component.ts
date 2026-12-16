@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { StepperComponent } from '@web/shared/components/redesign/stepper/stepper.component';
 import { selectReceiveStepper } from '@web/store/receive/receive.selectors';
 
-/** Shows the receive flow stepper above its placeholder content. */
+/** Shows the receive flow stepper above its routed step. */
 @Component({
   selector: 'app-receive-layout',
-  imports: [StepperComponent],
+  imports: [RouterOutlet, StepperComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-5 sm:gap-6">
@@ -24,7 +25,7 @@ import { selectReceiveStepper } from '@web/store/receive/receive.selectors';
           variant="bar"
         />
       </div>
-      <p>receive works</p>
+      <div class="page-transition"><router-outlet /></div>
     </div>
   `,
 })
