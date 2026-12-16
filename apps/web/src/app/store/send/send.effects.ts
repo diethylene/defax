@@ -281,6 +281,7 @@ export const sendHashToast$ = createEffect(
             });
           }),
           Match.tag('Complete', () => {
+            // Sonner keeps the custom component on an id update, so dismiss before showing the stock toast.
             toast.dismiss(HASH_PROGRESS_TOAST_ID);
             toast.success('File Ready', {
               description: fileName,
