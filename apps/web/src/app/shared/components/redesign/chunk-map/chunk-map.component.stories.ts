@@ -5,12 +5,12 @@ import { ChunkMapComponent } from './chunk-map.component';
 /**
  * Builds an ack time for one chunk index.
  * @param index Zero-based chunk index.
- * @returns Stable ack time label.
+ * @returns Stable ack time label in `HH:mm:ss.SSS` form.
  */
 const ackTime = (index: number): string => {
   const minutes = 4 + Math.floor(index / 60);
   const seconds = index % 60;
-  return `12:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  return `12:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.000`;
 };
 
 /**
