@@ -34,11 +34,12 @@ const meta: Meta<EventLogComponent> = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="w-full max-w-md p-4"><app-event-log [entries]="entries" [label]="label"></app-event-log></div>',
+      '<div class="w-full max-w-md p-4"><app-event-log [entries]="entries" [label]="label" [stagger]="stagger"></app-event-log></div>',
   }),
   args: {
     entries: mixedEntries,
     label: 'Event log',
+    stagger: false,
   },
 };
 
@@ -57,4 +58,9 @@ export const Empty: Story = {
 /** Long log with many rows. */
 export const Long: Story = {
   args: { entries: longEntries },
+};
+
+/** Rows entering one after another. */
+export const Stagger: Story = {
+  args: { stagger: true },
 };

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import type { StatusTone } from '../../../types/status-tone.type';
+import { staggerDelayMs } from '../../../utils/stagger-delay-ms.util';
 import type { KeyValueItem } from './key-value-item.interface';
 
 /** Supported layouts for the key-value rows. */
@@ -25,6 +26,19 @@ const VALUE_ALIGNMENT = {
 const ROW_BASE =
   'rounded-md px-1 py-1.5 transition-colors duration-150 ease-out hover:bg-muted/50 motion-reduce:transition-none';
 
+/** Row classes for a layout, with the entrance animation when stagger is on. */
+const rowClasses = (layout: KeyValueLayout, stagger: boolean): string => {
+  const classes = `${ROW_BASE} ${ROW_CLASSES[layout]}`;
+  if (stagger) return `${classes} row-enter`;
+  return classes;
+};
+
+/** Entrance delay for a row at an index, or null when stagger is off. */
+const rowDelay = (stagger: boolean, index: number): number | null => {
+  if (stagger) return staggerDelayMs(index);
+  return null;
+};
+
 /** Value colour class per tone, with neutral as the default foreground. */
 const TONE_CLASSES = {
   neutral: 'text-foreground',
@@ -33,9 +47,6 @@ const TONE_CLASSES = {
   muted: 'text-muted-foreground',
   destructive: 'text-destructive',
 } satisfies Record<StatusTone | 'neutral', string>;
-
-/** Delay between staggered rows in milliseconds. */
-const STAGGER_MS = 40;
 
 /** One key-value row prepared for rendering. */
 interface KeyValueRow {
@@ -61,26 +72,6 @@ interface KeyValueRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   templateUrl: './key-value-list.component.html',
-  styles: `
-    @keyframes kv-row-enter {
-      from {
-        opacity: 0;
-        transform: translateY(-2px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-    .kv-row-enter {
-      animation: kv-row-enter 150ms ease-out both;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .kv-row-enter {
-        animation: none;
-      }
-    }
-  `,
 })
 export class KeyValueListComponent {
   /** Rows to render. */
@@ -94,14 +85,13 @@ export class KeyValueListComponent {
   protected readonly rows = computed<readonly KeyValueRow[]>(() => {
     const layout = this.layout();
     const stagger = this.stagger();
-    const enterClass = stagger ? ' kv-row-enter' : '';
     return this.items().map((item, index) => ({
       label: item.label,
       value: item.value,
-      rowClass: `${ROW_BASE} ${ROW_CLASSES[layout]}${enterClass}`,
+      rowClass: rowClasses(layout, stagger),
       valueClass: `flex min-w-0 items-center gap-1.5 font-mono text-[13px] tabular-nums ${VALUE_ALIGNMENT[layout]} ${TONE_CLASSES[item.tone ?? 'neutral']}`,
       check: item.check === true,
-      delay: stagger ? index * STAGGER_MS : null,
+      delay: rowDelay(stagger, index),
     }));
   });
 }
