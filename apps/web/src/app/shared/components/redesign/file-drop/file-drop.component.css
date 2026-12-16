@@ -126,55 +126,45 @@
 }
 
 .file-drop-strip-chevrons {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 120px;
-  height: 70%;
-}
-
-@media (min-width: 640px) {
-  .file-drop-strip-chevrons {
-    width: 160px;
-  }
-}
-
-.file-drop-strip-chevron {
   display: block;
-  width: 100%;
-  height: auto;
+}
+
+.file-drop-strip-chevrons polyline {
   opacity: 0.15;
+  transform-box: fill-box;
   animation: file-drop-strip-light 1.4s ease-in-out infinite;
 }
 
-.file-drop-strip-chevron:nth-child(1) {
+.file-drop-strip-chevrons polyline:nth-child(1) {
   animation-delay: 0s;
 }
 
-.file-drop-strip-chevron:nth-child(2) {
-  animation-delay: 0.12s;
+.file-drop-strip-chevrons polyline:nth-child(2) {
+  animation-delay: 0.14s;
 }
 
-.file-drop-strip-chevron:nth-child(3) {
-  animation-delay: 0.24s;
+.file-drop-strip-chevrons polyline:nth-child(3) {
+  animation-delay: 0.28s;
 }
 
-.file-drop-strip-chevron:nth-child(4) {
-  animation-delay: 0.36s;
+.file-drop-strip-chevrons polyline:nth-child(4) {
+  animation-delay: 0.42s;
 }
 
-.file-drop-strip-chevron:nth-child(5) {
-  animation-delay: 0.48s;
+.file-drop-strip-chevrons polyline:nth-child(5) {
+  animation-delay: 0.56s;
 }
 
 @keyframes file-drop-strip-light {
   0%,
   100% {
     opacity: 0.15;
+    transform: translateY(0);
   }
 
   50% {
     opacity: 1;
+    transform: translateY(3px);
   }
 }
 
@@ -228,7 +218,7 @@
     transform: none;
   }
 
-  .file-drop-strip-chevron {
+  .file-drop-strip-chevrons polyline {
     animation: none;
     opacity: 1;
   }
