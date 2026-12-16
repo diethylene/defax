@@ -1,0 +1,43 @@
+<div class="hidden sm:flex flex-col gap-4">
+  <app-side-column [view]="view()" variant="cards" />
+</div>
+<div class="fixed inset-x-0 bottom-0 z-40 border-t bg-background sm:hidden">
+  <hlm-drawer>
+    <button
+      hlmBtn
+      hlmDrawerTrigger
+      variant="ghost"
+      type="button"
+      class="h-11 w-full gap-2.5 px-4 border-b"
+    >
+      <app-status-dot
+        [tone]="view().status.tone"
+        [pulse]="view().status.pulse"
+        [label]="view().status.label"
+      />
+      <span class="flex-1 truncate text-left font-medium">{{ view().status.label }}</span>
+      <span class="text-muted-foreground">Session</span>
+      <ng-icon name="lucideChevronUp" size="16px" aria-hidden="true" />
+    </button>
+    <hlm-drawer-content *hlmDrawerPortal="let ctx">
+      <hlm-drawer-header class="flex-row items-center gap-2">
+        <app-status-dot [tone]="view().status.tone" [pulse]="view().status.pulse" />
+        <h2 hlmDrawerTitle class="flex-1 text-left">Session</h2>
+        <button
+          hlmBtn
+          hlmDrawerClose
+          variant="ghost"
+          type="button"
+          class="size-11"
+          aria-label="Close session panel"
+        >
+          <ng-icon name="lucideChevronDown" size="16px" aria-hidden="true" />
+        </button>
+      </hlm-drawer-header>
+      <div class="px-4 pt-1 pb-3">
+        <app-side-column [view]="view()" variant="flat" />
+      </div>
+    </hlm-drawer-content>
+  </hlm-drawer>
+  <div class="h-5"></div>
+</div>
