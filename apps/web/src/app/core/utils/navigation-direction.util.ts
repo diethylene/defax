@@ -66,6 +66,14 @@ const isBackward = (from: RouteStep | null, to: RouteStep | null): boolean =>
   from !== null && to !== null && from.flow === to.flow && to.step < from.step;
 
 /**
+ * Reads the transfer flow a snapshot points at.
+ * @param snapshot Snapshot to resolve.
+ * @returns The flow, or undefined when the snapshot is not inside a flow.
+ */
+export const flowOfSnapshot = (snapshot: ActivatedRouteSnapshot): Flow | undefined =>
+  routeStep(snapshot)?.flow;
+
+/**
  * Derives the animation direction between two snapshots.
  * @param from Snapshot the transition leaves.
  * @param to Snapshot the transition enters.

@@ -1,0 +1,121 @@
+<ng-template #preflightBadge>
+  <app-tone-badge [tone]="preflightBadgeTone()">{{ preflightCount() }}</app-tone-badge>
+</ng-template>
+
+<ng-template #preflightBody>
+  <app-key-value-list [items]="preflight().rows" layout="justified" />
+  <hlm-separator />
+  <a
+    hlmBtn
+    variant="ghost"
+    size="sm"
+    class="w-full justify-between"
+    routerLink="/relay-help"
+    href="/relay-help"
+  >
+    Check Relay
+    <ng-icon name="lucideChevronRight" size="16px" aria-hidden="true" />
+  </a>
+</ng-template>
+
+<ng-template #logBadge>
+  <app-tone-badge tone="success" [dot]="true" [pulse]="true">Live</app-tone-badge>
+</ng-template>
+
+<ng-template #logBody>
+  @if (hasEntries()) {
+    <app-event-log [entries]="entries()" />
+  } @else {
+    <hlm-empty>
+      <hlm-empty-header>
+        <h3 hlmEmptyTitle>No Events Yet</h3>
+        <p hlmEmptyDescription>Steps appear here as the session runs.</p>
+      </hlm-empty-header>
+    </hlm-empty>
+  }
+</ng-template>
+
+@switch (variant()) {
+  @case ('cards') {
+    <section hlmCard size="sm">
+      <div hlmCardHeader>
+        <h2 hlmCardTitle>Session</h2>
+      </div>
+      <div hlmCardContent>
+        <app-key-value-list [items]="view().rows" layout="justified" />
+      </div>
+    </section>
+
+    @if (view().preflight) {
+      <div
+        class="side-section"
+        [animate.enter]="preflightEnter()"
+        animate.leave="side-section-leave"
+      >
+        <div class="min-h-0 overflow-hidden">
+          <section hlmCard size="sm">
+            <div hlmCardHeader>
+              <h2 hlmCardTitle>Preflight</h2>
+              <div hlmCardAction>
+                <ng-container [ngTemplateOutlet]="preflightBadge" />
+              </div>
+            </div>
+            <div hlmCardContent class="flex flex-col gap-3">
+              <ng-container [ngTemplateOutlet]="preflightBody" />
+            </div>
+          </section>
+        </div>
+      </div>
+    }
+
+    <section hlmCard size="sm">
+      <div hlmCardHeader>
+        <h2 hlmCardTitle>Log</h2>
+        @if (view().live) {
+          <div hlmCardAction>
+            <ng-container [ngTemplateOutlet]="logBadge" />
+          </div>
+        }
+      </div>
+      <div hlmCardContent>
+        <ng-container [ngTemplateOutlet]="logBody" />
+      </div>
+    </section>
+  }
+  @case ('flat') {
+    <section class="flex flex-col gap-3">
+      <app-key-value-list [items]="view().rows" layout="justified" />
+    </section>
+
+    @if (view().preflight) {
+      <div
+        class="side-section"
+        [animate.enter]="preflightEnter()"
+        animate.leave="side-section-leave"
+      >
+        <div class="flex min-h-0 flex-col gap-4 overflow-hidden">
+          <hlm-separator />
+          <section class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">Preflight</h3>
+              <ng-container [ngTemplateOutlet]="preflightBadge" />
+            </div>
+            <ng-container [ngTemplateOutlet]="preflightBody" />
+          </section>
+        </div>
+      </div>
+    }
+
+    <hlm-separator />
+
+    <section class="flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-semibold">Log</h3>
+        @if (view().live) {
+          <ng-container [ngTemplateOutlet]="logBadge" />
+        }
+      </div>
+      <ng-container [ngTemplateOutlet]="logBody" />
+    </section>
+  }
+}
