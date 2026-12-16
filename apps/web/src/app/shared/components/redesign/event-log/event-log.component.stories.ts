@@ -13,7 +13,7 @@ const mixedEntries: LogEntry[] = [
 /** A long log that overflows the usual card height. */
 const longEntries: LogEntry[] = [
   { id: '1', time: '10:14.882', text: 'File Read · 48.2 MB', tone: 'muted' },
-  { id: '2', time: '10:14.901', text: 'Hashing Started', tone: 'muted' },
+  { id: '2', time: '10:14.901', text: 'Making Fingerprint (SHA-256)', tone: 'muted' },
   { id: '3', time: '10:14.949', text: 'Handshake Complete', tone: 'success' },
   { id: '4', time: '10:15.142', text: 'Waiting for Peer', tone: 'warning' },
   { id: '5', time: '10:15.210', text: 'Offer Sent', tone: 'muted' },
