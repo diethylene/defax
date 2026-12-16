@@ -1,3 +1,5 @@
+import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
+
 /** Result of a finished transfer. */
 export interface TransferSummary {
   /** Name of the file, or empty before the transfer finishes. */
@@ -12,4 +14,8 @@ export interface TransferSummary {
   readonly timeTaken: number | undefined;
   /** File checksum, or undefined when none is known. */
   readonly digest: string | undefined;
+  /** Transfer route, or undefined before the transfer finishes. */
+  readonly route: TransferRoute | undefined;
+  /** Number of chunks the file was split into, or 0 before the transfer finishes. */
+  readonly chunks: number;
 }

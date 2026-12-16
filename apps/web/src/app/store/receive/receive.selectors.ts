@@ -10,6 +10,7 @@ import type { StepperView } from '@web/core/interfaces/stepper-view.interface';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirmation.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
+import type { TransferReceiptView } from '@web/core/interfaces/transfer-receipt-view.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
 import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
 import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
@@ -19,6 +20,7 @@ import { peerLabel } from '@web/core/utils/peer-label.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
+import { toTransferReceiptView } from '@web/core/utils/transfer-receipt-view.util';
 import { toTransferView } from '@web/core/utils/transfer-view.util';
 import { toVerifyView } from '@web/core/utils/verify-view.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
@@ -32,6 +34,7 @@ import {
 import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
+import { environment } from '../../../environments/environment';
 import type { CodeFieldValidity } from './code-entry.type';
 import { receiveFeature } from './receive.reducer';
 import type { ReceivePhase } from './receive-phase.type';
@@ -71,6 +74,8 @@ const EMPTY_SUMMARY: TransferSummary = {
   peerOs: '',
   timeTaken: undefined,
   digest: undefined,
+  route: undefined,
+  chunks: 0,
 };
 
 /** Whether each running status is checking the arrived file. */
@@ -249,10 +254,19 @@ export const selectReceiveSummary = createSelector(
         peerOs: done.peerIdentity.os,
         timeTaken: done.elapsedMs / 1000,
         digest: done.digest,
+        route: done.route,
+        chunks: Math.ceil(done.file.size / environment.transfer.chunkSize),
       })),
       Match.orElse(() => EMPTY_SUMMARY),
     ),
 );
+
+/** Receipt page display data for the receive flow. */
+export const selectReceiveReceiptView: MemoizedSelector<object, TransferReceiptView> =
+  createSelector(
+    selectReceiveSummary,
+    (summary): TransferReceiptView => toTransferReceiptView('receive', summary),
+  );
 
 /** Whether the receive is waiting for the handshake to finish. */
 export const selectReceiveConnecting = createSelector(
@@ -349,6 +363,7 @@ const routeOf = (status: ReceiveStatus): TransferRoute | undefined =>
       'Verifying',
       ({ progress }): TransferRoute | undefined => progress.route,
     ),
+    Match.tag('Done', ({ route }): TransferRoute | undefined => route),
     Match.orElse((): TransferRoute | undefined => undefined),
   );
 
