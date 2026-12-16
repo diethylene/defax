@@ -30,12 +30,24 @@ const bufferedValue = (link: LinkStats | undefined): string =>
     onSome: ({ bufferedBytes }): string => formatFileSize(bufferedBytes),
   });
 
+/** Buffered row builders keyed by whether the flow reports a send buffer. */
+const BUFFERED_ROWS = {
+  true: (link: LinkStats | undefined): readonly KeyValueItem[] => [
+    { label: 'Buffered', value: bufferedValue(link) },
+  ],
+  false: (_link: LinkStats | undefined): readonly KeyValueItem[] => [],
+} satisfies Record<`${boolean}`, (link: LinkStats | undefined) => readonly KeyValueItem[]>;
+
 /**
- * Builds the RTT and Buffered session rows for a live link sample.
+ * Builds the RTT and optional Buffered session rows for a live link sample.
  * @param link Link sample for the live transfer, or undefined.
- * @returns RTT and Buffered rows, each unset when there is no sample.
+ * @param options Whether the flow reports a send buffer, defaults to true.
+ * @returns RTT and optional Buffered rows, each unset when there is no sample.
  */
-export const linkStatsRows = (link: LinkStats | undefined): readonly KeyValueItem[] => [
+export const linkStatsRows = (
+  link: LinkStats | undefined,
+  options: { readonly buffered: boolean } = { buffered: true },
+): readonly KeyValueItem[] => [
   { label: 'RTT', value: rttValue(link) },
-  { label: 'Buffered', value: bufferedValue(link) },
+  ...BUFFERED_ROWS[`${options.buffered}`](link),
 ];

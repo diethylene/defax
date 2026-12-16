@@ -92,6 +92,39 @@ const summaryOf = (file: FileMetadata | undefined): FileSummary | undefined =>
   );
 
 /**
+ * Shows the announced file size while the transfer total is still zero.
+ * @param total Total bytes reported by the transfer.
+ * @param announced Announced file size in bytes.
+ * @returns Reported total when set, else the announced size.
+ */
+const totalOrAnnounced = (total: number, announced: number): number =>
+  ({ true: announced, false: total })[`${total === 0}`];
+
+/**
+ * Falls back to the announced file size while the displayed total is still zero.
+ * @param announced Announced file size in bytes.
+ * @returns Modifier that fills in a zero total.
+ */
+const withAnnouncedTotal =
+  (announced: number) =>
+  (progress: ProgressTransfer): ProgressTransfer => ({
+    ...progress,
+    total: totalOrAnnounced(progress.total, announced),
+  });
+
+/**
+ * Reads the announced file size a status carries.
+ * @param status Current receive status.
+ * @returns Announced file size in bytes, or zero outside a running transfer.
+ */
+const announcedSizeOf = (status: ReceiveStatus): number =>
+  pipe(
+    Option.fromUndefinedOr(activeOf(status)),
+    Option.map((active) => active.file.size),
+    Option.getOrElse(() => 0),
+  );
+
+/**
  * Reads the live transfer a status describes.
  * @param status Current receive status.
  * @returns Bytes, route and peers of the running transfer, or the empty transfer outside one.
@@ -192,7 +225,8 @@ export const selectReceiveVerifyView = createSelector(
 export const selectReceiveProgress = createSelector(
   receiveFeature.selectStatus,
   transferMetricsFeature.selectSample,
-  (status, sample): ProgressTransfer => toProgressTransfer(liveOf(status), sample),
+  (status, sample): ProgressTransfer =>
+    pipe(toProgressTransfer(liveOf(status), sample), withAnnouncedTotal(announcedSizeOf(status))),
 );
 
 /** Display data the receiver's transfer screen shows. */
@@ -364,7 +398,7 @@ export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnV
           { label: 'Peer', value: peerValue(status) },
           { label: 'Pairing', ...RECEIVE_PAIRING_VIEW[status._tag] },
           { label: 'Route', value: routeValue(status) },
-          ...linkStatsRows(liveLink),
+          ...linkStatsRows(liveLink, { buffered: false }),
         ],
         ...flags,
         status: statusView,
