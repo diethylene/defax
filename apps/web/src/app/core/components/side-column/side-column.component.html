@@ -24,7 +24,7 @@
 
 <ng-template #logBody>
   @if (hasEntries()) {
-    <app-event-log [entries]="entries()" />
+    <app-event-log [entries]="entries()" [stagger]="true" />
   } @else {
     <hlm-empty>
       <hlm-empty-header>
