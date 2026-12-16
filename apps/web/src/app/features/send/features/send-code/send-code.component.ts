@@ -106,13 +106,12 @@ export class SendCodeComponent {
   protected readonly digest = computed(() => this.sendCode().digest);
   /** Whether the browser can open the share sheet with text. */
   protected readonly canShare = canShareText(navigator);
-  /** Whether the fingerprint has arrived so the badge reads Sealed. */
-  protected readonly sealed = computed(() => this.digest() !== undefined);
+  /** Seal state derived from the file fingerprint. */
+  protected readonly sealState = computed<SealState>(() =>
+    this.digest() === undefined ? 'Preparing' : 'Sealed',
+  );
   /** Badge tone, label and pulse matching the file seal state. */
-  protected readonly sealBadge = computed(() => {
-    if (this.sealed()) return SEAL_BADGES.Sealed;
-    return SEAL_BADGES.Preparing;
-  });
+  protected readonly sealBadge = computed(() => SEAL_BADGES[this.sealState()]);
   /** Accessible label of the code display, spoken as digits and words. */
   protected readonly codeLabel = computed(() => `Code ${this.code().replaceAll('-', ' ')}`);
   /** Phone metadata line with the first fingerprint group once it arrives. */
