@@ -432,6 +432,17 @@ const SEND_CODE_USES = {
   Failed: UNSET_VALUE,
 } satisfies Record<SendStatus['_tag'], string>;
 
+/** Keys row value shown for each send status. */
+const SEND_KEYS_VIEW = {
+  Idle: { value: UNSET_VALUE },
+  AwaitingPeer: { value: UNSET_VALUE },
+  SasConfirm: { value: UNSET_VALUE },
+  Transferring: { value: UNSET_VALUE },
+  Verifying: { value: UNSET_VALUE },
+  Done: { value: 'Discarded' },
+  Failed: { value: UNSET_VALUE },
+} as const satisfies Record<SendStatus['_tag'], Pick<KeyValueItem, 'value'>>;
+
 /** Badge visibility for each send status. */
 const SEND_COLUMN_FLAGS = {
   Idle: { live: false, preflight: true },
@@ -495,6 +506,7 @@ export const selectSendSessionColumn: MemoizedSelector<object, SessionColumnView
         { label: 'Code Uses', value: SEND_CODE_USES[status._tag] },
         { label: 'Peer', value: peerValue(status) },
         { label: 'Route', value: routeValue(status) },
+        { label: 'Keys', ...SEND_KEYS_VIEW[status._tag] },
         ...linkStatsRows(liveLink),
       ],
       ...flags,

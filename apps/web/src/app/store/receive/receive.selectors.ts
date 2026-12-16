@@ -327,6 +327,17 @@ const RECEIVE_PAIRING_VIEW = {
   Failed: { value: UNSET_VALUE },
 } as const satisfies Record<ReceiveStatus['_tag'], Pick<KeyValueItem, 'value' | 'tone' | 'check'>>;
 
+/** Keys row value shown for each receive status. */
+const RECEIVE_KEYS_VIEW = {
+  Idle: { value: UNSET_VALUE },
+  Connecting: { value: UNSET_VALUE },
+  Confirming: { value: UNSET_VALUE },
+  Transferring: { value: UNSET_VALUE },
+  Verifying: { value: UNSET_VALUE },
+  Done: { value: 'Discarded' },
+  Failed: { value: UNSET_VALUE },
+} as const satisfies Record<ReceiveStatus['_tag'], Pick<KeyValueItem, 'value'>>;
+
 /** Badge visibility for each receive status. */
 const RECEIVE_COLUMN_FLAGS = {
   Idle: { live: false, preflight: true },
@@ -413,6 +424,7 @@ export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnV
           { label: 'Peer', value: peerValue(status) },
           { label: 'Pairing', ...RECEIVE_PAIRING_VIEW[status._tag] },
           { label: 'Route', value: routeValue(status) },
+          { label: 'Keys', ...RECEIVE_KEYS_VIEW[status._tag] },
           ...linkStatsRows(liveLink, { buffered: false }),
         ],
         ...flags,

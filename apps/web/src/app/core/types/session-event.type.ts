@@ -35,6 +35,7 @@ export type SessionEvent =
   | { readonly _tag: 'PeerVerified' }
   | { readonly _tag: 'Verified' }
   | { readonly _tag: 'SessionClosed' }
+  | { readonly _tag: 'KeysDiscarded' }
   | { readonly _tag: 'Canceled' }
   | { readonly _tag: 'PeerLeft' }
   | { readonly _tag: 'RelayError'; readonly code: ErrorCode }

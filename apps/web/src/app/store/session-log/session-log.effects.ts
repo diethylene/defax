@@ -122,7 +122,7 @@ const sendEventsFor = (action: LoggedSendAction): readonly SessionEvent[] =>
     ),
     Match.when({ type: SendActions.transferComplete.type }, () => events({ _tag: 'AllBytesSent' })),
     Match.when({ type: SendActions.transferVerified.type }, () =>
-      events({ _tag: 'PeerVerified' }, { _tag: 'SessionClosed' }),
+      events({ _tag: 'PeerVerified' }, { _tag: 'SessionClosed' }, { _tag: 'KeysDiscarded' }),
     ),
     Match.when({ type: SendActions.disconnect.type }, () => events({ _tag: 'Canceled' })),
     Match.exhaustive,
@@ -159,7 +159,7 @@ const receiveEventsFor = (action: LoggedReceiveAction): readonly SessionEvent[] 
       events({ _tag: 'Failed', error }),
     ),
     Match.when({ type: ReceiveActions.transferVerified.type }, () =>
-      events({ _tag: 'Verified' }, { _tag: 'SessionClosed' }),
+      events({ _tag: 'Verified' }, { _tag: 'SessionClosed' }, { _tag: 'KeysDiscarded' }),
     ),
     Match.when({ type: ReceiveActions.connectionLost.type }, ({ reason }) =>
       events({ _tag: 'ConnectionLost', reason }),
