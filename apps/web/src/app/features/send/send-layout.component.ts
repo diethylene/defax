@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { StepperComponent } from '@web/shared/components/redesign/stepper/stepper.component';
 import { selectSendStepper } from '@web/store/send/send.selectors';
 
-/** Shows the send flow stepper above its placeholder content. */
+/** Shows the send flow stepper above its routed step. */
 @Component({
   selector: 'app-send-layout',
-  imports: [StepperComponent],
+  imports: [RouterOutlet, StepperComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-5 sm:gap-6">
@@ -24,7 +25,7 @@ import { selectSendStepper } from '@web/store/send/send.selectors';
           variant="bar"
         />
       </div>
-      <p>send works</p>
+      <div><router-outlet /></div>
     </div>
   `,
 })
