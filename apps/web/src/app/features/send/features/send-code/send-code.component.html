@@ -1,76 +1,169 @@
+<app-page-heading heading="Share This Code">
+  <span class="hidden sm:inline">
+    Give it to the receiver. When they enter it on the Receive page and accept, the transfer
+    starts.
+  </span>
+  <span class="sm:hidden">Give it to the receiver. It works once.</span>
+</app-page-heading>
+
 <section
-  class="mx-auto flex w-full max-w-2xl flex-col items-center gap-10 px-4 py-12 sm:px-6 sm:py-16"
+  hlmCard
+  class="w-full [--card-spacing:--spacing(4)] gap-3.5 sm:gap-4 sm:[--card-spacing:--spacing(6)]"
 >
-  <header class="flex flex-col items-center gap-2 text-center">
-    <h1 class="text-3xl font-semibold tracking-tight text-foreground">
-      Share this code
-    </h1>
-    <p class="max-w-md text-balance text-muted-foreground">
-      Provide this single-use code to the receiver. When the receiver enters the
-      code on the Receive page and accepts, the file will begin to transfer.
-    </p>
-  </header>
-
-  <section hlmCard class="w-full">
-    <div hlmCardContent class="flex flex-col gap-4">
-      <app-send-code-field [code]="sendCode().code" />
-
-      <hlm-separator />
-
-      <app-spinner
-        heading="Waiting for the receiver to connect..."
-        subheading="Keep this tab open. Closing it cancels the transfer."
+  <div hlmCardHeader class="hidden sm:grid">
+    <h2 hlmCardTitle class="font-semibold">One-Time Code</h2>
+    <p hlmCardDescription>Read it out or paste it. It works once.</p>
+    <div hlmCardAction>
+      <app-tone-badge tone="neutral">Single Use</app-tone-badge>
+    </div>
+  </div>
+  <div hlmCardContent class="flex flex-col gap-3.5 sm:gap-4">
+    @if (code()) {
+      <app-code-display
+        size="lg"
+        [digits]="pin()"
+        [words]="words()"
+        [label]="codeLabel()"
       />
-    </div>
-  </section>
+    } @else {
+      <div
+        class="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center"
+        aria-hidden="true"
+      >
+        <div class="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:gap-2.5">
+          @for (slot of skeletonSlots; track slot) {
+            <hlm-skeleton class="h-15 min-w-0 flex-1 rounded-md sm:h-16 sm:w-12 sm:flex-none" />
+          }
+        </div>
+        <div class="flex w-full items-center gap-2 sm:contents">
+          @for (word of skeletonWords; track word) {
+            <hlm-skeleton class="h-13 min-w-0 flex-1 rounded-lg sm:h-16 sm:w-16 sm:flex-none" />
+          }
+        </div>
+      </div>
+    }
 
-  <section hlmCard class="w-full">
-    <div hlmCardContent class="flex flex-col gap-4">
-      @let file = sendCode().metadata;
-      @if (file) {
-        <div class="flex items-center gap-3">
-          <span
-            class="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-muted text-foreground"
-          >
-            <ng-icon name="lucideFile" size="20" />
+    <hlm-separator />
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex w-full items-center gap-2.5 sm:w-auto">
+        <hlm-spinner class="text-warning" aria-label="Waiting for the Receiver" />
+        <span class="text-sm font-medium text-foreground">Waiting for the Receiver</span>
+        <span
+          class="ml-auto font-mono text-[13px] tabular-nums text-muted-foreground sm:ml-0"
+          >{{ elapsed() }}</span
+        >
+      </div>
+      <div class="hidden gap-2 sm:flex">
+        <app-confirm-button
+          label="Cancel"
+          [keys]="escapeKeys"
+          (confirmed)="cancel()"
+        />
+        <button
+          type="button"
+          hlmBtn
+          size="lg"
+          appCopy
+          [value]="code()"
+          [appShortcut]="copyKeys"
+          [shortcutYieldsToSelection]="true"
+          [disabled]="code() === ''"
+          (copySucceeded)="onCopied($event)"
+          (copyFailed)="onCopyFailed()"
+        >
+          <ng-icon name="lucideCopy" aria-hidden="true" />
+          Copy Code
+          <span class="hidden sm:inline-flex">
+            <app-shortcut-kbd [keys]="copyKeys" />
           </span>
-          <div class="flex min-w-0 flex-col gap-0.5">
-            <span class="truncate text-sm font-medium text-foreground">{{
-              file.name
-            }}</span>
-            <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <span>{{ file.size | fileSize }}</span>
-              <span aria-hidden="true">·</span>
-              <span>{{ file.extension | fileType }}</span>
-              <span aria-hidden="true">·</span>
-              <span>{{ file.lastModified | date: 'mediumDate' }}</span>
-            </span>
-          </div>
-        </div>
-      } @else {
-        <div class="flex items-center gap-3">
-          <hlm-skeleton class="size-10 shrink-0 rounded-[10px]" />
-          <div class="flex flex-col gap-2">
-            <hlm-skeleton class="h-4 w-40" />
-            <hlm-skeleton class="h-4 w-64" />
-          </div>
-        </div>
-      }
-
-      <hlm-separator />
-
-      <app-sha-checksum [checksum]="sendCode().digest" />
+        </button>
+      </div>
     </div>
-  </section>
-
-  <button
-    type="button"
-    hlmBtn
-    variant="outline"
-    size="lg"
-    class="self-end"
-    (click)="cancel()"
-  >
-    Cancel
-  </button>
+  </div>
 </section>
+
+<section hlmCard class="w-full [--card-spacing:--spacing(4)] gap-3.5">
+  <div hlmCardContent class="flex flex-col gap-3.5">
+    @if (metadata(); as file) {
+      <div class="flex items-center gap-3">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-muted text-foreground sm:size-10"
+        >
+          <ng-icon name="lucideFile" class="text-[18px] sm:text-[20px]" aria-hidden="true" />
+        </span>
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="truncate text-sm font-medium text-foreground">{{ file.name }}</span>
+          <span class="hidden items-center gap-1.5 text-[13px] text-muted-foreground sm:flex">
+            <span>{{ file.size | fileSize }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ file.extension | fileType }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ file.lastModified | date: 'mediumDate' }}</span>
+          </span>
+          <span class="font-mono text-[13px] text-muted-foreground sm:hidden">{{
+            phoneMeta()
+          }}</span>
+        </div>
+        <app-tone-badge [tone]="sealBadge().tone" [dot]="true" [pulse]="sealBadge().pulse">{{
+          sealBadge().label
+        }}</app-tone-badge>
+      </div>
+      <div class="hidden flex-col gap-3.5 sm:flex">
+        <hlm-separator />
+        <app-hash-block [hash]="digest()" />
+      </div>
+    } @else {
+      <div class="flex items-center gap-3">
+        <hlm-skeleton class="size-10 shrink-0 rounded-[10px]" />
+        <div class="flex flex-col gap-2">
+          <hlm-skeleton class="h-4 w-40" />
+          <hlm-skeleton class="h-4 w-64" />
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<p class="hidden text-[13px] text-muted-foreground sm:block">
+  Keep this tab open. Closing it cancels the transfer.
+</p>
+
+<ng-template appBottomBarActions>
+  @if (canShare) {
+    <button
+      type="button"
+      hlmBtn
+      class="h-11 w-full text-[15px]"
+      [disabled]="code() === ''"
+      (click)="share()"
+    >
+      <ng-icon name="lucideShare" aria-hidden="true" />
+      Share Code
+    </button>
+  }
+  <div class="flex gap-2">
+    <button
+      type="button"
+      hlmBtn
+      variant="outline"
+      class="h-11 flex-1 text-[15px]"
+      appCopy
+      [value]="code()"
+      [appShortcut]="copyKeys"
+      [shortcutYieldsToSelection]="true"
+      [disabled]="code() === ''"
+      (copySucceeded)="onCopied($event)"
+      (copyFailed)="onCopyFailed()"
+    >
+      <ng-icon name="lucideCopy" aria-hidden="true" />
+      Copy
+    </button>
+    <app-confirm-button
+      class="flex-1"
+      label="Cancel"
+      [keys]="escapeKeys"
+      (confirmed)="cancel()"
+    />
+  </div>
+</ng-template>

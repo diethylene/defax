@@ -16,6 +16,7 @@ import type { TransferSummary } from '@web/core/interfaces/transfer-summary.inte
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
+import { normalizePassword } from '@web/core/utils/password.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
@@ -225,20 +226,31 @@ const processedOf = (status: SendStatus): number =>
     Match.orElse(() => 0),
   );
 
+/** Empty code parts shown before the room exists. */
+const EMPTY_CODE_PARTS: Pick<SendCodeView, 'code' | 'pin' | 'words'> = {
+  code: '',
+  pin: '',
+  words: [],
+};
+
 /**
- * Code the receiver types to join the sender.
+ * Code, PIN, and words the receiver needs to join the sender.
  * @param status Current send status.
- * @returns The formatted code, or empty outside the waiting step.
+ * @returns The code parts, or empty parts outside the waiting step.
  */
-const codeOf = (status: SendStatus): string =>
+const codePartsOf = (status: SendStatus): Pick<SendCodeView, 'code' | 'pin' | 'words'> =>
   Match.value(status).pipe(
     Match.tag('AwaitingPeer', ({ roomId, password }) =>
       Option.match(Option.fromUndefinedOr(roomId), {
-        onNone: () => '',
-        onSome: (roomId) => formatReceiveCode({ roomId, password }),
+        onNone: () => EMPTY_CODE_PARTS,
+        onSome: (roomId) => ({
+          code: formatReceiveCode({ roomId, password }),
+          pin: roomId,
+          words: normalizePassword(password).split('-'),
+        }),
       }),
     ),
-    Match.orElse(() => ''),
+    Match.orElse(() => EMPTY_CODE_PARTS),
   );
 
 /**
@@ -316,7 +328,7 @@ const summaryOf = (status: SendStatus): TransferSummary =>
 export const selectSendCode = createSelector(
   selectSendStatus,
   (status): SendCodeView => ({
-    code: codeOf(status),
+    ...codePartsOf(status),
     metadata: metadataOf(status),
     digest: hashDigestOf(status),
   }),
