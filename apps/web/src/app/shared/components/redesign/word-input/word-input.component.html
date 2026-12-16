@@ -96,11 +96,11 @@
     </hlm-field-error>
   }
 
-  @if (mode() === 'chips') {
+  @if (mode() === 'chips' && chipsVisible()) {
     <div class="flex flex-wrap items-center gap-2 pt-1">
       <span class="text-xs text-muted-foreground">Tap to Fill</span>
       <div role="listbox" [attr.aria-label]="label()" class="flex flex-wrap gap-1.5">
-        @for (match of matches(); track $index) {
+        @for (match of chipMatches(); track $index) {
           <button
             type="button"
             role="option"
@@ -110,6 +110,7 @@
             size="sm"
             class="rounded-full font-mono"
             [disabled]="disabled()"
+            (pointerdown)="$event.preventDefault()"
             (click)="accept(match)"
           >
             {{ match }}
