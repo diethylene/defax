@@ -1,64 +1,46 @@
-<app-page-shell
-  heading="Is this the transfer you expect?"
-  subheading="Only accept files from someone you know. Nothing downloads until you say yes."
->
-  <section hlmCard class="w-full">
-    <div hlmCardContent class="flex flex-col items-center gap-4 text-center">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-lg font-semibold tracking-tight text-foreground">
-          Verification number
-        </h2>
-        <p class="text-sm text-muted-foreground">
-          The sender sees the same number. If they read you a different one,
-          decline.
-        </p>
-      </div>
+<app-page-heading heading="Is This the Transfer You Expect?">
+  <span class="hidden sm:inline">
+    Only accept files from someone you know. Nothing downloads until you confirm.
+  </span>
+  <span class="sm:hidden">Only accept files from someone you know.</span>
+</app-page-heading>
 
-      @let sas = confirmation().sas;
-      @if (sas) {
-        <app-sas-number [sas]="sas" />
-      }
-    </div>
-  </section>
-
-  <section hlmCard class="w-full">
-    <div hlmCardContent>
-      <h2
-        class="text-center text-lg font-semibold tracking-tight text-foreground"
-      >
-        Sender metadata
-      </h2>
-      <app-fingerprint-card
-        [identity]="confirmation().peerIdentity"
-        [file]="confirmation().file"
-        [checksum]="confirmation().digest"
-      />
-    </div>
-  </section>
-
-  <div
-    class="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-end"
-  >
-    <button
-      type="button"
-      hlmBtn
-      variant="outline"
-      size="lg"
-      class="w-full sm:w-auto"
-      (click)="decline()"
-    >
-      No, decline
-    </button>
-
-    <button
-      type="button"
-      hlmBtn
-      size="lg"
-      class="w-full sm:w-auto"
-      [disabled]="!confirmation().digest"
-      (click)="accept()"
-    >
-      Yes, receive file
-    </button>
+<div class="flex flex-wrap items-stretch gap-4">
+  <div class="grid min-w-0 flex-[1_1_380px]">
+    <app-verification-card
+      [view]="view()"
+      description="The sender sees the same six digits. If they read you different ones, decline."
+      phoneNote="The sender sees the same digits. If not, decline."
+    />
   </div>
-</app-page-shell>
+  <div class="grid min-w-0 flex-[1_1_380px]">
+    <app-transfer-details-card [view]="view()" />
+  </div>
+</div>
+
+<div class="hidden flex-wrap items-center justify-between gap-3 sm:flex">
+  <p class="text-[13px] text-muted-foreground">
+    Press and hold for 0.8 s. Release early to cancel.
+  </p>
+  <div class="flex gap-2">
+    <app-confirm-button label="Decline" [keys]="declineKeys" (confirmed)="decline()" />
+    <app-hold-button
+      #holdButton
+      label="Hold to Accept"
+      [keys]="acceptKeys"
+      (held)="accept()"
+    />
+  </div>
+</div>
+
+<ng-template appBottomBarActions>
+  <div class="w-full [&_button]:h-11 [&_button]:w-full [&_button]:text-[15px]">
+    <app-hold-button label="Hold to Accept" [keys]="acceptKeys" (held)="accept()" />
+  </div>
+  <app-confirm-button
+    class="w-full"
+    label="Decline"
+    [keys]="declineKeys"
+    (confirmed)="decline()"
+  />
+</ng-template>
