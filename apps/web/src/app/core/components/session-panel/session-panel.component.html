@@ -10,11 +10,7 @@
       type="button"
       class="h-11 w-full gap-2.5 px-4 border-b"
     >
-      <app-status-dot
-        [tone]="view().status.tone"
-        [pulse]="view().status.pulse"
-        [label]="view().status.label"
-      />
+      <app-status-dot [tone]="view().status.tone" [pulse]="view().status.pulse" />
       <span class="flex-1 truncate text-left font-medium">{{ view().status.label }}</span>
       <span class="text-muted-foreground">Session</span>
       <ng-icon name="lucideChevronUp" size="16px" aria-hidden="true" />
