@@ -4,6 +4,7 @@ import type { TransferReceiptView } from '@web/core/interfaces/transfer-receipt-
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { peerLabel } from '@web/core/utils/peer-label.util';
+import { valueOrUnset } from '@web/core/utils/value-or-unset.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';
 import { formatDuration } from '@web/shared/utils/format-duration.util';
@@ -95,14 +96,10 @@ const peerOf = (summary: TransferSummary): string =>
 
 /**
  * Formats the duration shown in the receipt rows.
- * @param summary Result of the finished transfer.
+ * @param seconds Duration of the transfer in seconds, or undefined when unknown.
  * @returns Duration label, or the unset value when unknown.
  */
-const durationOf = (summary: TransferSummary): string =>
-  Option.match(Option.fromUndefinedOr(summary.timeTaken), {
-    onNone: () => UNSET_VALUE,
-    onSome: (seconds): string => formatDuration(seconds * 1000),
-  });
+const durationOf = valueOrUnset((seconds: number): string => formatDuration(seconds * 1000));
 
 /**
  * Formats the average transfer speed.
@@ -121,11 +118,7 @@ const speedOf = (summary: TransferSummary): string => {
  * @param route Route the transfer took, or undefined before it finishes.
  * @returns Route label, or the unset value when unknown.
  */
-const routeOf = (route: TransferRoute | undefined): string =>
-  Option.match(Option.fromUndefinedOr(route), {
-    onNone: () => UNSET_VALUE,
-    onSome: (known): string => transferRouteLabel[known],
-  });
+const routeOf = valueOrUnset((known: TransferRoute): string => transferRouteLabel[known]);
 
 /**
  * Formats the chunk count shown in the receipt rows.
@@ -144,7 +137,7 @@ const rowsOf = (mode: TransferMode, summary: TransferSummary): readonly KeyValue
   { label: 'File', value: summary.fileName },
   { label: 'Size', value: formatFileSize(summary.fileSize) },
   { label: PEER_ROW_LABEL[mode], value: peerOf(summary) },
-  { label: 'Duration', value: durationOf(summary) },
+  { label: 'Duration', value: durationOf(summary.timeTaken) },
   { label: 'Average Speed', value: speedOf(summary) },
   { label: 'Route', value: routeOf(summary.route) },
   { label: 'Chunks', value: chunksOf(summary.chunks) },
@@ -159,7 +152,7 @@ const rowsOf = (mode: TransferMode, summary: TransferSummary): readonly KeyValue
 const phoneRowsOf = (mode: TransferMode, summary: TransferSummary): readonly KeyValueItem[] => [
   { label: 'Size', value: formatFileSize(summary.fileSize) },
   { label: PEER_ROW_LABEL[mode], value: peerOf(summary) },
-  { label: 'Duration', value: durationOf(summary) },
+  { label: 'Duration', value: durationOf(summary.timeTaken) },
   { label: 'Route', value: routeOf(summary.route) },
   { label: 'Chunks', value: chunksOf(summary.chunks) },
 ];
