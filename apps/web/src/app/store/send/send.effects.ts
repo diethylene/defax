@@ -36,7 +36,7 @@ import type { FileHashEvent } from '../../shared/utils/hash-protocol.interface';
 import { SendActions } from './send.actions';
 import {
   hashOf,
-  metadataOf,
+  selectSendFileName,
   selectSendPhase,
   selectSendStatus,
   transferProgressOf,
@@ -267,7 +267,8 @@ const HASH_PROGRESS_TOAST_ID = 'file-hash-progress';
 export const sendHashToast$ = createEffect(
   (store = inject(Store)) =>
     store.select(selectSendStatus).pipe(
-      map((status) => ({ hash: hashOf(status), fileName: metadataOf(status)?.name ?? '' })),
+      withLatestFrom(store.select(selectSendFileName)),
+      map(([status, fileName]) => ({ hash: hashOf(status), fileName })),
       distinctUntilChanged((previous, current) => previous.hash._tag === current.hash._tag),
       tap(({ hash, fileName }) =>
         Match.value(hash).pipe(
