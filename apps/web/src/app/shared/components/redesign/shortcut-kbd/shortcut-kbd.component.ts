@@ -4,8 +4,8 @@ import { MAC_PLATFORM } from '../../../services/mac-platform.token';
 
 /** Key labels that differ from the literal key name, per platform. */
 const KEY_LABELS: Readonly<Record<'mac' | 'other', Readonly<Record<string, string>>>> = {
-  mac: { Mod: '⌘', Enter: '↵' },
-  other: { Mod: 'Ctrl', Enter: '↵' },
+  mac: { Mod: '⌘', Enter: '↵', Escape: 'Esc' },
+  other: { Mod: 'Ctrl', Enter: '↵', Escape: 'Esc' },
 };
 
 /** Keyboard shortcut shown as a row of key caps. */
