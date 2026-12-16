@@ -1,16 +1,35 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  type ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucideChevronUp } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import type { SessionColumnView } from '@web/core/interfaces/session-column-view.interface';
 import { StatusDotComponent } from '@web/shared/components/redesign/status-dot/status-dot.component';
+import { BottomBarActionsService } from '@web/shared/services/bottom-bar-actions.service';
 import { SideColumnComponent } from '../side-column/side-column.component';
 
 /** Shows the side column as cards on desktop and as a bottom bar with a drawer on phones. */
 @Component({
   selector: 'app-session-panel',
-  imports: [NgIcon, HlmButtonImports, HlmDrawerImports, SideColumnComponent, StatusDotComponent],
+  imports: [
+    NgTemplateOutlet,
+    NgIcon,
+    HlmButtonImports,
+    HlmDrawerImports,
+    SideColumnComponent,
+    StatusDotComponent,
+  ],
   providers: [provideIcons({ lucideChevronDown, lucideChevronUp })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -19,4 +38,30 @@ import { SideColumnComponent } from '../side-column/side-column.component';
 export class SessionPanelComponent {
   /** Flow-specific session rows, status, live flag and preflight visibility. */
   readonly view = input.required<SessionColumnView>();
+  /** Fixed bottom bar whose height clears the in-flow spacer. */
+  private readonly bottomBar = viewChild<ElementRef<HTMLElement>>('bottomBar');
+  /** Height in pixels of the fixed bottom bar. */
+  protected readonly bottomBarHeight = signal(0);
+  /** Bottom bar actions registered by the current page. */
+  protected readonly bottomBarActions = inject(BottomBarActionsService);
+  /** Tear-down scope disconnecting the bottom bar observer. */
+  private readonly destroyRef = inject(DestroyRef);
+
+  /** Starts measuring the fixed bottom bar after the first render. */
+  constructor() {
+    afterNextRender(() => this.observeBottomBar());
+  }
+
+  /** Observes the fixed bottom bar and records its height. */
+  private observeBottomBar(): void {
+    const bar = this.bottomBar()?.nativeElement;
+    if (bar === undefined) return;
+    const update = (): void => {
+      this.bottomBarHeight.set(bar.clientHeight);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    this.destroyRef.onDestroy(() => observer.disconnect());
+  }
 }
