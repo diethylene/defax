@@ -4,7 +4,7 @@
   (animationend)="onRejectionFlashEnd($event)"
 >
   <div hlmEmpty class="gap-4 p-[28px_20px] sm:gap-6 sm:p-[48px_24px]">
-    <div hlmEmptyHeader>
+    <div hlmEmptyHeader class="w-full min-w-0">
       <div [class]="iconBoxClasses()" aria-hidden="true">
         <ng-icon
           class="file-drop-icon file-drop-icon--upload"
@@ -47,7 +47,9 @@
           (animationend)="onAcceptedEntranceEnd($event)"
         >
           <div hlmEmptyTitle>
-            <span class="block max-w-full truncate">{{ acceptedName() }}</span>
+            <span class="block max-w-full truncate" [attr.title]="acceptedName()">{{
+              acceptedName()
+            }}</span>
           </div>
           <div hlmEmptyDescription>{{ acceptedSize() }}</div>
         </div>

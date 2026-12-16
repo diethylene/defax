@@ -1,5 +1,6 @@
 .file-drop-copy-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
 }
 
@@ -10,6 +11,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-width: 0;
   text-align: center;
 }
 

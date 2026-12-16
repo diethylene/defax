@@ -31,12 +31,14 @@ class StoryFileDropDragOverDirective {
 class StoryFileDropAcceptedDirective {
   /** Dropzone whose store is forced. */
   private readonly dropzone = inject(DropzoneDirective, { host: true });
+  /** File name to accept. */
+  readonly storyFileDropAccepted = input.required<string>();
 
   /** Applies the accepted file after the story renders. */
   constructor() {
     afterNextRender(() => {
       this.dropzone.store.setFiles([
-        new File([new Uint8Array(2_500_000)], 'Quarterly Report.pdf', {
+        new File([new Uint8Array(2_500_000)], this.storyFileDropAccepted(), {
           type: 'application/pdf',
         }),
       ]);
@@ -141,7 +143,20 @@ export const Accepted: Story = {
     moduleMetadata: {
       imports: [HlmButton, ShortcutKbdComponent, StoryFileDropAcceptedDirective],
     },
-    template: storyTemplate('[storyFileDropAccepted]="true"'),
+    template: storyTemplate('storyFileDropAccepted="Quarterly Report.pdf"'),
+  }),
+};
+
+/** File drop with an accepted selection whose name is long. */
+export const AcceptedLongName: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: {
+      imports: [HlmButton, ShortcutKbdComponent, StoryFileDropAcceptedDirective],
+    },
+    template: storyTemplate(
+      'storyFileDropAccepted="2qLd9ztTkeSIFlT6JZf5_Refactoring_UI_-_Complete_Package.zip"',
+    ),
   }),
 };
 
