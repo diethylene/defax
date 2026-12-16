@@ -41,11 +41,13 @@ const storyProps = {
  * Builds the story template with optional drag directive and disabled binding.
  * @param directive Directive attribute placed on the file drop.
  * @param disabledAttribute Extra attribute binding for the disabled state.
+ * @param slots Optional content projected into the title and description slots.
  * @returns Story template HTML.
  */
-const storyTemplate = (directive = '', disabledAttribute = ''): string => `
+const storyTemplate = (directive = '', disabledAttribute = '', slots = ''): string => `
   <div class="mx-auto max-w-xl p-6">
     <app-file-drop ${directive} [title]="title" [description]="description" ${disabledAttribute}>
+      ${slots}
       <div class="flex flex-wrap items-center justify-center gap-3">
         <button hlmBtn type="button">
           Choose File <app-shortcut-kbd [keys]="chooseKeys" />
@@ -109,5 +111,19 @@ export const Disabled: Story = {
     props: storyProps,
     moduleMetadata: { imports: [HlmButton, ShortcutKbdComponent] },
     template: storyTemplate('', '[disabled]="true"'),
+  }),
+};
+
+/** File drop with the heading and description supplied through slots. */
+export const SlottedCopy: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: { imports: [HlmButton, ShortcutKbdComponent] },
+    template: storyTemplate(
+      '',
+      '',
+      `<span fileDropTitle>Drop a File to Send It</span>
+       <span fileDropDescription>It is fingerprinted on this device first.</span>`,
+    ),
   }),
 };

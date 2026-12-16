@@ -4,8 +4,12 @@
       <div hlmEmptyMedia variant="icon">
         <ng-icon name="lucideUpload" aria-hidden="true" />
       </div>
-      <div hlmEmptyTitle>{{ title() }}</div>
-      <div hlmEmptyDescription>{{ description() }}</div>
+      <div hlmEmptyTitle>
+        <ng-content select="[fileDropTitle]">{{ title() }}</ng-content>
+      </div>
+      <div hlmEmptyDescription>
+        <ng-content select="[fileDropDescription]">{{ description() }}</ng-content>
+      </div>
     </div>
     <div hlmEmptyContent>
       <ng-content />
