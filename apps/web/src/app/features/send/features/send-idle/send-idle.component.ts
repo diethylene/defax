@@ -13,6 +13,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import type { DropzoneResult } from '@web/shared/components/dropzone/dropzone.interface';
+import type { DragState, DropzonePhase } from '@web/shared/components/dropzone/dropzone.type';
 import { FileDropComponent } from '@web/shared/components/redesign/file-drop/file-drop.component';
 import { ShortcutKbdComponent } from '@web/shared/components/redesign/shortcut-kbd/shortcut-kbd.component';
 import type { StepItem } from '@web/shared/components/redesign/step-list/step-item.interface';
@@ -20,7 +21,28 @@ import { StepListComponent } from '@web/shared/components/redesign/step-list/ste
 import { ShortcutDirective } from '@web/shared/directives/shortcut.directive';
 import type { ClipboardFileError } from '@web/shared/utils/clipboard-files.util';
 import { SendActions } from '@web/store/send/send.actions';
+import * as Match from 'effect/Match';
 import { dropRejectionCopy } from './drop-rejection-copy.mapping';
+
+/** Drag state reflected on the app frame around the page. */
+type PageDrag = 'valid' | 'invalid' | null;
+
+/**
+ * Builds the app-frame drag state from the dropzone interaction.
+ * @param phase Current dropzone phase.
+ * @param dragState State of the file being dragged.
+ * @returns Frame drag state, or null when no drag is over the page.
+ */
+const pageDragFor = (phase: DropzonePhase, dragState: DragState): PageDrag =>
+  Match.value(phase).pipe(
+    Match.when('drag-over', () =>
+      Match.value(dragState).pipe(
+        Match.when('invalid', () => 'invalid' as const),
+        Match.orElse(() => 'valid' as const),
+      ),
+    ),
+    Match.orElse(() => null),
+  );
 
 /** Toast title for each reason reading the clipboard fails. */
 const pasteErrorCopy = {
@@ -53,7 +75,10 @@ const rejectionCopyOf = (result: DropzoneResult): string | undefined => {
     StepListComponent,
   ],
   providers: [provideIcons({ lucideClipboard })],
-  host: { class: 'flex flex-col gap-4 sm:gap-6' },
+  host: {
+    class: 'flex flex-col gap-4 sm:gap-6',
+    '[attr.data-page-drag]': 'pageDrag()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './send-idle.component.html',
 })
@@ -68,6 +93,12 @@ export class SendIdleComponent {
   protected readonly canReadClipboard = computed(
     () => this.fileDrop()?.dropzone.canReadClipboard ?? false,
   );
+  /** Drag state bound to the app frame while a file is dragged over the page. */
+  protected readonly pageDrag = computed(() => {
+    const fileDrop = this.fileDrop();
+    if (fileDrop === undefined) return null;
+    return pageDragFor(fileDrop.dropzone.phase(), fileDrop.dropzone.dragState());
+  });
   /** Shortcut keys that open the file picker. */
   protected readonly chooseKeys = ['Mod', 'O'] as const;
   /** Shortcut keys that paste from the clipboard. */
@@ -92,13 +123,18 @@ export class SendIdleComponent {
   ];
 
   /**
-   * Dispatches an accepted file and remembers any rejection copy.
+   * Remembers any rejection copy for the last selection.
    * @param result Files the dropzone accepted or rejected.
    */
   protected onFilesChange(result: DropzoneResult): void {
     this.rejection.set(rejectionCopyOf(result));
-    const [file] = result.accepted;
-    if (file === undefined) return;
+  }
+
+  /**
+   * Starts the send with the file accepted by the drop surface.
+   * @param file File accepted by the drop surface.
+   */
+  protected onSettled(file: File): void {
     this.store.dispatch(SendActions.fileSelected({ file }));
   }
 

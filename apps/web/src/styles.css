@@ -285,3 +285,89 @@
     animation-duration: 1ms;
   }
 }
+
+@property --app-surface-sweep-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root:has([data-page-drag]) body {
+  background-color: var(--muted);
+}
+
+.app-surface {
+  position: relative;
+  background-color: var(--background);
+  transform-origin: center;
+  transition:
+    transform 200ms ease-out,
+    border-radius 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+:root:has([data-page-drag]) .app-surface {
+  transform: scale(0.97);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px var(--foreground),
+    0 24px 64px -12px rgb(0 0 0 / 0.35);
+}
+
+:root:has([data-page-drag="invalid"]) .app-surface {
+  box-shadow:
+    inset 0 0 0 2px var(--destructive),
+    0 24px 64px -12px rgb(0 0 0 / 0.35);
+}
+
+.app-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--app-surface-sweep-angle),
+    transparent 0deg,
+    transparent 280deg,
+    color-mix(in oklab, var(--foreground) 70%, transparent) 330deg,
+    var(--foreground) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+:root:has([data-page-drag="valid"]) .app-surface::after {
+  opacity: 1;
+  animation: app-surface-sweep 2.4s linear infinite;
+}
+
+@keyframes app-surface-sweep {
+  from {
+    --app-surface-sweep-angle: 0deg;
+  }
+
+  to {
+    --app-surface-sweep-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-surface {
+    transition: none;
+  }
+
+  :root:has([data-page-drag="valid"]) .app-surface::after {
+    animation: none;
+    opacity: 0;
+  }
+}

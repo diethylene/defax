@@ -25,7 +25,7 @@ import { selectSendStepper } from '@web/store/send/send.selectors';
           variant="bar"
         />
       </div>
-      <div><router-outlet /></div>
+      <div class="page-transition"><router-outlet /></div>
     </div>
   `,
 })

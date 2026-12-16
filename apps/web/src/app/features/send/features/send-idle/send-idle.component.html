@@ -20,6 +20,7 @@
     [noKeyboard]="true"
     [acceptPaste]="true"
     (filesChange)="onFilesChange($event)"
+    (settled)="onSettled($event)"
     (pasteFailed)="onPasteFailed($event)"
   >
     <span fileDropTitle>
