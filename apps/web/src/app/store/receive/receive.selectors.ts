@@ -15,6 +15,7 @@ import type { TransferView } from '@web/core/interfaces/transfer-view.interface'
 import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
+import { peerLabel } from '@web/core/utils/peer-label.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
@@ -296,12 +297,8 @@ const RECEIVE_COLUMN_FLAGS = {
  */
 const peerValue = (status: ReceiveStatus): string =>
   Match.value(status).pipe(
-    Match.tag(
-      'Confirming',
-      'Transferring',
-      'Verifying',
-      'Done',
-      ({ peerIdentity }): string => `${peerIdentity.browser} on ${peerIdentity.os}`,
+    Match.tag('Confirming', 'Transferring', 'Verifying', 'Done', ({ peerIdentity }): string =>
+      peerLabel(peerIdentity),
     ),
     Match.orElse(() => UNSET_VALUE),
   );

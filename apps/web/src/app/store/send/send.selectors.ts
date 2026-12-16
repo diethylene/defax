@@ -19,6 +19,7 @@ import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapp
 import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
 import { normalizePassword } from '@web/core/utils/password.util';
+import { peerLabel } from '@web/core/utils/peer-label.util';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
@@ -437,7 +438,7 @@ const SEND_COLUMN_FLAGS = {
 const peerValue = (status: SendStatus): string =>
   Option.match(Option.fromUndefinedOr(peerIdentityOf(status)), {
     onNone: () => UNSET_VALUE,
-    onSome: ({ browser, os }): string => `${browser} on ${os}`,
+    onSome: peerLabel,
   });
 
 /**
