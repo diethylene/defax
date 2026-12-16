@@ -1,0 +1,32 @@
+<div class="hidden h-full sm:block">
+  <section hlmCard class="flex h-full flex-col gap-4 [--card-spacing:--spacing(6)]">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-semibold">{{ view().detailsTitle }}</h2>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-4">
+      <app-key-value-list layout="grid" [items]="view().rows" />
+      <app-hash-block label="File Fingerprint" [hash]="view().digest" />
+    </div>
+  </section>
+</div>
+
+<div class="h-full sm:hidden">
+  <section hlmCard class="flex h-full flex-col [--card-spacing:--spacing(3.5)]">
+    <div hlmCardContent>
+      <dl class="m-0 flex flex-col p-0">
+        @for (row of view().phoneRows; track $index) {
+          <div
+            class="flex items-baseline justify-between gap-4 py-[9px]"
+            [class.border-t]="$index > 0"
+            [class.border-border]="$index > 0"
+          >
+            <dt class="shrink-0 text-sm text-muted-foreground">{{ row.label }}</dt>
+            <dd class="min-w-0 text-right font-mono text-[13px] tabular-nums text-foreground">
+              {{ row.value }}
+            </dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </section>
+</div>

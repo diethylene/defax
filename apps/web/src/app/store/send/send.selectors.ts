@@ -14,6 +14,7 @@ import type { TransferConfirmation } from '@web/core/interfaces/transfer-confirm
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
 import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
+import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
@@ -22,6 +23,7 @@ import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
 import { sessionStatus } from '@web/core/utils/session-status.util';
 import { toTransferView } from '@web/core/utils/transfer-view.util';
+import { toVerifyView } from '@web/core/utils/verify-view.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
@@ -349,6 +351,12 @@ export const selectSendApproval = createSelector(
     file: fileSummaryOf(metadataOf(status)),
     digest: hashDigestOf(status),
   }),
+);
+
+/** Display data the sender's verify screen shows. */
+export const selectSendVerifyView = createSelector(
+  selectSendApproval,
+  (confirmation): VerifyView => toVerifyView('send', confirmation),
 );
 
 /** Values the sender's progress view shows. */
