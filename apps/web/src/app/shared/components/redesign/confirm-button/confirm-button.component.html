@@ -1,0 +1,38 @@
+<button
+  type="button"
+  hlmBtn
+  variant="outline"
+  size="lg"
+  class="relative isolate w-full overflow-hidden"
+  [appShortcut]="keys()"
+  (click)="press()"
+  [attr.data-armed]="armed() ? 'true' : null"
+>
+  <span
+    aria-hidden="true"
+    class="absolute inset-0 -z-10 translate-y-full bg-warning motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none data-[armed=true]:translate-y-0"
+    [attr.data-armed]="armed() ? 'true' : null"
+  ></span>
+  <span
+    class="grid overflow-hidden data-[armed=true]:text-warning-foreground"
+    [attr.data-armed]="armed() ? 'true' : null"
+  >
+    <span
+      class="[grid-area:1/1] translate-y-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none data-[armed=true]:-translate-y-full"
+      [attr.data-armed]="armed() ? 'true' : null"
+      [attr.aria-hidden]="armed() ? 'true' : null"
+      >{{ label() }}</span
+    >
+    <span
+      class="[grid-area:1/1] translate-y-full motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-reduce:transition-none data-[armed=true]:translate-y-0"
+      [attr.data-armed]="armed() ? 'true' : null"
+      [attr.aria-hidden]="armed() ? null : 'true'"
+      >{{ confirmLabel }}</span
+    >
+  </span>
+  @if (keys().length > 0) {
+    <span class="hidden sm:inline-flex">
+      <app-shortcut-kbd [keys]="keys()" />
+    </span>
+  }
+</button>
