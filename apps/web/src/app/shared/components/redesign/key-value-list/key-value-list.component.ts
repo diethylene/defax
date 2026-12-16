@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import type { StatusTone } from '../../../types/status-tone.type';
+import { rowEnter } from '../../../utils/row-enter.util';
+import { staggerDelayMs } from '../../../utils/stagger-delay-ms.util';
 import type { KeyValueItem } from './key-value-item.interface';
 
 /** Supported layouts for the key-value rows. */
@@ -34,9 +36,6 @@ const TONE_CLASSES = {
   destructive: 'text-destructive',
 } satisfies Record<StatusTone | 'neutral', string>;
 
-/** Delay between staggered rows in milliseconds. */
-const STAGGER_MS = 40;
-
 /** One key-value row prepared for rendering. */
 interface KeyValueRow {
   /** Row label. */
@@ -49,8 +48,8 @@ interface KeyValueRow {
   readonly valueClass: string;
   /** Whether a confirmation check follows the value. */
   readonly check: boolean;
-  /** Animation delay in milliseconds, or null when stagger is off. */
-  readonly delay: number | null;
+  /** Animation delay in milliseconds, absent when stagger is off. */
+  readonly delay: number | undefined;
 }
 
 /** Label and value rows in justified, grid, or leader layouts. */
@@ -61,26 +60,6 @@ interface KeyValueRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   templateUrl: './key-value-list.component.html',
-  styles: `
-    @keyframes kv-row-enter {
-      from {
-        opacity: 0;
-        transform: translateY(-2px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-    .kv-row-enter {
-      animation: kv-row-enter 150ms ease-out both;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .kv-row-enter {
-        animation: none;
-      }
-    }
-  `,
 })
 export class KeyValueListComponent {
   /** Rows to render. */
@@ -94,14 +73,12 @@ export class KeyValueListComponent {
   protected readonly rows = computed<readonly KeyValueRow[]>(() => {
     const layout = this.layout();
     const stagger = this.stagger();
-    const enterClass = stagger ? ' kv-row-enter' : '';
     return this.items().map((item, index) => ({
       label: item.label,
       value: item.value,
-      rowClass: `${ROW_BASE} ${ROW_CLASSES[layout]}${enterClass}`,
+      ...rowEnter(`${ROW_BASE} ${ROW_CLASSES[layout]}`, stagger, staggerDelayMs(index)),
       valueClass: `flex min-w-0 items-center gap-1.5 font-mono text-[13px] tabular-nums ${VALUE_ALIGNMENT[layout]} ${TONE_CLASSES[item.tone ?? 'neutral']}`,
       check: item.check === true,
-      delay: stagger ? index * STAGGER_MS : null,
     }));
   });
 }

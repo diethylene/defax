@@ -4,7 +4,7 @@ import { HlmCard, HlmCardDescription, HlmCardTitle } from '@spartan-ng/helm/card
 import type { StepItem } from './step-item.interface';
 
 /** Supported layouts for the numbered steps. */
-type StepListVariant = 'inline' | 'card';
+type StepListVariant = 'inline' | 'card' | 'rows';
 
 /** One step prepared with its display number. */
 interface StepRow {
@@ -14,9 +14,11 @@ interface StepRow {
   readonly title: string;
   /** Step description. */
   readonly description: string;
+  /** Short hint shown at the end of the row, when present. */
+  readonly hint: string | undefined;
 }
 
-/** Numbered steps shown as inline rows or cards. */
+/** Numbered steps shown inline, as cards, or as separated rows. */
 @Component({
   selector: 'app-step-list',
   imports: [HlmBadge, HlmCard, HlmCardDescription, HlmCardTitle],
@@ -36,6 +38,7 @@ export class StepListComponent {
       number: index + 1,
       title: step.title,
       description: step.description,
+      hint: step.hint,
     })),
   );
 }

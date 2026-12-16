@@ -74,6 +74,7 @@ export const routeToPhase$ = createRouteToPhaseEffect<ReceiveStatus, ReceivePhas
   selectStatus: receiveFeature.selectStatus,
   phaseForStatus,
   routeForPhase,
+  flowRoot: routeForPhase('idle'),
 });
 
 /** Connects to the sender once a code is entered. */

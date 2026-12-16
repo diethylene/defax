@@ -108,6 +108,28 @@
   }
 }
 
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.row-enter {
+  animation: row-enter 150ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-enter {
+    animation: none;
+  }
+}
+
 .page-transition {
   view-transition-name: page;
   contain: paint;
@@ -125,33 +147,23 @@
   view-transition-name: none;
 }
 
-:root {
-  --page-slide-out-x: -100%;
-  --page-slide-in-x: 100%;
-}
-
-:root[data-nav-direction="backward"] {
-  --page-slide-out-x: 100%;
-  --page-slide-in-x: -100%;
-}
-
-@keyframes page-slide-out {
+@keyframes page-fade-out {
   from {
-    transform: translateX(0);
+    opacity: 1;
   }
 
   to {
-    transform: translateX(var(--page-slide-out-x));
+    opacity: 0;
   }
 }
 
-@keyframes page-slide-in {
+@keyframes page-fade-in {
   from {
-    transform: translateX(var(--page-slide-in-x));
+    opacity: 0;
   }
 
   to {
-    transform: translateX(0);
+    opacity: 1;
   }
 }
 
@@ -240,12 +252,12 @@
     animation: none;
   }
 
-  :root[data-nav-direction]::view-transition-old(page) {
-    animation: 250ms ease-out both page-slide-out;
+  :root[data-route-transition]::view-transition-old(page) {
+    animation: 200ms ease-out both page-fade-out;
   }
 
-  :root[data-nav-direction]::view-transition-new(page) {
-    animation: 250ms ease-out both page-slide-in;
+  :root[data-route-transition]::view-transition-new(page) {
+    animation: 200ms ease-out both page-fade-in;
   }
 
   :root[data-flow-switch]::view-transition-group(side) {
@@ -283,5 +295,102 @@
   .side-section-enter,
   .side-section-leave {
     animation-duration: 1ms;
+  }
+}
+
+@property --app-surface-sweep-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root:has([data-page-drag]) body {
+  background-color: var(--muted);
+}
+
+.app-surface {
+  position: relative;
+  background-color: var(--background);
+  transform-origin: center;
+  transition:
+    transform 200ms ease-out,
+    border-radius 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+:root:has([data-page-drag]) .app-surface {
+  transform: scale(0.97);
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 24px 64px -12px rgb(0 0 0 / 0.35);
+}
+
+.app-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 60;
+}
+
+:root:has([data-page-drag]) .app-surface::before {
+  border-color: var(--foreground);
+}
+
+:root:has([data-page-drag="invalid"]) .app-surface::before {
+  border-color: var(--destructive);
+}
+
+.app-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 60;
+  background: conic-gradient(
+    from var(--app-surface-sweep-angle),
+    transparent 0deg,
+    transparent 280deg,
+    color-mix(in oklab, var(--foreground) 70%, transparent) 330deg,
+    var(--foreground) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+:root:has([data-page-drag="valid"]) .app-surface::after {
+  opacity: 1;
+  animation: app-surface-sweep 2.4s linear infinite;
+}
+
+@keyframes app-surface-sweep {
+  from {
+    --app-surface-sweep-angle: 0deg;
+  }
+
+  to {
+    --app-surface-sweep-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-surface {
+    transition: none;
+  }
+
+  :root:has([data-page-drag="valid"]) .app-surface::after {
+    animation: none;
+    opacity: 0;
   }
 }

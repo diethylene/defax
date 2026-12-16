@@ -1,11 +1,82 @@
-<app-page-shell
-  heading="Send a file"
-  subheading="It goes straight to the other device. Nothing is uploaded or stored on a server."
-  [steps]="steps"
+<header class="flex flex-col gap-1.5">
+  <h1 class="text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+    Send a File
+  </h1>
+  <p
+    class="max-w-[600px] text-sm leading-normal text-muted-foreground sm:text-[15px] sm:leading-relaxed"
+  >
+    It goes straight to the other device. Nothing is uploaded or stored on a server.
+  </p>
+</header>
+
+<div
+  hlmCard
+  class="gap-4 p-4 max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 max-sm:shadow-none"
 >
-  <app-dropzone
+  <app-file-drop
     class="w-full"
+    dropTarget="document"
+    [noClick]="true"
+    [noKeyboard]="true"
+    [acceptPaste]="true"
     (filesChange)="onFilesChange($event)"
-    (settled)="onSettled()"
-  />
-</app-page-shell>
+    (settled)="onSettled($event)"
+    (pasteFailed)="onPasteFailed($event)"
+  >
+    <span fileDropTitle>
+      <span class="hidden sm:inline">Drop a File to Send It</span>
+      <span class="sm:hidden">Choose a File to Send</span>
+    </span>
+    <span fileDropDescription>
+      <span class="hidden sm:inline">
+        It is fingerprinted on this device first. Nothing leaves until the receiver accepts.
+      </span>
+      <span class="sm:hidden">It stays on this phone until the receiver accepts.</span>
+    </span>
+
+    <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:justify-center">
+      <button
+        type="button"
+        hlmBtn
+        size="lg"
+        class="h-11 w-full text-[15px] sm:h-10 sm:w-auto sm:px-5 sm:text-sm"
+        [appShortcut]="chooseKeys"
+        (click)="chooseFile()"
+      >
+        Choose File
+        <span class="hidden sm:inline-flex">
+          <app-shortcut-kbd [keys]="chooseKeys" />
+        </span>
+      </button>
+
+      @if (canReadClipboard()) {
+        <button
+          type="button"
+          hlmBtn
+          variant="outline"
+          size="lg"
+          class="h-11 w-full text-[15px] sm:h-10 sm:w-auto sm:px-5 sm:text-sm"
+          (click)="pasteFromClipboard()"
+        >
+          <ng-icon name="lucideClipboard" aria-hidden="true" />
+          <span class="sm:hidden">Paste from Clipboard</span>
+          <span class="hidden sm:inline">Paste</span>
+          <span class="hidden sm:inline-flex">
+            <app-shortcut-kbd [keys]="pasteKeys" />
+          </span>
+        </button>
+      }
+    </div>
+  </app-file-drop>
+
+  @if (rejection(); as copy) {
+    <p class="text-sm text-destructive" aria-live="polite">{{ copy }}</p>
+  }
+
+  <div class="hidden pt-1 sm:block">
+    <app-step-list [steps]="steps" variant="inline" />
+  </div>
+  <div class="sm:hidden">
+    <app-step-list [steps]="steps" variant="rows" />
+  </div>
+</div>

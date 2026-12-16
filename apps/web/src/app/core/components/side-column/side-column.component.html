@@ -24,12 +24,12 @@
 
 <ng-template #logBody>
   @if (hasEntries()) {
-    <app-event-log [entries]="entries()" />
+    <app-event-log [entries]="entries()" [stagger]="true" />
   } @else {
     <hlm-empty>
       <hlm-empty-header>
         <h3 hlmEmptyTitle>No Events Yet</h3>
-        <p hlmEmptyDescription>Steps appear here as the session runs.</p>
+        <p hlmEmptyDescription>Actions appear here as the session runs.</p>
       </hlm-empty-header>
     </hlm-empty>
   }

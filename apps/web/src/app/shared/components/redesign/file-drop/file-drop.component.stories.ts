@@ -24,6 +24,29 @@ class StoryFileDropDragOverDirective {
   }
 }
 
+/** Forces an accepted selection on the file drop for a story. */
+@Directive({
+  selector: '[storyFileDropAccepted]',
+})
+class StoryFileDropAcceptedDirective {
+  /** Dropzone whose store is forced. */
+  private readonly dropzone = inject(DropzoneDirective, { host: true });
+  /** File name to accept. */
+  readonly storyFileDropAccepted = input.required<string>();
+
+  /** Applies the accepted file after the story renders. */
+  constructor() {
+    afterNextRender(() => {
+      this.dropzone.store.setFiles([
+        new File([new Uint8Array(2_500_000)], this.storyFileDropAccepted(), {
+          type: 'application/pdf',
+        }),
+      ]);
+      this.dropzone.store.setInteraction('idle');
+    });
+  }
+}
+
 /** Default heading for the file drop stories. */
 const DEFAULT_TITLE = 'Drop a File to Send It';
 /** Default description for the file drop stories. */
@@ -41,13 +64,23 @@ const storyProps = {
  * Builds the story template with optional drag directive and disabled binding.
  * @param directive Directive attribute placed on the file drop.
  * @param disabledAttribute Extra attribute binding for the disabled state.
+ * @param slots Optional content projected into the title and description slots.
  * @returns Story template HTML.
  */
-const storyTemplate = (directive = '', disabledAttribute = ''): string => `
+const storyTemplate = (directive = '', disabledAttribute = '', slots = ''): string => `
   <div class="mx-auto max-w-xl p-6">
-    <app-file-drop ${directive} [title]="title" [description]="description" ${disabledAttribute}>
+    <app-file-drop
+      #fileDrop
+      ${directive}
+      [title]="title"
+      [description]="description"
+      [noClick]="true"
+      [noKeyboard]="true"
+      ${disabledAttribute}
+    >
+      ${slots}
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <button hlmBtn type="button">
+        <button hlmBtn type="button" (click)="fileDrop.dropzone.openPicker()">
           Choose File <app-shortcut-kbd [keys]="chooseKeys" />
         </button>
         <button hlmBtn variant="outline" type="button">
@@ -58,7 +91,7 @@ const storyTemplate = (directive = '', disabledAttribute = ''): string => `
   </div>
 `;
 
-/** File drop in its idle, drag-over, invalid, and disabled states. */
+/** File drop in its idle, drag-over, invalid, accepted, and disabled states. */
 const meta: Meta<FileDropComponent> = {
   title: 'Redesign/FileDrop',
   component: FileDropComponent,
@@ -103,11 +136,49 @@ export const Invalid: Story = {
   }),
 };
 
+/** File drop with an accepted selection. */
+export const Accepted: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: {
+      imports: [HlmButton, ShortcutKbdComponent, StoryFileDropAcceptedDirective],
+    },
+    template: storyTemplate('storyFileDropAccepted="Quarterly Report.pdf"'),
+  }),
+};
+
+/** File drop with an accepted selection whose name is long. */
+export const AcceptedLongName: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: {
+      imports: [HlmButton, ShortcutKbdComponent, StoryFileDropAcceptedDirective],
+    },
+    template: storyTemplate(
+      'storyFileDropAccepted="2qLd9ztTkeSIFlT6JZf5_Refactoring_UI_-_Complete_Package.zip"',
+    ),
+  }),
+};
+
 /** Disabled file drop. */
 export const Disabled: Story = {
   render: () => ({
     props: storyProps,
     moduleMetadata: { imports: [HlmButton, ShortcutKbdComponent] },
     template: storyTemplate('', '[disabled]="true"'),
+  }),
+};
+
+/** File drop with the heading and description supplied through slots. */
+export const SlottedCopy: Story = {
+  render: () => ({
+    props: storyProps,
+    moduleMetadata: { imports: [HlmButton, ShortcutKbdComponent] },
+    template: storyTemplate(
+      '',
+      '',
+      `<span fileDropTitle>Drop a File to Send It</span>
+       <span fileDropDescription>It is fingerprinted on this device first.</span>`,
+    ),
   }),
 };

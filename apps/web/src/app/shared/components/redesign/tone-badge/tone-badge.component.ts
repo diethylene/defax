@@ -25,6 +25,7 @@ const DOT_TONES = {
       hlmBadge
       variant="outline"
       [attr.data-tone]="tone()"
+      [class.gap-1.5]="dot()"
       class="data-[tone=success]:border-success/40 data-[tone=success]:bg-success/10 data-[tone=success]:text-success data-[tone=warning]:border-warning/40 data-[tone=warning]:bg-warning/10 data-[tone=warning]:text-warning data-[tone=destructive]:border-destructive/40 data-[tone=destructive]:bg-destructive/10 data-[tone=destructive]:text-destructive data-[tone=muted]:text-muted-foreground"
     >
       @if (dot()) {

@@ -98,10 +98,10 @@ describe('chunkMapOf', () => {
       );
 
       expect(view.cells).toEqual([
-        { state: 'acked', ackedAt: '10:51.310' },
-        { state: 'acked', ackedAt: '11:02.005' },
-        { state: 'acked', ackedAt: '11:02.005' },
-        { state: 'acked', ackedAt: '12:00.000' },
+        { state: 'acked', ackedAt: '12:10:51.310' },
+        { state: 'acked', ackedAt: '12:11:02.005' },
+        { state: 'acked', ackedAt: '12:11:02.005' },
+        { state: 'acked', ackedAt: '12:12:00.000' },
         { state: 'queued' },
       ]);
     });
@@ -117,7 +117,7 @@ describe('chunkMapOf', () => {
         }),
       );
 
-      expect(view.cells).toEqual([{ state: 'acked', ackedAt: '00:00.000' }, { state: 'acked' }]);
+      expect(view.cells).toEqual([{ state: 'acked', ackedAt: '12:00:00.000' }, { state: 'acked' }]);
     });
   });
 

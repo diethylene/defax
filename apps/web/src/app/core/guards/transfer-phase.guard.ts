@@ -68,6 +68,6 @@ export const createPhaseRouteGuard = <TStatus, TPhase extends string>(
     if (confirmedLeave) {
       store.dispatch(config.disconnect());
     }
-    return canLeave;
+    return canLeave || confirmedLeave;
   },
 });

@@ -1,14 +1,113 @@
-<div [class]="frameClasses()">
-  <div hlmEmpty>
-    <div hlmEmptyHeader>
-      <div hlmEmptyMedia variant="icon">
-        <ng-icon name="lucideUpload" aria-hidden="true" />
+<div
+  [class]="frameClasses()"
+  [attr.data-visual]="visual()"
+  (animationend)="onRejectionFlashEnd($event)"
+>
+  <div hlmEmpty class="gap-4 p-[28px_20px] sm:gap-6 sm:p-[48px_24px]">
+    <div hlmEmptyHeader class="w-full min-w-0">
+      <div [class]="iconBoxClasses()" aria-hidden="true">
+        <ng-icon
+          class="file-drop-icon file-drop-icon--upload"
+          name="lucideUpload"
+          size="20"
+          aria-hidden="true"
+        />
+        <ng-icon
+          class="file-drop-icon file-drop-icon--invalid"
+          name="lucideX"
+          size="20"
+          aria-hidden="true"
+        />
+        <ng-icon
+          class="file-drop-icon file-drop-icon--accepted"
+          name="lucideCheck"
+          size="20"
+          aria-hidden="true"
+        />
       </div>
-      <div hlmEmptyTitle>{{ title() }}</div>
-      <div hlmEmptyDescription>{{ description() }}</div>
+
+      <div class="file-drop-copy-stack">
+        <div class="file-drop-copy file-drop-copy--idle" [attr.aria-hidden]="!isIdleCopy()">
+          <div hlmEmptyTitle>
+            <ng-content select="[fileDropTitle]">{{ title() }}</ng-content>
+          </div>
+          <div hlmEmptyDescription>
+            <ng-content select="[fileDropDescription]">{{ description() }}</ng-content>
+          </div>
+        </div>
+
+        <div class="file-drop-copy file-drop-copy--drag" [attr.aria-hidden]="!isInvalidDrag()">
+          <div hlmEmptyTitle>{{ invalidTitle() }}</div>
+          <div hlmEmptyDescription>{{ invalidDescription() }}</div>
+        </div>
+
+        <div
+          class="file-drop-copy file-drop-copy--accepted"
+          [attr.aria-hidden]="!isAccepted()"
+          (animationend)="onAcceptedEntranceEnd($event)"
+        >
+          <div hlmEmptyTitle>
+            <span class="block max-w-full truncate" [attr.title]="acceptedName()">{{
+              acceptedName()
+            }}</span>
+          </div>
+          <div hlmEmptyDescription>{{ acceptedSize() }}</div>
+        </div>
+      </div>
     </div>
-    <div hlmEmptyContent>
+
+    <div hlmEmptyContent class="file-drop-actions" [inert]="isAccepted()">
       <ng-content />
     </div>
   </div>
+
+  @if (isValidDrag()) {
+    <div class="file-drop-strip">
+      <svg
+        class="file-drop-strip-chevrons"
+        width="52"
+        height="100"
+        viewBox="0 0 52 100"
+        fill="none"
+        aria-hidden="true"
+      >
+        <polyline
+          points="6,8 26,19 46,8"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <polyline
+          points="6,26 26,37 46,26"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <polyline
+          points="6,44 26,55 46,44"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <polyline
+          points="6,62 26,73 46,62"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <polyline
+          points="6,80 26,91 46,80"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <div class="file-drop-strip-title text-sm font-medium">{{ dropTitle() }}</div>
+    </div>
+  }
 </div>
