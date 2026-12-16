@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { HlmTabs, HlmTabsList, HlmTabsTrigger } from '@spartan-ng/helm/tabs';
@@ -28,6 +28,8 @@ export class AppFrameComponent {
   private readonly url = this.store.selectSignal(selectUrl);
   /** Flow named by the current URL, send when the URL names none. */
   protected readonly flow = computed<Flow>(() => flowFromUrl(this.url()) ?? 'send');
+  /** Flow the tabs show, reset to the URL flow when a navigation is canceled. */
+  protected readonly activeTab = linkedSignal<Flow>(() => this.flow());
 
   /**
    * Opens the flow named by an activated tab.
@@ -36,6 +38,9 @@ export class AppFrameComponent {
   protected onTabActivated(tab: string): void {
     const flow = flowFromUrl(`/${tab}`);
     if (flow === undefined) return;
-    void this.router.navigateByUrl(FLOW_ROUTES[flow]);
+    this.activeTab.set(flow);
+    void this.router.navigateByUrl(FLOW_ROUTES[flow]).then((navigated) => {
+      if (!navigated) this.activeTab.set(this.flow());
+    });
   }
 }

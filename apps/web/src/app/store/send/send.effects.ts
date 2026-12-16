@@ -93,6 +93,7 @@ export const sendRouteToPhase$ = createRouteToPhaseEffect<SendPhase, SendPhase>(
   selectStatus: selectSendPhase,
   phaseForStatus: (phase) => phase,
   routeForPhase,
+  flowRoot: routeForPhase('idle'),
 });
 
 /**

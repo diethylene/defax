@@ -195,7 +195,7 @@ describe('createPhaseRouteGuard', () => {
       const { guard, dispatch } = setup({ _tag: 'Running' });
       vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-      expect(deactivate(guard.canDeactivate, '/test/running', '/help')).toBe(false);
+      expect(deactivate(guard.canDeactivate, '/test/running', '/help')).toBe(true);
       expect(dispatch).toHaveBeenCalledWith(disconnect());
     });
 
@@ -205,6 +205,16 @@ describe('createPhaseRouteGuard', () => {
 
       expect(deactivate(guard.canDeactivate, '/test/running', '/help')).toBe(false);
       expect(dispatch).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('canDeactivate: regressions', () => {
+    it('confirming leaves for the clicked route and disconnects', () => {
+      const { guard, dispatch } = setup({ _tag: 'Running' });
+      vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+      expect(deactivate(guard.canDeactivate, '/test/running', '/test')).toBe(true);
+      expect(dispatch).toHaveBeenCalledWith(disconnect());
     });
   });
 });
