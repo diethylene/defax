@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -28,6 +29,7 @@ import { selectSessionLog } from '@web/store/session-log/session-log.selectors';
   selector: 'app-side-column',
   imports: [
     RouterLink,
+    NgTemplateOutlet,
     NgIcon,
     HlmButtonImports,
     HlmCardImports,

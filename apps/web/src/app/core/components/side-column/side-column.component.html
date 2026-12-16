@@ -1,3 +1,40 @@
+<ng-template #preflightBadge>
+  <app-tone-badge [tone]="preflightBadgeTone()">{{ preflightCount() }}</app-tone-badge>
+</ng-template>
+
+<ng-template #preflightBody>
+  <app-key-value-list [items]="preflight().rows" layout="justified" />
+  <hlm-separator />
+  <a
+    hlmBtn
+    variant="ghost"
+    size="sm"
+    class="w-full justify-between"
+    routerLink="/relay-help"
+    href="/relay-help"
+  >
+    Check Relay
+    <ng-icon name="lucideChevronRight" size="16px" aria-hidden="true" />
+  </a>
+</ng-template>
+
+<ng-template #logBadge>
+  <app-tone-badge tone="success" [dot]="true" [pulse]="true">Live</app-tone-badge>
+</ng-template>
+
+<ng-template #logBody>
+  @if (hasEntries()) {
+    <app-event-log [entries]="entries()" />
+  } @else {
+    <hlm-empty>
+      <hlm-empty-header>
+        <h3 hlmEmptyTitle>No Events Yet</h3>
+        <p hlmEmptyDescription>Steps appear here as the session runs.</p>
+      </hlm-empty-header>
+    </hlm-empty>
+  }
+</ng-template>
+
 @switch (variant()) {
   @case ('cards') {
     <section hlmCard size="sm">
@@ -20,23 +57,11 @@
             <div hlmCardHeader>
               <h2 hlmCardTitle>Preflight</h2>
               <div hlmCardAction>
-                <app-tone-badge [tone]="preflightBadgeTone()">{{ preflightCount() }}</app-tone-badge>
+                <ng-container [ngTemplateOutlet]="preflightBadge" />
               </div>
             </div>
             <div hlmCardContent class="flex flex-col gap-3">
-              <app-key-value-list [items]="preflight().rows" layout="justified" />
-              <hlm-separator />
-              <a
-                hlmBtn
-                variant="ghost"
-                size="sm"
-                class="w-full justify-between"
-                routerLink="/relay-help"
-                href="/relay-help"
-              >
-                Check Relay
-                <ng-icon name="lucideChevronRight" size="16px" aria-hidden="true" />
-              </a>
+              <ng-container [ngTemplateOutlet]="preflightBody" />
             </div>
           </section>
         </div>
@@ -48,27 +73,17 @@
         <h2 hlmCardTitle>Log</h2>
         @if (view().live) {
           <div hlmCardAction>
-            <app-tone-badge tone="success" [dot]="true" [pulse]="true">Live</app-tone-badge>
+            <ng-container [ngTemplateOutlet]="logBadge" />
           </div>
         }
       </div>
       <div hlmCardContent>
-        @if (hasEntries()) {
-          <app-event-log [entries]="entries()" />
-        } @else {
-          <hlm-empty>
-            <hlm-empty-header>
-              <h3 hlmEmptyTitle>No Events Yet</h3>
-              <p hlmEmptyDescription>Steps appear here as the session runs.</p>
-            </hlm-empty-header>
-          </hlm-empty>
-        }
+        <ng-container [ngTemplateOutlet]="logBody" />
       </div>
     </section>
   }
   @case ('flat') {
     <section class="flex flex-col gap-3">
-      <h3 class="text-sm font-semibold">Session</h3>
       <app-key-value-list [items]="view().rows" layout="justified" />
     </section>
 
@@ -83,21 +98,9 @@
           <section class="flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-sm font-semibold">Preflight</h3>
-              <app-tone-badge [tone]="preflightBadgeTone()">{{ preflightCount() }}</app-tone-badge>
+              <ng-container [ngTemplateOutlet]="preflightBadge" />
             </div>
-            <app-key-value-list [items]="preflight().rows" layout="justified" />
-            <hlm-separator />
-            <a
-              hlmBtn
-              variant="ghost"
-              size="sm"
-              class="w-full justify-between"
-              routerLink="/relay-help"
-              href="/relay-help"
-            >
-              Check Relay
-              <ng-icon name="lucideChevronRight" size="16px" aria-hidden="true" />
-            </a>
+            <ng-container [ngTemplateOutlet]="preflightBody" />
           </section>
         </div>
       </div>
@@ -109,19 +112,10 @@
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm font-semibold">Log</h3>
         @if (view().live) {
-          <app-tone-badge tone="success" [dot]="true" [pulse]="true">Live</app-tone-badge>
+          <ng-container [ngTemplateOutlet]="logBadge" />
         }
       </div>
-      @if (hasEntries()) {
-        <app-event-log [entries]="entries()" />
-      } @else {
-        <hlm-empty>
-          <hlm-empty-header>
-            <h3 hlmEmptyTitle>No Events Yet</h3>
-            <p hlmEmptyDescription>Steps appear here as the session runs.</p>
-          </hlm-empty-header>
-        </hlm-empty>
-      }
+      <ng-container [ngTemplateOutlet]="logBody" />
     </section>
   }
 }
