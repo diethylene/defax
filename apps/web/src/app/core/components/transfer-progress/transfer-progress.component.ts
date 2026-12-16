@@ -7,7 +7,7 @@ import { ChunkMapComponent } from '@web/shared/components/redesign/chunk-map/chu
 import { PageHeadingComponent } from '@web/shared/components/redesign/page-heading/page-heading.component';
 import { SparklineComponent } from '@web/shared/components/redesign/sparkline/sparkline.component';
 import { StatTileComponent } from '@web/shared/components/redesign/stat-tile/stat-tile.component';
-import { formatFileSize } from '@web/shared/utils/format-file-size.util';
+import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';
 
 /** Transfer screen body shared by the sender and receiver flows. */
 @Component({
@@ -39,5 +39,5 @@ export class TransferProgressComponent {
     () => `${this.view().chunkSummary}${this.view().phoneCellNote}`,
   );
   /** Formats a speed sample for the sparkline tooltip. */
-  protected readonly formatSpeed = (value: number): string => `${formatFileSize(value)}/s`;
+  protected readonly formatByteRate = formatByteRate;
 }

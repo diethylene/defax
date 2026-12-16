@@ -7,6 +7,7 @@ import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapp
 import type { SparkSample } from '@web/shared/components/redesign/sparkline/spark-sample.interface';
 import type { StatusTone } from '@web/shared/types/status-tone.type';
 import { cellsFor } from '@web/shared/utils/cells-for.util';
+import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';
 import { formatElapsed } from '@web/shared/utils/format-elapsed.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import * as Option from 'effect/Option';
@@ -68,7 +69,7 @@ const speedLabelOf = (samples: readonly number[]): string =>
   Option.match(Option.fromUndefinedOr(samples.at(0)), {
     onNone: (): string => 'Speed over the last 60 seconds, no samples yet',
     onSome: (): string =>
-      `Speed over the last 60 seconds, average ${formatFileSize(averageOf(samples))}/s, peak ${formatFileSize(peakOf(samples))}/s`,
+      `Speed over the last 60 seconds, average ${formatByteRate(averageOf(samples))}, peak ${formatByteRate(peakOf(samples))}`,
   });
 
 /**
@@ -123,7 +124,7 @@ export const toTransferView = (
     percent: progress.percent,
     bytesLabel: copy.bytesLabel,
     bytes: `${formatFileSize(progress.sent)} / ${formatFileSize(progress.total)}`,
-    speed: `${formatFileSize(progress.speed)}/s`,
+    speed: formatByteRate(progress.speed),
     speedSamples,
     speedLabel: speedLabelOf(speedSamples),
     timeLeft: timeLeftOf(progress.timeLeft),

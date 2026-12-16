@@ -39,7 +39,7 @@
         class="mt-1.5"
         [samples]="view().speedSamples"
         [label]="view().speedLabel"
-        [format]="formatSpeed"
+        [format]="formatByteRate"
         [height]="24"
       />
     </app-stat-tile>
@@ -74,7 +74,7 @@
       <app-sparkline
         [samples]="view().speedSamples"
         [label]="view().speedLabel"
-        [format]="formatSpeed"
+        [format]="formatByteRate"
         [height]="20"
       />
     </app-stat-tile>
