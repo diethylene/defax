@@ -388,7 +388,7 @@ export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnV
           { label: 'Peer', value: peerValue(status) },
           { label: 'Pairing', ...RECEIVE_PAIRING_VIEW[status._tag] },
           { label: 'Route', value: routeValue(status) },
-          ...linkStatsRows(liveLink),
+          ...linkStatsRows(liveLink, { buffered: false }),
         ],
         ...flags,
         status: statusView,
