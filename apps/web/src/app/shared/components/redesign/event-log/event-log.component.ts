@@ -22,15 +22,24 @@ interface EventLogRow {
   readonly entry: LogEntry;
   /** Classes for the row element. */
   readonly rowClass: string;
-  /** Animation delay in milliseconds, or null when stagger is off. */
-  readonly delay: number | null;
+  /** Animation delay in milliseconds, absent when stagger is off. */
+  readonly delay: number | undefined;
 }
 
-/** Delay for the nth entry new in one update, capped at the step limit. */
+/**
+ * Delay for the nth entry new in one update, capped at the step limit.
+ * @param newIndex Position of the entry among those new in one update.
+ * @returns Delay in milliseconds.
+ */
 const newEntryDelayMs = (newIndex: number): number =>
   staggerDelayMs(Math.min(newIndex, MAX_STAGGER_STEPS));
 
-/** Delays for current entries, carrying earlier entries' delays forward. */
+/**
+ * Delays for current entries, carrying earlier entries' delays forward.
+ * @param entries Entries shown, in display order.
+ * @param previous Delays from the previous entries.
+ * @returns Delays in milliseconds keyed by entry id.
+ */
 const entryDelays = (entries: readonly LogEntry[], previous: EntryDelays): EntryDelays => {
   const currentIds = new Set(entries.map((entry) => entry.id));
   const kept = [...previous].filter(([id]) => currentIds.has(id));

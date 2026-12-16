@@ -48,8 +48,8 @@ interface KeyValueRow {
   readonly valueClass: string;
   /** Whether a confirmation check follows the value. */
   readonly check: boolean;
-  /** Animation delay in milliseconds, or null when stagger is off. */
-  readonly delay: number | null;
+  /** Animation delay in milliseconds, absent when stagger is off. */
+  readonly delay: number | undefined;
 }
 
 /** Label and value rows in justified, grid, or leader layouts. */

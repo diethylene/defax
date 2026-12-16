@@ -25,13 +25,13 @@ import * as Match from 'effect/Match';
 import { dropRejectionCopy } from './drop-rejection-copy.mapping';
 
 /** Drag state reflected on the app frame around the page. */
-type PageDrag = 'valid' | 'invalid' | null;
+type PageDrag = 'valid' | 'invalid' | undefined;
 
 /**
  * Builds the app-frame drag state from the dropzone interaction.
  * @param phase Current dropzone phase.
  * @param dragState State of the file being dragged.
- * @returns Frame drag state, or null when no drag is over the page.
+ * @returns Frame drag state, or undefined when no drag is over the page.
  */
 const pageDragFor = (phase: DropzonePhase, dragState: DragState): PageDrag =>
   Match.value(phase).pipe(
@@ -41,7 +41,7 @@ const pageDragFor = (phase: DropzonePhase, dragState: DragState): PageDrag =>
         Match.orElse(() => 'valid' as const),
       ),
     ),
-    Match.orElse(() => null),
+    Match.orElse(() => undefined),
   );
 
 /** Toast title for each reason reading the clipboard fails. */
@@ -96,7 +96,7 @@ export class SendIdleComponent {
   /** Drag state bound to the app frame while a file is dragged over the page. */
   protected readonly pageDrag = computed(() => {
     const fileDrop = this.fileDrop();
-    if (fileDrop === undefined) return null;
+    if (fileDrop === undefined) return undefined;
     return pageDragFor(fileDrop.dropzone.phase(), fileDrop.dropzone.dragState());
   });
   /** Shortcut keys that open the file picker. */
