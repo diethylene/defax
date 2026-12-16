@@ -45,22 +45,14 @@ const FRAME_CLASSES_BY_VISUAL = {
  * @param flash Whether the rejection flash is playing.
  * @returns Class suffix for the frame.
  */
-const flashSuffix = (flash: boolean): string =>
-  Match.value(flash).pipe(
-    Match.when(true, () => ' rejection-flash'),
-    Match.orElse(() => ''),
-  );
+const flashSuffix = (flash: boolean): string => (flash ? ' rejection-flash' : '');
 
 /**
  * Picks the idle visual from the selection state.
  * @param hasFiles Whether a file is selected.
  * @returns Accepted visual with a file, idle without one.
  */
-const idleVisual = (hasFiles: boolean): DropVisual =>
-  Match.value(hasFiles).pipe(
-    Match.when(true, () => 'accepted' as const),
-    Match.orElse(() => 'idle' as const),
-  );
+const idleVisual = (hasFiles: boolean): DropVisual => (hasFiles ? 'accepted' : 'idle');
 
 /** Visual states that show the idle copy. */
 const IDLE_COPY_VISUALS: ReadonlySet<DropVisual> = new Set(['idle', 'disabled', 'picker-open']);
@@ -141,8 +133,6 @@ export class FileDropComponent {
   );
   /** Heading shown while a valid drag is over the page. */
   readonly dropTitle = input('Release to Send');
-  /** Help text shown while a valid drag is over the page. */
-  readonly dropDescription = input('Drop it anywhere on the page.');
   /** Heading shown while an invalid drag is over the page. */
   readonly invalidTitle = input('One File at a Time');
   /** Help text shown while an invalid drag is over the page. */
@@ -181,20 +171,6 @@ export class FileDropComponent {
   protected readonly isInvalidDrag = computed(() => this.visual() === 'drag-invalid');
   /** Whether an accepted file is showing. */
   protected readonly isAccepted = computed(() => this.visual() === 'accepted');
-  /** Heading shown during a drag. */
-  protected readonly dragTitle = computed(() =>
-    Match.value(this.visual()).pipe(
-      Match.when('drag-invalid', () => this.invalidTitle()),
-      Match.orElse(() => this.dropTitle()),
-    ),
-  );
-  /** Help text shown during a drag. */
-  protected readonly dragDescription = computed(() =>
-    Match.value(this.visual()).pipe(
-      Match.when('drag-invalid', () => this.invalidDescription()),
-      Match.orElse(() => this.dropDescription()),
-    ),
-  );
   /** File accepted into the drop surface, or undefined. */
   protected readonly acceptedFile = computed(() => {
     if (this.visual() !== 'accepted') return undefined;

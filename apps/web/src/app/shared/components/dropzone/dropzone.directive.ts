@@ -27,7 +27,6 @@ import {
   fromEvent,
   map,
   merge,
-  type Observable,
   of,
   Subject,
   scan,
@@ -37,6 +36,7 @@ import {
 import { AbstractControlValueAccessor } from '../../abstractions/control-value-accessor';
 import {
   type ClipboardFileError,
+  clipboardFailure,
   filesFromDataTransfer,
   imageFromClipboard,
 } from '../../utils/clipboard-files.util';
@@ -63,17 +63,6 @@ type DropTarget = 'host' | 'document';
 const isEditableTarget = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false;
   return target.matches('input, textarea') || target.isContentEditable;
-};
-
-/**
- * Builds an observable emitting a denied clipboard result.
- * @returns Observable that emits ClipboardDenied.
- */
-const clipboardDenied = (): Observable<Result.Result<File, ClipboardFileError>> => {
-  const failure: Result.Result<File, ClipboardFileError> = Result.fail({
-    _tag: 'ClipboardDenied',
-  });
-  return of(failure);
 };
 
 /** Empty drop used when an item yields neither files nor directories. */
@@ -347,7 +336,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     defer(() => from(clipboard.read()))
       .pipe(
         switchMap((items) => imageFromClipboard(items, at)),
-        catchError(() => clipboardDenied()),
+        catchError(() => of(clipboardFailure({ _tag: 'ClipboardDenied' }))),
         takeUntil(this.destroy$),
       )
       .subscribe((result) => this.applyClipboardResult(result));

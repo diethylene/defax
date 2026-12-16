@@ -11,8 +11,9 @@ export type ClipboardFileError =
  * @param error Why the clipboard read failed.
  * @returns Failed result for the clipboard read.
  */
-const clipboardFailure = (error: ClipboardFileError): Result.Result<File, ClipboardFileError> =>
-  Result.fail(error);
+export const clipboardFailure = (
+  error: ClipboardFileError,
+): Result.Result<File, ClipboardFileError> => Result.fail(error);
 
 /**
  * Reads the files carried by a clipboard data transfer.
