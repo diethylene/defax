@@ -92,6 +92,27 @@ const summaryOf = (file: FileMetadata | undefined): FileSummary | undefined =>
   );
 
 /**
+ * Shows the announced file size while the transfer total is still zero.
+ * @param total Total bytes reported by the transfer.
+ * @param announced Announced file size in bytes.
+ * @returns Reported total when set, else the announced size.
+ */
+const totalOrAnnounced = (total: number, announced: number): number =>
+  ({ true: announced, false: total })[`${total === 0}`];
+
+/**
+ * Falls back to the announced file size while the displayed total is still zero.
+ * @param announced Announced file size in bytes.
+ * @returns Modifier that fills in a zero total.
+ */
+const withAnnouncedTotal =
+  (announced: number) =>
+  (progress: ProgressTransfer): ProgressTransfer => ({
+    ...progress,
+    total: totalOrAnnounced(progress.total, announced),
+  });
+
+/**
  * Reads the live transfer a status describes.
  * @param status Current receive status.
  * @returns Bytes, route and peers of the running transfer, or the empty transfer outside one.
@@ -102,7 +123,7 @@ const liveOf = (status: ReceiveStatus): LiveTransfer =>
     Option.map(
       (active): LiveTransfer => ({
         transferred: active.progress.received,
-        total: active.progress.total,
+        total: totalOrAnnounced(active.progress.total, active.file.size),
         route: active.progress.route,
         // The receiver checks the bytes after the file lands, so the bar never shows 100 early.
         verified: false,
@@ -192,7 +213,10 @@ export const selectReceiveVerifyView = createSelector(
 export const selectReceiveProgress = createSelector(
   receiveFeature.selectStatus,
   transferMetricsFeature.selectSample,
-  (status, sample): ProgressTransfer => toProgressTransfer(liveOf(status), sample),
+  (status, sample): ProgressTransfer => {
+    const live = liveOf(status);
+    return pipe(toProgressTransfer(live, sample), withAnnouncedTotal(live.total));
+  },
 );
 
 /** Display data the receiver's transfer screen shows. */
