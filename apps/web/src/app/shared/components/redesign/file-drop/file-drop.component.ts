@@ -68,12 +68,6 @@ const IDLE_COPY_VISUALS: ReadonlySet<DropVisual> = new Set(['idle', 'disabled', 
 /** Visual states that show the drag copy. */
 const DRAG_VISUALS: ReadonlySet<DropVisual> = new Set(['drag-valid', 'drag-invalid']);
 
-/** Name of the accepted entrance animation. */
-const ACCEPTED_ANIMATION_NAME = 'file-drop-accepted-in';
-
-/** Name of the rejection flash animation. */
-const REJECTION_ANIMATION_NAME = 'rejection-flash';
-
 /** Base classes for the icon box. */
 const ICON_BOX_BASE =
   'relative mb-2 flex size-10 shrink-0 items-center justify-center transition-[background-color,border-radius,color] duration-200 ease-out motion-reduce:transition-none';
@@ -234,7 +228,7 @@ export class FileDropComponent {
    * @param event Animation event from the frame.
    */
   protected onRejectionFlashEnd(event: AnimationEvent): void {
-    if (event.animationName !== REJECTION_ANIMATION_NAME) return;
+    if (event.target !== event.currentTarget) return;
     this.rejectionFlash.set(false);
   }
 
@@ -243,7 +237,7 @@ export class FileDropComponent {
    * @param event Animation event from the accepted copy layer.
    */
   protected onAcceptedEntranceEnd(event: AnimationEvent): void {
-    if (event.animationName !== ACCEPTED_ANIMATION_NAME) return;
+    if (event.target !== event.currentTarget) return;
     const file = this.acceptedFile();
     if (file === undefined) return;
     this.settled.emit(file);
