@@ -13,8 +13,11 @@ import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy
 import type { TransferSummary } from '@web/core/interfaces/transfer-summary.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
+import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
+import { sessionStatus } from '@web/core/utils/session-status.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import { selectPreflight } from '@web/store/connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '@web/store/transfer-metrics/transfer-metrics.reducer';
 import { selectLinkStats } from '@web/store/transfer-metrics/transfer-metrics.selectors';
 import { pipe } from 'effect/Function';
@@ -325,11 +328,28 @@ export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnV
     receiveFeature.selectStatus,
     receiveFeature.selectCodeEntry,
     selectLinkStats,
-    (status, codeEntry, link): SessionColumnView => {
+    selectPreflight,
+    (status, codeEntry, link, preflight): SessionColumnView => {
       const liveLink = liveLinkOf(status, link);
+      const flags = RECEIVE_COLUMN_FLAGS[status._tag];
+      const stateRow: KeyValueItem = { label: 'State', ...RECEIVE_STATE_VIEW[status._tag] };
+      const baseStatus = sessionStatus(stateRow, flags.live);
+      const statusView = Match.value(status).pipe(
+        Match.tag('Idle', () => ({ ...baseStatus, tone: preflightTone(preflight) })),
+        Match.tag(
+          'Connecting',
+          'Confirming',
+          'Transferring',
+          'Verifying',
+          'Done',
+          'Failed',
+          () => baseStatus,
+        ),
+        Match.exhaustive,
+      );
       return {
         rows: [
-          { label: 'State', ...RECEIVE_STATE_VIEW[status._tag] },
+          stateRow,
           { label: 'Role', value: 'Receiver' },
           { label: 'PIN', ...CODE_FIELD_VIEW[codeEntry.pin] },
           { label: 'Word 1', ...CODE_FIELD_VIEW[codeEntry.word1] },
@@ -339,7 +359,8 @@ export const selectReceiveSessionColumn: MemoizedSelector<object, SessionColumnV
           { label: 'Route', value: routeValue(status) },
           ...linkStatsRows(liveLink),
         ],
-        ...RECEIVE_COLUMN_FLAGS[status._tag],
+        ...flags,
+        status: statusView,
       };
     },
   );

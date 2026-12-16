@@ -16,10 +16,13 @@ import type { TransferSummary } from '@web/core/interfaces/transfer-summary.inte
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
+import { preflightTone } from '@web/core/utils/preflight-tone.util';
 import { toProgressTransfer } from '@web/core/utils/progress-transfer.util';
+import { sessionStatus } from '@web/core/utils/session-status.util';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
+import { selectPreflight } from '../connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '../transfer-metrics/transfer-metrics.reducer';
 import { selectLinkStats } from '../transfer-metrics/transfer-metrics.selectors';
 import { sendFeature } from './send.reducer';
@@ -417,18 +420,36 @@ const liveLinkOf = (status: SendStatus, link: LinkStats | undefined): LinkStats 
 export const selectSendSessionColumn: MemoizedSelector<object, SessionColumnView> = createSelector(
   selectSendStatus,
   selectLinkStats,
-  (status, link): SessionColumnView => {
+  selectPreflight,
+  (status, link, preflight): SessionColumnView => {
     const liveLink = liveLinkOf(status, link);
+    const flags = SEND_COLUMN_FLAGS[status._tag];
+    const stateRow: KeyValueItem = { label: 'State', ...SEND_STATE_VIEW[status._tag] };
+    const baseStatus = sessionStatus(stateRow, flags.live);
+    const statusView = Match.value(status).pipe(
+      Match.tag('Idle', () => ({ ...baseStatus, tone: preflightTone(preflight) })),
+      Match.tag(
+        'AwaitingPeer',
+        'SasConfirm',
+        'Transferring',
+        'Verifying',
+        'Done',
+        'Failed',
+        () => baseStatus,
+      ),
+      Match.exhaustive,
+    );
     return {
       rows: [
-        { label: 'State', ...SEND_STATE_VIEW[status._tag] },
+        stateRow,
         { label: 'Role', value: 'Sender' },
         { label: 'Code Uses', value: SEND_CODE_USES[status._tag] },
         { label: 'Peer', value: peerValue(status) },
         { label: 'Route', value: routeValue(status) },
         ...linkStatsRows(liveLink),
       ],
-      ...SEND_COLUMN_FLAGS[status._tag],
+      ...flags,
+      status: statusView,
     };
   },
 );
