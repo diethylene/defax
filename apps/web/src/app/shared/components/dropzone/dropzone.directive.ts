@@ -34,8 +34,8 @@ import {
   takeUntil,
 } from 'rxjs';
 import { AbstractControlValueAccessor } from '../../abstractions/control-value-accessor';
+import type { ClipboardReadError } from '../../types/clipboard-read-error.type';
 import {
-  type ClipboardFileError,
   clipboardFailure,
   filesFromDataTransfer,
   imageFromClipboard,
@@ -194,7 +194,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   /** Emits every picker open or close. */
   readonly pickerStateChange = output<boolean>();
   /** Emits when reading an image from the clipboard fails. */
-  readonly pasteFailed = output<ClipboardFileError>();
+  readonly pasteFailed = output<ClipboardReadError>();
 
   /** Current interaction with the disabled flag applied. */
   readonly phase = this.store.phase;
@@ -392,7 +392,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
    * Feeds a clipboard image into the dropzone or reports why it failed.
    * @param result Clipboard image read result.
    */
-  private applyClipboardResult(result: Result.Result<File, ClipboardFileError>): void {
+  private applyClipboardResult(result: Result.Result<File, ClipboardReadError>): void {
     Result.match(result, {
       onSuccess: (file) => this.process([file], []),
       onFailure: (error) => this.pasteFailed.emit(error),

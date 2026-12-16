@@ -20,7 +20,7 @@ import { ShortcutKbdComponent } from '@web/shared/components/redesign/shortcut-k
 import type { StepItem } from '@web/shared/components/redesign/step-list/step-item.interface';
 import { StepListComponent } from '@web/shared/components/redesign/step-list/step-list.component';
 import { ShortcutDirective } from '@web/shared/directives/shortcut.directive';
-import type { ClipboardFileError } from '@web/shared/utils/clipboard-files.util';
+import type { ClipboardReadError } from '@web/shared/types/clipboard-read-error.type';
 import { SendActions } from '@web/store/send/send.actions';
 import * as Match from 'effect/Match';
 import { dropRejectionCopy } from './drop-rejection-copy.mapping';
@@ -49,7 +49,7 @@ const pageDragFor = (phase: DropzonePhase, dragState: DragState): PageDrag =>
 const pasteErrorCopy = {
   ClipboardDenied: 'Clipboard Access Denied',
   ClipboardEmpty: 'No File on the Clipboard',
-} satisfies Record<ClipboardFileError['_tag'], string>;
+} satisfies Record<ClipboardReadError['_tag'], string>;
 
 /**
  * Builds the inline rejection copy for a selection result.
@@ -144,7 +144,7 @@ export class SendIdleComponent {
    * Shows the toast matching a clipboard read failure.
    * @param error Why the clipboard read failed.
    */
-  protected onPasteFailed(error: ClipboardFileError): void {
+  protected onPasteFailed(error: ClipboardReadError): void {
     toast.error(pasteErrorCopy[error._tag]);
   }
 
