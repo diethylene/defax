@@ -31,7 +31,7 @@ export const relayErrorCopy = {
 /** Copy for each reason a send or receive can fail. */
 export const failedCopy = {
   'handshake-failed': 'Handshake Failed',
-  'hash-failed': 'Hash Failed',
+  'hash-failed': 'Fingerprint Failed (SHA-256)',
   'room-failed': 'Room Failed',
   'transfer-failed': 'Transfer Failed',
   'verification-failed': 'Verification Failed',
@@ -70,8 +70,8 @@ const copy = (text: string, tone: StatusTone): EventCopy => ({ text, tone });
  * @returns Text with the elapsed time when a start exists.
  */
 const hashCompleteText = (at: number, startedAt: number | undefined): string => {
-  if (startedAt === undefined) return 'SHA-256';
-  return `SHA-256 · ${at - startedAt} ms`;
+  if (startedAt === undefined) return 'Fingerprint Made (SHA-256)';
+  return `Fingerprint Made (SHA-256) · ${at - startedAt} ms`;
 };
 
 /**
@@ -98,7 +98,7 @@ const lastHashStartedAt = (
 const copyOf = (entry: SessionLogEntry, startedAt: number | undefined): EventCopy =>
   Match.valueTags(entry.event, {
     FileRead: ({ size }) => copy(`File Read · ${formatFileSize(size)}`, 'success'),
-    HashStarted: () => copy('Hashing', 'warning'),
+    HashStarted: () => copy('Making Fingerprint (SHA-256)', 'warning'),
     HashComplete: () => copy(hashCompleteText(entry.at, startedAt), 'success'),
     RoomCreated: () => copy('Room Created', 'success'),
     CodeIssued: () => copy('Code Issued', 'muted'),
@@ -110,7 +110,7 @@ const copyOf = (entry: SessionLogEntry, startedAt: number | undefined): EventCop
     KeysDerived: () => copy('Keys Derived', 'success'),
     PeerDetailsReceived: () => copy('Peer Details Received', 'muted'),
     MetadataReceived: () => copy('Metadata Received', 'muted'),
-    HashReceived: () => copy('SHA-256 Received', 'muted'),
+    HashReceived: () => copy('Fingerprint Received (SHA-256)', 'muted'),
     HandshakeComplete: () => copy('Handshake Complete', 'success'),
     AwaitingReceiver: () => copy('Waiting for Receiver', 'warning'),
     AwaitingYou: () => copy('Awaiting Confirmation', 'warning'),
@@ -123,8 +123,8 @@ const copyOf = (entry: SessionLogEntry, startedAt: number | undefined): EventCop
     Route: ({ route }) => routeCopy[route],
     AllBytesSent: () => copy('All Bytes Sent', 'success'),
     AllBytesReceived: () => copy('All Bytes Received', 'success'),
-    PeerVerified: () => copy('Receiver Verified SHA-256', 'success'),
-    Verified: () => copy('SHA-256 Verified', 'success'),
+    PeerVerified: () => copy('Receiver Matched the Fingerprint (SHA-256)', 'success'),
+    Verified: () => copy('Fingerprint Matched (SHA-256)', 'success'),
     SessionClosed: () => copy('Session Closed', 'muted'),
     Canceled: () => copy('Canceled', 'muted'),
     PeerLeft: () => copy('Peer Left', 'destructive'),
