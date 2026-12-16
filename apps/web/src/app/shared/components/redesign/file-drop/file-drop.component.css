@@ -132,7 +132,7 @@
 .file-drop-strip-chevrons polyline {
   opacity: 0.15;
   transform-box: fill-box;
-  animation: file-drop-strip-light 1.4s ease-in-out infinite;
+  animation: file-drop-strip-light 1.65s ease-in-out infinite;
 }
 
 .file-drop-strip-chevrons polyline:nth-child(1) {
@@ -157,12 +157,13 @@
 
 @keyframes file-drop-strip-light {
   0%,
+  50%,
   100% {
     opacity: 0.15;
     transform: translateY(0);
   }
 
-  50% {
+  25% {
     opacity: 1;
     transform: translateY(3px);
   }
