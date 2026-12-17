@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCircleAlert } from '@ng-icons/lucide';
+import { HlmAlert, HlmAlertDescription, HlmAlertTitle } from '@spartan-ng/helm/alert';
 import {
   HlmAlertDialog,
   HlmAlertDialogAction,
@@ -25,6 +28,8 @@ const subheadingFor = Match.type<TransferMode>().pipe(
 @Component({
   selector: 'app-transfer-failed-dialog',
   imports: [
+    HlmAlert,
+    HlmAlertDescription,
     HlmAlertDialog,
     HlmAlertDialogAction,
     HlmAlertDialogContent,
@@ -33,8 +38,11 @@ const subheadingFor = Match.type<TransferMode>().pipe(
     HlmAlertDialogHeader,
     HlmAlertDialogPortal,
     HlmAlertDialogTitle,
+    HlmAlertTitle,
+    NgIcon,
     WarningArtworkComponent,
   ],
+  providers: [provideIcons({ lucideCircleAlert })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './transfer-failed-dialog.component.html',
 })
