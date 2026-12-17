@@ -5,10 +5,8 @@ import type { Action } from '@ngrx/store';
 import { ConnectivityProbeService } from '@web/core/services/connectivity-probe.service';
 import { firstValueFrom, type Observable, of, take, toArray } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ReceiveActions } from '../receive/receive.actions';
-import { SendActions } from '../send/send.actions';
 import { ConnectivityActions } from './connectivity.actions';
-import { liveRoute$, recheck$, startCheck$ } from './connectivity.effects';
+import { recheck$, startCheck$ } from './connectivity.effects';
 import type { Readiness } from './connectivity-status.type';
 
 /**
@@ -104,64 +102,6 @@ describe('recheck$', () => {
       document.dispatchEvent(new Event('visibilitychange'));
 
       await expect(emitted).resolves.toEqual(ConnectivityActions.check());
-    });
-  });
-});
-
-describe('liveRoute$', () => {
-  describe('success', () => {
-    it('mirrors a send route to route changed', async () => {
-      const emitted = await run(liveRoute$, [
-        actionsFor(SendActions.transferRouted({ route: 'relay' })),
-      ]);
-
-      expect(emitted).toEqual([ConnectivityActions.routeChanged({ route: 'relay' })]);
-    });
-
-    it('mirrors a receive route to route changed', async () => {
-      const emitted = await run(liveRoute$, [
-        actionsFor(ReceiveActions.transferRouted({ route: 'direct' })),
-      ]);
-
-      expect(emitted).toEqual([ConnectivityActions.routeChanged({ route: 'direct' })]);
-    });
-  });
-
-  describe('invariants', () => {
-    it('clears the route on every send terminal action', async () => {
-      const emitted = await run(liveRoute$, [
-        actionsFor(
-          SendActions.transferComplete(),
-          SendActions.transferFailed({ error: 'transfer-failed' }),
-          SendActions.reset(),
-          SendActions.disconnect(),
-        ),
-      ]);
-
-      expect(emitted).toEqual([
-        ConnectivityActions.routeCleared(),
-        ConnectivityActions.routeCleared(),
-        ConnectivityActions.routeCleared(),
-        ConnectivityActions.routeCleared(),
-      ]);
-    });
-
-    it('clears the route on every receive terminal action', async () => {
-      const emitted = await run(liveRoute$, [
-        actionsFor(
-          ReceiveActions.transferComplete(),
-          ReceiveActions.transferFailed({ error: 'transfer-failed' }),
-          ReceiveActions.reset(),
-          ReceiveActions.disconnect(),
-        ),
-      ]);
-
-      expect(emitted).toEqual([
-        ConnectivityActions.routeCleared(),
-        ConnectivityActions.routeCleared(),
-        ConnectivityActions.routeCleared(),
-        ConnectivityActions.routeCleared(),
-      ]);
     });
   });
 });

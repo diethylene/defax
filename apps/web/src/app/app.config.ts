@@ -36,7 +36,6 @@ import {
 import { applicationConfigFeature } from './store/application-config/application-config.reducer';
 import { ConnectivityActions } from './store/connectivity/connectivity.actions';
 import {
-  liveRoute$,
   measureSignaling$,
   recheck$,
   startCheck$,
@@ -67,7 +66,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
-      { startCheck$, recheck$, liveRoute$, measureSignaling$ },
+      { startCheck$, recheck$, measureSignaling$ },
       {
         logSendActions$,
         logReceiveActions$,
