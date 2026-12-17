@@ -1,0 +1,10 @@
+<ul class="m-0 list-none space-y-2 p-0">
+  @for (item of items(); track $index) {
+    <li class="flex items-start gap-2.5 text-sm text-foreground">
+      <span [class]="iconClass()" aria-hidden="true">
+        <ng-icon [name]="icon()" size="16" />
+      </span>
+      <span class="min-w-0">{{ item }}</span>
+    </li>
+  }
+</ul>

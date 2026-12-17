@@ -22,15 +22,7 @@ const TOOLTIP_CLASSES =
   imports: [HlmChartImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'w-full' },
-  template: `
-    <div class="block w-full" [style.height.px]="height()">
-      @if (chartOptions(); as options) {
-        <tanstack-chart hlmChart [options]="options" />
-      } @else {
-        <div class="h-full w-full" role="img" [attr.aria-label]="label()"></div>
-      }
-    </div>
-  `,
+  templateUrl: './sparkline.component.html',
 })
 export class SparklineComponent {
   /** Samples plotted in order. */

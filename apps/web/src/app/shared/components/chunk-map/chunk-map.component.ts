@@ -217,46 +217,7 @@ const stepFrames = (
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   templateUrl: './chunk-map.component.html',
-  styles: `
-    @keyframes chunk-filled-in {
-      from {
-        fill: var(--warning);
-        opacity: 0.35;
-        transform: scale(0.6);
-      }
-      to {
-        fill: var(--primary);
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-    @keyframes chunk-orange-flow {
-      0%,
-      100% {
-        opacity: 1;
-        filter: drop-shadow(0 0 2px var(--warning));
-      }
-      50% {
-        opacity: 0.55;
-        filter: drop-shadow(0 0 6px var(--warning));
-      }
-    }
-    app-chunk-map g[data-ts-key="chunk-acked"] rect {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: chunk-filled-in 220ms ease-out;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect {
-      filter: drop-shadow(0 0 3px var(--warning));
-      animation: chunk-orange-flow 960ms ease-in-out infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      app-chunk-map g[data-ts-key="chunk-acked"] rect,
-      app-chunk-map g[data-ts-key="chunk-orange"] rect {
-        animation: none;
-      }
-    }
-  `,
+  styleUrl: './chunk-map.component.css',
 })
 export class ChunkMapComponent {
   /** Chunk states in transfer order. */

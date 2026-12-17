@@ -6,16 +6,7 @@ import { ToneBadgeComponent } from '../tone-badge/tone-badge.component';
   selector: 'app-chunk-legend',
   imports: [ToneBadgeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="flex flex-wrap items-center gap-1.5">
-      <app-tone-badge tone="neutral" [dot]="true">Acked</app-tone-badge>
-      <app-tone-badge tone="warning" [dot]="true">In Flight</app-tone-badge>
-      <app-tone-badge tone="muted" [dot]="true">Queued</app-tone-badge>
-      @if (failed()) {
-        <app-tone-badge tone="destructive" [dot]="true">Failed</app-tone-badge>
-      }
-    </div>
-  `,
+  templateUrl: './chunk-legend.component.html',
 })
 export class ChunkLegendComponent {
   /** Whether the failed badge is shown. */

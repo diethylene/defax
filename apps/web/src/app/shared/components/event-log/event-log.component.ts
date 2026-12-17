@@ -55,20 +55,7 @@ const entryDelays = (entries: readonly LogEntry[], previous: EntryDelays): Entry
   imports: [StatusDotComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
-  template: `
-    <ol
-      [attr.aria-label]="label()"
-      class="m-0 list-none space-y-1.5 p-0 font-mono text-xs tabular-nums"
-    >
-      @for (row of rows(); track row.entry.id) {
-        <li [class]="row.rowClass" [style.animation-delay.ms]="row.delay">
-          <app-status-dot [tone]="row.entry.tone" />
-          <span class="text-muted-foreground">{{ row.entry.time }}</span>
-          <span class="min-w-0 text-foreground">{{ row.entry.text }}</span>
-        </li>
-      }
-    </ol>
-  `,
+  templateUrl: './event-log.component.html',
 })
 export class EventLogComponent {
   /** Entries to show, in display order. */

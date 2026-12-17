@@ -9,25 +9,7 @@ import { StatusDotComponent } from '../status-dot/status-dot.component';
   imports: [HlmCard, StatusDotComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block h-full' },
-  template: `
-    <div class="h-full">
-      <div
-        hlmCard
-        class="h-full gap-0.5 rounded-[10px] p-3 sm:gap-1 sm:rounded-[14px] sm:p-3.5"
-      >
-        <span class="text-xs text-muted-foreground sm:text-[13px]">{{ label() }}</span>
-        <span
-          class="inline-flex items-center gap-2 font-mono text-base font-semibold tabular-nums text-foreground sm:text-lg"
-        >
-          {{ value() }}
-          @if (tone(); as dotTone) {
-            <app-status-dot [tone]="dotTone" />
-          }
-        </span>
-        <ng-content />
-      </div>
-    </div>
-  `,
+  templateUrl: './stat-tile.component.html',
 })
 export class StatTileComponent {
   /** Tile label. */
