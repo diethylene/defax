@@ -1,0 +1,32 @@
+<hlm-alert-dialog [state]="'open'" [disableClose]="true">
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal
+    class="data-[size=default]:max-w-md data-[size=default]:sm:max-w-lg"
+  >
+    <div class="flex flex-col items-center gap-6 text-center">
+      <app-warning-artwork class="text-destructive" />
+
+      <hlm-alert-dialog-header>
+        <h2 hlmAlertDialogTitle>Something went wrong</h2>
+        <p hlmAlertDialogDescription class="max-w-md text-balance">{{ subheading() }}</p>
+      </hlm-alert-dialog-header>
+
+      <div role="alert" class="flex max-w-md flex-col items-center gap-2 text-center">
+        <p class="text-base font-medium text-foreground text-balance">{{ error().message }}</p>
+        <p class="text-sm text-muted-foreground text-balance">{{ error().detail }}</p>
+      </div>
+
+      <hlm-alert-dialog-footer class="w-full sm:justify-center">
+        <button
+          type="button"
+          hlmAlertDialogAction
+          size="lg"
+          class="w-full sm:w-auto"
+          (click)="restart.emit()"
+        >
+          Start over
+        </button>
+      </hlm-alert-dialog-footer>
+    </div>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>
