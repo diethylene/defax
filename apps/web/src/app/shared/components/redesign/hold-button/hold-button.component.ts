@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,7 +39,7 @@ const isHoldKey = (key: string): boolean => HOLD_KEYS.has(key);
 /** Primary button that fills while held and emits when the hold completes. */
 @Component({
   selector: 'app-hold-button',
-  imports: [HlmButton, HlmSpinner, ShortcutKbdComponent],
+  imports: [HlmButton, HlmSpinner, NgTemplateOutlet, ShortcutKbdComponent],
   providers: [HoldButtonStore],
   hostDirectives: [ConfirmPressDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,6 +99,10 @@ export class HoldButtonComponent {
   /** Inline hold fill grows linearly; success and reset use the default ease-out. */
   protected readonly holdTransitionTiming = computed(() =>
     this.store.holding() ? 'linear' : null,
+  );
+  /** Clips the overlay label to the current fill width so text inverts over the green. */
+  protected readonly labelClipPath = computed(() =>
+    this.store.holding() || this.store.completed() ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)',
   );
 
   /** Creates the hold streams and wires the assistive-click fallback. */
