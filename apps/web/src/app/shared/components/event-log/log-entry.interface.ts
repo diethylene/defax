@@ -1,4 +1,4 @@
-import type { StatusTone } from '../../../types/status-tone.type';
+import type { StatusTone } from '../../types/status-tone.type';
 
 /** One timestamped line in an event log. */
 export interface LogEntry {

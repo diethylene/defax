@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { HlmInputOtpGroup, HlmInputOtpSeparator } from '@spartan-ng/helm/input-otp';
-import { chunk } from '../../../utils/chunk.util';
+import { chunk } from '../../utils/chunk.util';
 
 /** Visual size of the code display. */
 type CodeDisplaySize = 'default' | 'lg';

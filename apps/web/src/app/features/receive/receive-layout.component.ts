@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { StepperComponent } from '@web/shared/components/redesign/stepper/stepper.component';
+import { StepperComponent } from '@web/shared/components/stepper/stepper.component';
 import { selectReceiveStepper } from '@web/store/receive/receive.selectors';
 
 /** Shows the receive flow stepper above its routed step. */

@@ -1,7 +1,7 @@
 import { afterNextRender, Directive, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
-import { DropzoneDirective } from '../../dropzone/dropzone.directive';
+import { DropzoneDirective } from '../dropzone/dropzone.directive';
 import { ShortcutKbdComponent } from '../shortcut-kbd/shortcut-kbd.component';
 import { FileDropComponent } from './file-drop.component';
 

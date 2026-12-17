@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
-import type { StatusTone } from '../../../types/status-tone.type';
+import type { StatusTone } from '../../types/status-tone.type';
 
 /** Icon colour class per tone, with neutral as the default muted icon. */
 const TONE_CLASSES = {

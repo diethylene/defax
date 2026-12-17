@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { HlmCard } from '@spartan-ng/helm/card';
-import type { StatusTone } from '../../../types/status-tone.type';
+import type { StatusTone } from '../../types/status-tone.type';
 import { StatusDotComponent } from '../status-dot/status-dot.component';
 
 /** Compact tile showing a label, a mono value, and projected supporting content. */

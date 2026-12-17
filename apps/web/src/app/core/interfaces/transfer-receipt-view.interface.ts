@@ -1,4 +1,4 @@
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 
 /** Display data of the receipt page. */
 export interface TransferReceiptView {

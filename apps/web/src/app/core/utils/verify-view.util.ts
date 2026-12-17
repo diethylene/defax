@@ -5,7 +5,7 @@ import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
 import { extensionOf } from '@web/core/utils/file-metadata.util';
 import { peerLabel } from '@web/core/utils/peer-label.util';
 import { valueOrUnset } from '@web/core/utils/value-or-unset.util';
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import { chunk } from '@web/shared/utils/chunk.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import { shortFingerprint } from '@web/shared/utils/short-fingerprint.util';

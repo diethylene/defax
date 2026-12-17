@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
-import { rowEnter } from '../../../utils/row-enter.util';
-import { staggerDelayMs } from '../../../utils/stagger-delay-ms.util';
+import { rowEnter } from '../../utils/row-enter.util';
+import { staggerDelayMs } from '../../utils/stagger-delay-ms.util';
 import { StatusDotComponent } from '../status-dot/status-dot.component';
 import type { LogEntry } from './log-entry.interface';
 

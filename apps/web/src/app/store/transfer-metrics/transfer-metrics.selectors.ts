@@ -1,6 +1,6 @@
 import { createSelector } from '@ngrx/store';
 import type { LinkStats } from '@web/core/interfaces/link-stats.interface';
-import type { SparkSample } from '@web/shared/components/redesign/sparkline/spark-sample.interface';
+import type { SparkSample } from '@web/shared/components/sparkline/spark-sample.interface';
 import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
 import { transferMetricsFeature } from './transfer-metrics.reducer';

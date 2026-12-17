@@ -29,7 +29,7 @@ import { sessionStatus } from '@web/core/utils/session-status.util';
 import { toTransferReceiptView } from '@web/core/utils/transfer-receipt-view.util';
 import { toTransferView } from '@web/core/utils/transfer-view.util';
 import { toVerifyView } from '@web/core/utils/verify-view.util';
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
 import { environment } from '../../../environments/environment';

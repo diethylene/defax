@@ -4,8 +4,8 @@ import { lucideCheck } from '@ng-icons/lucide';
 import { HlmAlert, HlmAlertDescription, HlmAlertTitle } from '@spartan-ng/helm/alert';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
-import { CodeDisplayComponent } from '@web/shared/components/redesign/code-display/code-display.component';
-import { ToneBadgeComponent } from '@web/shared/components/redesign/tone-badge/tone-badge.component';
+import { CodeDisplayComponent } from '@web/shared/components/code-display/code-display.component';
+import { ToneBadgeComponent } from '@web/shared/components/tone-badge/tone-badge.component';
 
 /** Verification Number card shared by the receive and send verify screens. */
 @Component({

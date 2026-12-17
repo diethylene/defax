@@ -19,9 +19,9 @@ import {
   HlmEmptyTitle,
 } from '@spartan-ng/helm/empty';
 import * as Match from 'effect/Match';
-import { formatFileSize } from '../../../utils/format-file-size.util';
-import { DropzoneDirective } from '../../dropzone/dropzone.directive';
-import type { DragState, DropzonePhase } from '../../dropzone/dropzone.type';
+import { formatFileSize } from '../../utils/format-file-size.util';
+import { DropzoneDirective } from '../dropzone/dropzone.directive';
+import type { DragState, DropzonePhase } from '../dropzone/dropzone.type';
 
 /** Visual state of the drop surface. */
 type DropVisual = 'idle' | 'drag-valid' | 'drag-invalid' | 'accepted' | 'disabled' | 'picker-open';

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { HlmKbd, HlmKbdGroup } from '@spartan-ng/helm/kbd';
-import { MAC_PLATFORM } from '../../../services/mac-platform.token';
+import { MAC_PLATFORM } from '../../services/mac-platform.token';
 
 /** Key labels that differ from the literal key name, per platform. */
 const KEY_LABELS: Readonly<Record<'mac' | 'other', Readonly<Record<string, string>>>> = {

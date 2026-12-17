@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/angular-vite';
-import { MAC_PLATFORM } from '../../../services/mac-platform.token';
+import { MAC_PLATFORM } from '../../services/mac-platform.token';
 import { ShortcutKbdComponent } from './shortcut-kbd.component';
 
 /**

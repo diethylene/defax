@@ -1,6 +1,6 @@
 import { UNSET_VALUE } from '@web/core/constants/unset-value.constant';
 import type { LinkStats } from '@web/core/interfaces/link-stats.interface';
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import * as Option from 'effect/Option';
 

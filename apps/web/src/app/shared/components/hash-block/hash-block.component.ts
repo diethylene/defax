@@ -3,8 +3,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCopy } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSkeleton } from '@spartan-ng/helm/skeleton';
-import { CopyDirective } from '../../../directives/copy.directive';
-import { chunk } from '../../../utils/chunk.util';
+import { CopyDirective } from '../../directives/copy.directive';
+import { chunk } from '../../utils/chunk.util';
 
 /** Number of placeholder groups shown while the hash is unknown. */
 const SKELETON_GROUP_COUNT = 8;

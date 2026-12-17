@@ -15,7 +15,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
 import * as Match from 'effect/Match';
 import { filter, fromEvent, map, merge, share, switchMap, takeUntil, tap, timer } from 'rxjs';
-import { ConfirmPressDirective } from '../../../directives/confirm-press.directive';
+import { ConfirmPressDirective } from '../../directives/confirm-press.directive';
 import { ShortcutKbdComponent } from '../shortcut-kbd/shortcut-kbd.component';
 import { HoldButtonStore } from './hold-button.store';
 

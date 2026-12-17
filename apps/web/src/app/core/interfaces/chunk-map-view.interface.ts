@@ -1,4 +1,4 @@
-import type { ChunkCell } from '@web/shared/components/redesign/chunk-map/chunk-cell.interface';
+import type { ChunkCell } from '@web/shared/components/chunk-map/chunk-cell.interface';
 
 /** Counts and cells describing how far a transfer has progressed. */
 export interface ChunkMapView {

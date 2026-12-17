@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TransferProgressComponent } from '@web/core/components/transfer-progress/transfer-progress.component';
-import { ConfirmButtonComponent } from '@web/shared/components/redesign/confirm-button/confirm-button.component';
+import { ConfirmButtonComponent } from '@web/shared/components/confirm-button/confirm-button.component';
 import { BottomBarActionsDirective } from '@web/shared/directives/bottom-bar-actions.directive';
 import { SendActions } from '@web/store/send/send.actions';
 import { selectSendTransferView } from '@web/store/send/send.selectors';

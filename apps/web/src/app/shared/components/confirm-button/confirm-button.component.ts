@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { ConfirmPressDirective } from '../../../directives/confirm-press.directive';
-import { ShortcutDirective } from '../../../directives/shortcut.directive';
+import { ConfirmPressDirective } from '../../directives/confirm-press.directive';
+import { ShortcutDirective } from '../../directives/shortcut.directive';
 import { ShortcutKbdComponent } from '../shortcut-kbd/shortcut-kbd.component';
 
 /** Outline button that needs a second press within a window before it confirms. */

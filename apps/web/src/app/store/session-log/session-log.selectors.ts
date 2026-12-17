@@ -2,7 +2,7 @@ import type { ErrorCode } from '@contract/signal/error-code.model';
 import { createSelector } from '@ngrx/store';
 import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { SignalLoss } from '@web/core/types/signal-loss.type';
-import type { LogEntry } from '@web/shared/components/redesign/event-log/log-entry.interface';
+import type { LogEntry } from '@web/shared/components/event-log/log-entry.interface';
 import type { StatusTone } from '@web/shared/types/status-tone.type';
 import { formatClockTime } from '@web/shared/utils/format-clock-time.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';

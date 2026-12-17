@@ -1,4 +1,4 @@
-import type { StatusTone } from '../../../types/status-tone.type';
+import type { StatusTone } from '../../types/status-tone.type';
 
 /** One label/value row in a key-value list. */
 export interface KeyValueItem {

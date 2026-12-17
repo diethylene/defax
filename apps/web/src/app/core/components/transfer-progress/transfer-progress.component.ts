@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
-import { ChunkLegendComponent } from '@web/shared/components/redesign/chunk-legend/chunk-legend.component';
-import { ChunkMapComponent } from '@web/shared/components/redesign/chunk-map/chunk-map.component';
-import { PageHeadingComponent } from '@web/shared/components/redesign/page-heading/page-heading.component';
-import { SparklineComponent } from '@web/shared/components/redesign/sparkline/sparkline.component';
-import { StatTileComponent } from '@web/shared/components/redesign/stat-tile/stat-tile.component';
+import { ChunkLegendComponent } from '@web/shared/components/chunk-legend/chunk-legend.component';
+import { ChunkMapComponent } from '@web/shared/components/chunk-map/chunk-map.component';
+import { PageHeadingComponent } from '@web/shared/components/page-heading/page-heading.component';
+import { SparklineComponent } from '@web/shared/components/sparkline/sparkline.component';
+import { StatTileComponent } from '@web/shared/components/stat-tile/stat-tile.component';
 import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';
 import { environment } from '../../../../environments/environment';
 

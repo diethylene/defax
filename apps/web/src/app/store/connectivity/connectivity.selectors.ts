@@ -2,7 +2,7 @@ import { createSelector, type MemoizedSelector } from '@ngrx/store';
 import type { NetworkView } from '@web/core/interfaces/network-view.interface';
 import type { PreflightView } from '@web/core/interfaces/preflight-view.interface';
 import type { SignalingBadgeView } from '@web/core/interfaces/signaling-badge-view.interface';
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import type { StatusTone } from '@web/shared/types/status-tone.type';
 import * as Match from 'effect/Match';
 import { connectivityFeature } from './connectivity.reducer';

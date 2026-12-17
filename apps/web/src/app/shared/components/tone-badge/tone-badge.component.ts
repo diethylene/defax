@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
-import type { StatusTone } from '../../../types/status-tone.type';
+import type { StatusTone } from '../../types/status-tone.type';
 import { StatusDotComponent } from '../status-dot/status-dot.component';
 
 /** Badge tone, including the neutral default. */

@@ -18,9 +18,9 @@ import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import type { SessionColumnView } from '@web/core/interfaces/session-column-view.interface';
 import { preflightTone } from '@web/core/utils/preflight-tone.util';
-import { EventLogComponent } from '@web/shared/components/redesign/event-log/event-log.component';
-import { KeyValueListComponent } from '@web/shared/components/redesign/key-value-list/key-value-list.component';
-import { ToneBadgeComponent } from '@web/shared/components/redesign/tone-badge/tone-badge.component';
+import { EventLogComponent } from '@web/shared/components/event-log/event-log.component';
+import { KeyValueListComponent } from '@web/shared/components/key-value-list/key-value-list.component';
+import { ToneBadgeComponent } from '@web/shared/components/tone-badge/tone-badge.component';
 import { selectPreflight } from '@web/store/connectivity/connectivity.selectors';
 import { selectSessionLog } from '@web/store/session-log/session-log.selectors';
 

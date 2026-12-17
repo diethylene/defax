@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
-import type { StatusTone } from '../../../types/status-tone.type';
-import { rowEnter } from '../../../utils/row-enter.util';
-import { staggerDelayMs } from '../../../utils/stagger-delay-ms.util';
+import type { StatusTone } from '../../types/status-tone.type';
+import { rowEnter } from '../../utils/row-enter.util';
+import { staggerDelayMs } from '../../utils/stagger-delay-ms.util';
 import type { KeyValueItem } from './key-value-item.interface';
 
 /** Supported layouts for the key-value rows. */
