@@ -49,6 +49,7 @@ export const selectChunkMap = createSelector(
       Match.when({ _tag: 'Idle' }, () =>
         chunkMapOf({
           total: 0,
+          fallbackTotal: 0,
           transferred: 0,
           bufferedBytes: 0,
           chunkBytes: environment.transfer.chunkSize,
@@ -58,6 +59,7 @@ export const selectChunkMap = createSelector(
       Match.when({ _tag: 'Sampled' }, ({ total, transferred }) =>
         chunkMapOf({
           total,
+          fallbackTotal: 0,
           transferred,
           bufferedBytes: link?.bufferedBytes ?? 0,
           chunkBytes: environment.transfer.chunkSize,

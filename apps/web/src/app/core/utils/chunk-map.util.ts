@@ -89,13 +89,15 @@ const cellOf = (
 };
 
 /**
- * Builds the chunk map view for a transfer snapshot.
- * @param input Total and transferred bytes, buffered bytes, chunk size, and history.
+ * Builds the chunk map view for a transfer snapshot, using the fallback total while the sample total is zero.
+ * @param input Total and fallback total, transferred and buffered bytes, chunk size, and history.
  * @returns Chunk counts and one cell per chunk.
  */
 export const chunkMapOf = (input: {
-  /** Total bytes in the file. */
+  /** Total bytes in the file reported by the sample. */
   readonly total: number;
+  /** File size known before the sample reports a total, in bytes. */
+  readonly fallbackTotal: number;
   /** Bytes moved so far. */
   readonly transferred: number;
   /** Bytes still queued in the data channel's send buffer. */
@@ -105,16 +107,17 @@ export const chunkMapOf = (input: {
   /** Progress samples of the current transfer. */
   readonly history: readonly SpeedSample[];
 }): ChunkMapView => {
-  const totalChunks = Math.ceil(input.total / input.chunkBytes);
+  const total = Math.max(input.total, input.fallbackTotal);
+  const totalChunks = Math.ceil(total / input.chunkBytes);
   const acked = chunksIn(
     Math.max(0, input.transferred - input.bufferedBytes),
-    input.total,
+    total,
     totalChunks,
     input.chunkBytes,
   );
-  const sent = chunksIn(input.transferred, input.total, totalChunks, input.chunkBytes);
+  const sent = chunksIn(input.transferred, total, totalChunks, input.chunkBytes);
   const readings = ackReadings(input.history, (sample) =>
-    chunksIn(sample.transferred, input.total, totalChunks, input.chunkBytes),
+    chunksIn(sample.transferred, total, totalChunks, input.chunkBytes),
   );
   return {
     chunkBytes: input.chunkBytes,
