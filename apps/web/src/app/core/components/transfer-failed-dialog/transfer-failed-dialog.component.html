@@ -26,6 +26,9 @@
         (click)="restart.emit()"
       >
         Start Over
+        <span class="hidden sm:inline-flex">
+          <app-shortcut-kbd [keys]="['Enter']" />
+        </span>
       </button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>
