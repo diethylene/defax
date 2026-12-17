@@ -1,0 +1,17 @@
+<div class="flex flex-col gap-5 sm:gap-6">
+  <div class="hidden sm:block">
+    <app-stepper
+      [steps]="stepper().steps"
+      [current]="stepper().current"
+      variant="circles"
+    />
+  </div>
+  <div class="sm:hidden">
+    <app-stepper
+      [steps]="stepper().steps"
+      [current]="stepper().current"
+      variant="bar"
+    />
+  </div>
+  <div class="page-transition"><router-outlet /></div>
+</div>
