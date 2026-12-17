@@ -32,6 +32,12 @@ import { groupChunks } from './group-chunks.util';
 /** Chunk state union. */
 type ChunkState = ChunkCell['state'];
 
+/** Cell state after pending chunks collapse into queued cells. */
+type DisplayState = 'acked' | 'queued' | 'failed';
+
+/** Cell state carried into the chart marks. */
+type MarkState = DisplayState | 'current';
+
 /** One grouped chunk cell positioned in the map grid. */
 interface ChunkDatum {
   /** Zero-based column in the grid. */
@@ -40,10 +46,8 @@ interface ChunkDatum {
   readonly row: number;
   /** Zero-based index of the first chunk in the cell. */
   readonly startIndex: number;
-  /** Worst chunk state in the cell. */
-  readonly state: ChunkState;
-  /** Whether the cell is the first displayed cell still waiting to fill. */
-  readonly current: boolean;
+  /** Displayed state used to choose the cell's mark. */
+  readonly state: MarkState;
   /** Tooltip title with the chunk index or range. */
   readonly indexLabel: string;
   /** Tooltip text for the byte range. */
@@ -59,11 +63,9 @@ interface DisplayCell {
   /** Zero-based index of the last chunk in the cell. */
   readonly endIndex: number;
   /** Displayed state of the cell. */
-  readonly state: ChunkState;
+  readonly state: DisplayState;
   /** Ack time when the cell is filled. */
   readonly ackedAt?: string;
-  /** Whether the cell is the first displayed cell still waiting to fill. */
-  readonly current: boolean;
 }
 
 /** One frame emitted while stepping the fill frontier. */
@@ -119,6 +121,21 @@ const byteRange = (startIndex: number, endIndex: number, chunkBytes: number): st
   return `${firstByte.toLocaleString()} - ${lastByte.toLocaleString()} B`;
 };
 
+/** Pending cell state with any in-flight chunk collapsed into queued. */
+const PENDING_STATE = {
+  acked: 'queued',
+  'in-flight': 'queued',
+  queued: 'queued',
+  failed: 'failed',
+} satisfies Record<ChunkState, DisplayState>;
+
+/** Mark state of the displayed current cell. */
+const CURRENT_MARK_STATE = {
+  acked: 'current',
+  queued: 'current',
+  failed: 'failed',
+} satisfies Record<DisplayState, MarkState>;
+
 /**
  * Chooses the displayed state of a cell at the current fill frontier.
  * @param group Grouped cell from the target chunks.
@@ -126,10 +143,20 @@ const byteRange = (startIndex: number, endIndex: number, chunkBytes: number): st
  * @param frontier Number of leading cells already filled.
  * @returns State to display for the cell.
  */
-const displayStateOf = (group: ChunkGroup, index: number, frontier: number): ChunkState => {
+const displayStateOf = (group: ChunkGroup, index: number, frontier: number): DisplayState => {
   if (index < frontier) return 'acked';
-  return group.state === 'acked' ? 'queued' : group.state;
+  return PENDING_STATE[group.state];
 };
+
+/**
+ * Chooses the mark state for a displayed cell.
+ * @param cell Displayed cell with its settled state.
+ * @param index Zero-based index of the cell.
+ * @param current Zero-based index of the current cell, or undefined when complete.
+ * @returns State used to pick the cell's mark.
+ */
+const markStateOf = (cell: DisplayCell, index: number, current: number | undefined): MarkState =>
+  index === current ? CURRENT_MARK_STATE[cell.state] : cell.state;
 
 /**
  * Advances a frontier toward a target across a step window.
@@ -223,54 +250,6 @@ const stepFrames = (
       filter: drop-shadow(0 0 3px var(--warning));
       animation: chunk-orange-flow 960ms ease-in-out infinite;
     }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+1) {
-      animation-delay: -960ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+2) {
-      animation-delay: -900ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+3) {
-      animation-delay: -840ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+4) {
-      animation-delay: -780ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+5) {
-      animation-delay: -720ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+6) {
-      animation-delay: -660ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+7) {
-      animation-delay: -600ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+8) {
-      animation-delay: -540ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+9) {
-      animation-delay: -480ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+10) {
-      animation-delay: -420ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+11) {
-      animation-delay: -360ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+12) {
-      animation-delay: -300ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+13) {
-      animation-delay: -240ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+14) {
-      animation-delay: -180ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+15) {
-      animation-delay: -120ms;
-    }
-    app-chunk-map g[data-ts-key="chunk-orange"] rect:nth-child(16n+16) {
-      animation-delay: -60ms;
-    }
     @media (prefers-reduced-motion: reduce) {
       app-chunk-map g[data-ts-key="chunk-acked"] rect,
       app-chunk-map g[data-ts-key="chunk-orange"] rect {
@@ -325,19 +304,16 @@ export class ChunkMapComponent {
   private readonly displayedCells = computed<readonly DisplayCell[]>(() => {
     const groups = this.groups();
     const frontier = this.displayedFrontier();
-    const cells = groups.map((group, index): DisplayCell => {
+    return groups.map((group, index): DisplayCell => {
       const state = displayStateOf(group, index, frontier);
       const ackedAt = state === 'acked' ? group.ackedAt : undefined;
       return {
         startIndex: group.startIndex,
         endIndex: group.endIndex,
         state,
-        current: false,
         ...(ackedAt === undefined ? {} : { ackedAt }),
       };
     });
-    const current = currentChunk(cells);
-    return cells.map((cell, index) => ({ ...cell, current: index === current }));
   });
   /** Number of grid rows. */
   private readonly rowCount = computed(() => Math.ceil(this.groups().length / this.columnCount()));
@@ -350,6 +326,7 @@ export class ChunkMapComponent {
     () => {
       const cells = this.displayedCells();
       if (cells.length === 0) return undefined;
+      const current = currentChunk(cells);
       const columns = this.columnCount();
       const rows = this.rowCount();
       const bytesPerChunk = this.chunkBytes();
@@ -358,8 +335,7 @@ export class ChunkMapComponent {
           column: index % columns,
           row: Math.floor(index / columns),
           startIndex: cell.startIndex,
-          state: cell.state,
-          current: cell.current,
+          state: markStateOf(cell, index, current),
           indexLabel: chunkTitle(cell.startIndex, cell.endIndex),
           byteRangeLabel: byteRange(cell.startIndex, cell.endIndex, bytesPerChunk),
           ackTimeLabel: cell.ackedAt ?? '-',
@@ -386,7 +362,7 @@ export class ChunkMapComponent {
               },
             ),
             cell(
-              data.filter((datum) => datum.state === 'queued' && !datum.current),
+              data.filter((datum) => datum.state === 'queued'),
               {
                 id: 'chunk-queued',
                 x: 'column',
@@ -411,10 +387,7 @@ export class ChunkMapComponent {
               },
             ),
             cell(
-              data.filter(
-                (datum) =>
-                  datum.state === 'in-flight' || (datum.current && datum.state !== 'failed'),
-              ),
+              data.filter((datum) => datum.state === 'current'),
               {
                 id: 'chunk-orange',
                 x: 'column',
@@ -427,13 +400,14 @@ export class ChunkMapComponent {
             ),
           ],
           scales: {
+            // Scale instances keep their configured domain; factories infer it from mark channels.
             x: {
-              scale: () => scaleBand<number>().domain(columnDomain),
+              scale: scaleBand<number>().domain(columnDomain),
               axis: false,
               grid: false,
             },
             y: {
-              scale: () => scaleBand<number>().domain(rowDomain),
+              scale: scaleBand<number>().domain(rowDomain),
               axis: false,
               grid: false,
             },

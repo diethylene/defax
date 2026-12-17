@@ -49,7 +49,7 @@ const queuedChunks = (count: number): readonly ChunkCell[] =>
 const failedChunks = (count: number): readonly ChunkCell[] =>
   Array.from({ length: count }, () => ({ state: 'failed' }));
 
-/** Chunks for an in-progress send with the current cell and in-flight cells orange. */
+/** Chunks for an in-progress send whose current cell is orange. */
 const inProgressChunks: readonly ChunkCell[] = [
   ...ackedChunks(476),
   ...inFlightChunks(12),
@@ -108,7 +108,7 @@ export default meta;
 /** One chunk map story. */
 type Story = StoryObj<ChunkMapComponent>;
 
-/** Transfer in progress with the current cell and in-flight cells orange. */
+/** Transfer in progress with the current cell orange. */
 export const InProgress: Story = {};
 
 /** Receive in progress with the current cell orange after the acked cells. */
