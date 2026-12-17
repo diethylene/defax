@@ -106,6 +106,17 @@ export const Invalid: Story = {
   },
 };
 
+/** Touched empty word asking for a code word. */
+export const TouchedEmpty: Story = {
+  args: {
+    value: '',
+    suggestions: [],
+    touched: true,
+    invalid: true,
+    errors: [{ kind: 'standardSchema', message: 'Enter a code word.' }],
+  },
+};
+
 /** Mobile chips view capped at three suggestions with the total match count. */
 export const Chips: Story = {
   args: {
