@@ -189,10 +189,10 @@ const SIGNALING_PASSED = {
 } satisfies Record<SignalingLatency['_tag'], number>;
 
 /**
- * Builds the Preflight rows for a readiness and signaling state.
+ * Builds the key/value rows shared by the Preflight and Your Network cards.
  * @param readiness Readiness state of the self-check.
  * @param signaling Latest signaling latency measurement.
- * @returns Preflight rows in display order, ending with the signaling row.
+ * @returns Shared rows in display order, ending with the signaling row.
  */
 const preflightRows = (
   readiness: Readiness,
