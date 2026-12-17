@@ -7,8 +7,6 @@ import { environment } from '../../../environments/environment';
 import { HealthApiService } from '../../core/api/health-api.service';
 import { ConnectivityProbeService } from '../../core/services/connectivity-probe.service';
 import { withElapsed } from '../../shared/utils/with-elapsed.util';
-import { ReceiveActions } from '../receive/receive.actions';
-import { SendActions } from '../send/send.actions';
 import { ConnectivityActions } from './connectivity.actions';
 
 /** Runs the network probe whenever a check is requested. */
@@ -67,30 +65,5 @@ export const recheck$ = createEffect(
         filter(() => document.visibilityState === 'visible'),
       ),
     ).pipe(map(() => ConnectivityActions.check())),
-  { functional: true },
-);
-
-/** Tracks the route of the active transfer and clears it when the transfer ends. */
-export const liveRoute$ = createEffect(
-  (actions$ = inject(Actions)) =>
-    merge(
-      actions$.pipe(
-        ofType(SendActions.transferRouted, ReceiveActions.transferRouted),
-        map(({ route }) => ConnectivityActions.routeChanged({ route })),
-      ),
-      actions$.pipe(
-        ofType(
-          SendActions.transferComplete,
-          SendActions.transferFailed,
-          SendActions.reset,
-          SendActions.disconnect,
-          ReceiveActions.transferComplete,
-          ReceiveActions.transferFailed,
-          ReceiveActions.reset,
-          ReceiveActions.disconnect,
-        ),
-        map(() => ConnectivityActions.routeCleared()),
-      ),
-    ),
   { functional: true },
 );

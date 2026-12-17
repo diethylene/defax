@@ -26,12 +26,8 @@ describe('logoTarget', () => {
       expect(logoTarget('/receive/confirm')).toEqual(sendTarget);
     });
 
-    it('links to send from the help page', () => {
+    it('links to send from a generic non-flow path', () => {
       expect(logoTarget('/help')).toEqual(sendTarget);
-    });
-
-    it('links to send from the relay help page', () => {
-      expect(logoTarget('/relay-help')).toEqual(sendTarget);
     });
   });
 

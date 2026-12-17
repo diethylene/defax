@@ -57,7 +57,7 @@ describe('parseDropzoneConfig', () => {
 
       expect(config.maxFiles).toBe(1);
       expect(consoleError).toHaveBeenCalledWith(
-        '[app-dropzone] invalid config:',
+        '[appDropzone] invalid config:',
         expect.any(String),
       );
     });
