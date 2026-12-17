@@ -13,7 +13,7 @@ import { selectHashToast } from '../../../store/send/send.selectors';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:
-      'flex w-[356px] max-w-full items-center gap-1.5 rounded-2xl border border-border bg-popover p-4 text-[13px] text-popover-foreground shadow-[0_4px_12px_#0000001a]',
+      'flex w-(--width) max-[600px]:w-full items-center gap-1.5 rounded-2xl border border-border bg-popover p-4 text-[13px] text-popover-foreground shadow-[0_4px_12px_#0000001a]',
   },
   templateUrl: './hash-progress-toast.component.html',
 })
