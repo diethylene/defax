@@ -20,9 +20,9 @@ import { ToneBadgeComponent } from '@web/shared/components/redesign/tone-badge/t
 import { BottomBarActionsDirective } from '@web/shared/directives/bottom-bar-actions.directive';
 import { CopyDirective } from '@web/shared/directives/copy.directive';
 import { ShortcutDirective } from '@web/shared/directives/shortcut.directive';
+import { DurationPipe } from '@web/shared/pipes/duration.pipe';
 import { FileSizePipe } from '@web/shared/pipes/file-size.pipe';
 import { FileTypePipe } from '@web/shared/pipes/file-type.pipe';
-import { formatElapsed } from '@web/shared/utils/format-elapsed.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import { canShareText, type ShareError, shareText } from '@web/shared/utils/share-text.util';
 import { withElapsed } from '@web/shared/utils/with-elapsed.util';
@@ -62,6 +62,7 @@ const SKELETON_WORDS = [0, 1] as const;
   selector: 'app-send-code',
   imports: [
     DatePipe,
+    DurationPipe,
     FileSizePipe,
     FileTypePipe,
     NgIcon,
@@ -131,15 +132,15 @@ export class SendCodeComponent {
   protected readonly copyKeys = ['Mod', 'C'] as const;
   /** Shortcut keys that confirm a cancel. */
   protected readonly escapeKeys = ['Escape'] as const;
-  /** Elapsed time since the code appeared, formatted as mm:ss. */
-  protected readonly elapsed = toSignal(
+  /** Milliseconds elapsed since the code appeared, zero until it exists. */
+  protected readonly elapsedMs = toSignal(
     toObservable(this.code).pipe(
       filter((code) => code !== ''),
       take(1),
       switchMap(() => timer(0, 1000).pipe(withElapsed(Date.now))),
-      map(({ elapsedMs }) => formatElapsed(elapsedMs)),
+      map(({ elapsedMs }) => elapsedMs),
     ),
-    { initialValue: '00:00' },
+    { initialValue: 0 },
   );
 
   /** Cancels the transfer and returns to the send page. */

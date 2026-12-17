@@ -8,7 +8,7 @@ import type { SparkSample } from '@web/shared/components/redesign/sparkline/spar
 import type { StatusTone } from '@web/shared/types/status-tone.type';
 import { cellsFor } from '@web/shared/utils/cells-for.util';
 import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';
-import { formatElapsed } from '@web/shared/utils/format-elapsed.util';
+import { formatDuration } from '@web/shared/utils/format-duration.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import * as Option from 'effect/Option';
 
@@ -80,7 +80,7 @@ const speedLabelOf = (samples: readonly number[]): string =>
 const timeLeftOf = (timeLeft: number | undefined): string =>
   Option.match(Option.fromUndefinedOr(timeLeft), {
     onNone: (): string => UNSET_VALUE,
-    onSome: (seconds): string => formatElapsed(Math.ceil(seconds) * 1000),
+    onSome: (seconds): string => formatDuration(Math.ceil(seconds) * 1000, 'clock'),
   });
 
 /**

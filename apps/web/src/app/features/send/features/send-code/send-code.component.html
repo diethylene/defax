@@ -51,7 +51,7 @@
         <span class="text-sm font-medium text-foreground">Waiting for the Receiver</span>
         <span
           class="ml-auto font-mono text-[13px] tabular-nums text-muted-foreground sm:ml-0"
-          >{{ elapsed() }}</span
+          >{{ elapsedMs() | duration: 'clock' }}</span
         >
       </div>
       <div class="hidden gap-2 sm:flex">
