@@ -22,6 +22,7 @@
           <span class="tabular-nums">{{ signal.label }}</span>
         </app-tone-badge>
       </span>
+      <!-- biome-ignore lint/a11y/useAnchorContent: the icon-only link is named by aria-label -->
       <a
         hlmBtn
         variant="ghost"
@@ -34,10 +35,7 @@
         ariaCurrentWhenActive="page"
         aria-label="Help"
       >
-        <span class="inline-flex sm:hidden">
-          <ng-icon name="lucideHelpCircle" size="16px" />
-        </span>
-        <span class="hidden sm:inline">Help</span>
+        <ng-icon name="lucideHelpCircle" size="16px" />
       </a>
       <app-theme-toggle />
     </div>
