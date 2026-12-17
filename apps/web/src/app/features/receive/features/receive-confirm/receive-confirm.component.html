@@ -5,15 +5,15 @@
   <span class="sm:hidden">Only accept files from someone you know.</span>
 </app-page-heading>
 
-<div class="flex flex-wrap items-stretch gap-4">
-  <div class="grid min-w-0 flex-[1_1_380px]">
+<div class="flex flex-col gap-4">
+  <div class="grid min-w-0">
     <app-verification-card
       [view]="view()"
       description="The sender sees the same six digits. If they read you different ones, decline."
       phoneNote="The sender sees the same digits. If not, decline."
     />
   </div>
-  <div class="grid min-w-0 flex-[1_1_380px]">
+  <div class="grid min-w-0">
     <app-transfer-details-card [view]="view()" />
   </div>
 </div>

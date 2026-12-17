@@ -5,15 +5,15 @@
   <span class="sm:hidden">Read these digits to the receiver.</span>
 </app-page-heading>
 
-<div class="flex flex-wrap items-stretch gap-4">
-  <div class="grid min-w-0 flex-[1_1_380px]">
+<div class="flex flex-col gap-4">
+  <div class="grid min-w-0">
     <app-verification-card
       [view]="view()"
       description="The receiver sees the same six digits. If they read you different ones, cancel."
       phoneNote="The receiver sees the same digits. If not, cancel."
     />
   </div>
-  <div class="grid min-w-0 flex-[1_1_380px]">
+  <div class="grid min-w-0">
     <app-transfer-details-card [view]="view()" />
   </div>
 </div>
