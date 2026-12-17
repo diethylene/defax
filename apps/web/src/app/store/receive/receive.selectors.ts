@@ -157,40 +157,40 @@ const liveOf = (status: ReceiveStatus): LiveTransfer =>
 /** Copy for every reason a receive can stop. */
 export const receiveErrorCopy = {
   'handshake-failed': {
-    message: "Couldn't connect securely",
+    message: "Couldn't Connect Securely",
     detail:
       "The secure link to the sender couldn't be set up. Check the code with the sender, then start over.",
   },
   'transfer-failed': {
-    message: 'The transfer was interrupted',
+    message: 'The Transfer Was Interrupted',
     detail:
       'The connection dropped before the file finished. Keep both devices online, then start over.',
   },
   'verification-failed': {
-    message: "The file didn't arrive intact",
+    message: "The File Didn't Arrive Intact",
     detail:
       "Your copy didn't match the sender's, so it can't be trusted. Ask the sender to start over.",
   },
   'storage-full': {
-    message: 'Not enough storage space',
+    message: 'Not Enough Storage Space',
     detail: 'This device ran out of space for the file. Free up some space, then start over.',
   },
   'missing-metadata': {
-    message: 'The file details were missing',
+    message: 'The File Details Were Missing',
     detail:
       "The sender didn't share the file's name, size or checksum, so it couldn't be received safely. Ask the sender to start over.",
   },
   'peer-lost': {
-    message: 'The other device disconnected',
+    message: 'The Other Device Disconnected',
     detail:
       'It closed the page or lost its connection before the transfer finished. Start over when both devices are ready.',
   },
   'connection-lost': {
-    message: 'This device lost its connection',
+    message: 'This Device Lost Its Connection',
     detail: 'The connection to the server dropped. Check your network, then start over.',
   },
   'room-expired': {
-    message: 'The session timed out',
+    message: 'The Session Timed Out',
     detail:
       "The connection to the other device wasn't set up in time. Start over to get a new code.",
   },

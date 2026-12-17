@@ -63,7 +63,7 @@ describe('selectSendErrorCopy', () => {
   describe('success', () => {
     it('returns the copy for the current failure', () => {
       expect(selectSendErrorCopy.projector(failed('verification-failed'))).toEqual({
-        message: "The file didn't arrive intact",
+        message: "The File Didn't Arrive Intact",
         detail:
           "The receiver's copy didn't match yours, so it can't be trusted. Start over to send it again.",
       });
@@ -71,7 +71,7 @@ describe('selectSendErrorCopy', () => {
 
     it('returns the room failure copy', () => {
       expect(selectSendErrorCopy.projector(failed('room-failed'))).toEqual({
-        message: "Couldn't create a transfer code",
+        message: "Couldn't Create a Transfer Code",
         detail:
           "The connection service didn't respond. Check your internet connection, then start over.",
       });

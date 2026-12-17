@@ -13,7 +13,7 @@ describe('selectReceiveErrorCopy', () => {
   describe('success', () => {
     it('returns the copy for the current failure', () => {
       expect(selectReceiveErrorCopy.projector(failed('verification-failed'))).toEqual({
-        message: "The file didn't arrive intact",
+        message: "The File Didn't Arrive Intact",
         detail:
           "Your copy didn't match the sender's, so it can't be trusted. Ask the sender to start over.",
       });
@@ -21,7 +21,7 @@ describe('selectReceiveErrorCopy', () => {
 
     it('returns the storage failure copy', () => {
       expect(selectReceiveErrorCopy.projector(failed('storage-full'))).toEqual({
-        message: 'Not enough storage space',
+        message: 'Not Enough Storage Space',
         detail: 'This device ran out of space for the file. Free up some space, then start over.',
       });
     });

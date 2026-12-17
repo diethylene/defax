@@ -86,41 +86,41 @@ export const selectSendStepper = createSelector(
 /** Copy for every reason a send can stop. */
 export const sendErrorCopy = {
   'handshake-failed': {
-    message: "Couldn't connect securely",
+    message: "Couldn't Connect Securely",
     detail:
       "The secure link to the other device couldn't be set up. Check that you both used the same code, then start over.",
   },
   'hash-failed': {
-    message: "Couldn't read the file",
+    message: "Couldn't Read the File",
     detail:
       "Your browser couldn't read the file to check it. Pick the file again, or try another browser.",
   },
   'room-failed': {
-    message: "Couldn't create a transfer code",
+    message: "Couldn't Create a Transfer Code",
     detail:
       "The connection service didn't respond. Check your internet connection, then start over.",
   },
   'transfer-failed': {
-    message: 'The transfer was interrupted',
+    message: 'The Transfer Was Interrupted',
     detail:
       'The connection dropped before the file finished. Keep both devices online, then start over.',
   },
   'verification-failed': {
-    message: "The file didn't arrive intact",
+    message: "The File Didn't Arrive Intact",
     detail:
       "The receiver's copy didn't match yours, so it can't be trusted. Start over to send it again.",
   },
   'peer-lost': {
-    message: 'The other device disconnected',
+    message: 'The Other Device Disconnected',
     detail:
       'It closed the page or lost its connection before the transfer finished. Start over when both devices are ready.',
   },
   'connection-lost': {
-    message: 'This device lost its connection',
+    message: 'This Device Lost Its Connection',
     detail: 'The connection to the server dropped. Check your network, then start over.',
   },
   'room-expired': {
-    message: 'The session timed out',
+    message: 'The Session Timed Out',
     detail:
       "The connection to the other device wasn't set up in time. Start over to get a new code.",
   },
