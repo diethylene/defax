@@ -1,7 +1,9 @@
+import { DOCUMENT } from '@angular/common';
 import {
-  afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   viewChild,
 } from '@angular/core';
@@ -33,18 +35,26 @@ import { selectReceiveVerifyView } from '@web/store/receive/receive.selectors';
 export class ReceiveConfirmComponent {
   /** Global store. */
   private readonly store = inject(Store);
+  /** Browser document used to check where focus currently sits. */
+  private readonly document = inject(DOCUMENT);
   /** Display data of the verify step. */
   protected readonly view = this.store.selectSignal(selectReceiveVerifyView);
-  /** Desktop hold button that takes focus when the page opens. */
+  /** Whether the sender's fingerprint has arrived so the hold can proceed. */
+  protected readonly fingerprintReady = computed(() => this.view().digest !== undefined);
+  /** Desktop hold button that takes focus once the fingerprint arrives. */
   private readonly holdButton = viewChild.required<HoldButtonComponent>('holdButton');
   /** Shortcut keys that hold to accept. */
   protected readonly acceptKeys = ['Enter'] as const;
   /** Shortcut keys that decline after a second press. */
   protected readonly declineKeys = ['Escape'] as const;
 
-  /** Focuses the hold button once the first render completes. */
+  /** Focuses the desktop hold button once the fingerprint arrives if focus is still unset. */
   constructor() {
-    afterNextRender(() => this.holdButton().focus());
+    afterRenderEffect(() => {
+      if (!this.fingerprintReady()) return;
+      if (this.document.activeElement !== this.document.body) return;
+      this.holdButton().focus();
+    });
   }
 
   /** Accepts the transfer and starts receiving. */

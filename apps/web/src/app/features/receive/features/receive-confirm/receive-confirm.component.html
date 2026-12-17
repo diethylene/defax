@@ -28,6 +28,7 @@
       #holdButton
       label="Hold to Accept"
       [keys]="acceptKeys"
+      [disabled]="!fingerprintReady()"
       (held)="accept()"
     />
   </div>
@@ -35,7 +36,12 @@
 
 <ng-template appBottomBarActions>
   <div class="w-full">
-    <app-hold-button label="Hold to Accept" [keys]="acceptKeys" (held)="accept()" />
+    <app-hold-button
+      label="Hold to Accept"
+      [keys]="acceptKeys"
+      [disabled]="!fingerprintReady()"
+      (held)="accept()"
+    />
   </div>
   <app-confirm-button
     class="w-full"
