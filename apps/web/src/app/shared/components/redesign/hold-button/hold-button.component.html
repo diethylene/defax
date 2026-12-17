@@ -10,16 +10,24 @@
 >
   <span
     aria-hidden="true"
-    class="pointer-events-none absolute inset-y-0 left-0 bg-primary-foreground/30 motion-safe:transition-[width,background-color] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none data-[complete=true]:bg-success"
-    [attr.data-complete]="store.completed() ? 'true' : null"
+    class="pointer-events-none absolute inset-y-0 left-0 bg-success motion-safe:transition-[width,background-color] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none"
     [style.width]="store.holding() || store.completed() ? '100%' : '0%'"
     [style.transition-duration]="holdTransitionDuration()"
     [style.transition-timing-function]="holdTransitionTiming()"
   ></span>
+  <ng-container [ngTemplateOutlet]="labelContent" />
   <span
-    class="relative z-10 inline-flex items-center gap-2 text-white mix-blend-difference data-[complete=true]:text-success-foreground data-[complete=true]:mix-blend-normal"
-    [attr.data-complete]="store.completed() ? 'true' : null"
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-success-foreground motion-safe:transition-[clip-path] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none"
+    [style.clip-path]="labelClipPath()"
+    [style.transition-duration]="holdTransitionDuration()"
+    [style.transition-timing-function]="holdTransitionTiming()"
   >
+    <ng-container [ngTemplateOutlet]="labelContent" />
+  </span>
+</button>
+<ng-template #labelContent>
+  <span class="relative z-10 inline-flex items-center gap-2">
     <span>{{ displayLabel() }}</span>
     @if (showSpinner()) {
       <hlm-spinner />
@@ -28,4 +36,4 @@
       <app-shortcut-kbd [keys]="keys()" />
     }
   </span>
-</button>
+</ng-template>
