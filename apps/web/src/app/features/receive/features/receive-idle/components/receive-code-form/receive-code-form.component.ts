@@ -48,6 +48,9 @@ const PIN_RIGHT_SLOTS: readonly number[] = [3, 4, 5];
 /** Keys that move focus from Word 1 to Word 2. */
 const WORD_SEPARATORS: ReadonlySet<string> = new Set([' ', '-']);
 
+/** Standard schema adapter for the receive code fields. */
+const RECEIVE_CODE_STANDARD_SCHEMA = Schema.toStandardSchemaV1(ReceiveCodeFieldsSchema);
+
 /** Collects the three receive code fields and emits the parsed code. */
 @Component({
   selector: 'app-receive-code-form',
@@ -84,7 +87,8 @@ export class ReceiveCodeFormComponent {
 
   /** Signal form with schema validation and disabling while connecting. */
   private readonly codeForm = form(this.model, (path) => {
-    validateStandardSchema(path, Schema.toStandardSchemaV1(ReceiveCodeFieldsSchema));
+    // Angular calls function-valued schemas as logic functions, and Effect's standard schema is callable.
+    validateStandardSchema(path, () => RECEIVE_CODE_STANDARD_SCHEMA);
     disabled(path.pin, { when: () => this.connecting() });
     disabled(path.word1, { when: () => this.connecting() });
     disabled(path.word2, { when: () => this.connecting() });
@@ -105,7 +109,6 @@ export class ReceiveCodeFormComponent {
   protected readonly pinState = computed<PinState>(() =>
     Match.value({ validity: this.pinCheck(), touched: this.codeForm.pin().touched() }).pipe(
       Match.when({ validity: 'valid' }, (): PinState => 'valid'),
-      Match.when({ validity: 'empty' }, (): PinState => 'idle'),
       Match.when({ touched: false }, (): PinState => 'idle'),
       Match.orElse((): PinState => 'invalid'),
     ),
@@ -143,7 +146,7 @@ export class ReceiveCodeFormComponent {
   private readonly word2Input = viewChild('word2Input', { read: WordInputComponent });
 
   /**
-   * Fills all three fields and reports their validity.
+   * Fills all three fields, closes any open suggestion lists, and reports their validity.
    * @param fields Field values to write into the form.
    */
   fill(fields: ReceiveCodeFields): void {
@@ -151,6 +154,8 @@ export class ReceiveCodeFormComponent {
     this.codeForm.pin().markAsTouched();
     this.codeForm.word1().markAsTouched();
     this.codeForm.word2().markAsTouched();
+    this.word1Input()?.dismiss();
+    this.word2Input()?.dismiss();
     this.fieldChecked.emit({ field: 'pin', validity: pinValidity(fields.pin) });
     this.fieldChecked.emit({ field: 'word1', validity: wordValidity(fields.word1) });
     this.fieldChecked.emit({ field: 'word2', validity: wordValidity(fields.word2) });
