@@ -215,8 +215,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       '@spartan-ng/brain':
-        specifier: 1.8.2
-        version: 1.8.2(fde29bb597fa3cf19ec660229afab1a1)
+        specifier: 1.11.3
+        version: 1.11.3(f72ed1a75c6639fc7d486df749c5e3ad)
       '@tailwindcss/postcss':
         specifier: 4.3.3
         version: 4.3.3
@@ -291,8 +291,8 @@ importers:
         specifier: 22.2.4
         version: 22.2.4(chokidar@5.0.0)
       '@spartan-ng/cli':
-        specifier: 1.8.2
-        version: 1.8.2(d5b32e971222b55c2452d9c2076dcf63)
+        specifier: 1.11.3
+        version: 1.11.3(d5b32e971222b55c2452d9c2076dcf63)
       '@storybook/addon-a11y':
         specifier: 10.6.3
         version: 10.6.3(storybook@10.6.3(@types/react@19.3.0)(react@19.3.1))
@@ -3130,14 +3130,13 @@ packages:
     resolution: {integrity: sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw==}
     engines: {node: '>=18'}
 
-  '@spartan-ng/brain@1.8.2':
-    resolution: {integrity: sha512-7pvMgcjiY/CKCfZ8WEGW763xMzC3jI6mJg4Sj4sgSLe/L//rjq6kiIJKwhXl+XMSuxbFVywM3Vuz5ciHKzDliQ==}
+  '@spartan-ng/brain@1.11.3':
+    resolution: {integrity: sha512-7gAYDmPgbHS6b9Gv1uue8dA+y/pL22T5L9FOV0SbFRdzVbiYGqfcNBt/jlfkKJ6T1x8ZnWBJvamz0AfuS7KfOw==}
     peerDependencies:
       '@angular/cdk': '>=21.0.0 <23.0.0'
       '@angular/common': '>=21.0.0 <23.0.0'
       '@angular/core': '>=21.0.0 <23.0.0'
       '@angular/forms': '>=21.0.0 <23.0.0'
-      clsx: '>=2.0.0'
       luxon: '>=3.0.0'
       rxjs: '>=6.6.0'
       tailwindcss: '>=4.0.0'
@@ -3146,8 +3145,8 @@ packages:
       luxon:
         optional: true
 
-  '@spartan-ng/cli@1.8.2':
-    resolution: {integrity: sha512-TuNUnxK2EreDPVg3Ms8wtyc7S7KhnqzLtRu8B3Kzhg4u276YAod4lHWVJ9iGOO3DB/azuh4lLECbE4Ul2HjTyg==}
+  '@spartan-ng/cli@1.11.3':
+    resolution: {integrity: sha512-7n/BnUXehgRKqNJjIjwbb0Hz5in5qCsq4mkhzSfjZ+9Z7rBLdOV5W+yxsf8VHAw14m14e8xPv0ARmrI2CIXT3g==}
     peerDependencies:
       tslib: ^2.3.0
 
@@ -3830,6 +3829,11 @@ packages:
   clsx@2.1.1:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
+
+  cn@0.5.2:
+    resolution: {integrity: sha512-wm10E6iuJ37rALOw3D+3cfaXXZSLNMh2uxpQn3dNICqfJM59yXqgbA9/9Iiz155j5kYNLdK6WreNdW3NQtx3OQ==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   code-block-writer@13.0.3:
     resolution: {integrity: sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg==}
@@ -8518,19 +8522,18 @@ snapshots:
 
   '@sindresorhus/is@7.2.0': {}
 
-  '@spartan-ng/brain@1.8.2(fde29bb597fa3cf19ec660229afab1a1)':
+  '@spartan-ng/brain@1.11.3(f72ed1a75c6639fc7d486df749c5e3ad)':
     dependencies:
       '@angular/cdk': 22.0.0(@angular/common@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(@angular/platform-browser@22.2.3(@angular/animations@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)))(@angular/common@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@angular/common': 22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(rxjs@7.8.2)
       '@angular/core': 22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)
       '@angular/forms': 22.2.3(@angular/common@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(@angular/platform-browser@22.2.3(@angular/animations@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)))(@angular/common@22.2.3(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)))(rxjs@7.8.2)
-      clsx: 2.1.1
       rxjs: 7.8.2
       tailwindcss: 4.3.3
       tslib: 2.8.1
       tw-animate-css: 1.4.0
 
-  '@spartan-ng/cli@1.8.2(d5b32e971222b55c2452d9c2076dcf63)':
+  '@spartan-ng/cli@1.11.3(d5b32e971222b55c2452d9c2076dcf63)':
     dependencies:
       '@angular/core': 22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)
       '@nx/angular': 24.0.1(8f04116bca6680dda93b0993231ca2f8)
@@ -8539,6 +8542,7 @@ snapshots:
       '@nx/workspace': 24.0.1
       '@phenomnomnominal/tsquery': 6.2.0(typescript@6.0.3)
       '@schematics/angular': 21.2.14(chokidar@5.0.0)
+      cn: 0.5.2
       enquirer: 2.3.6
       jsonc-eslint-parser: 2.4.2
       node-html-parser: 7.1.0
@@ -8547,7 +8551,6 @@ snapshots:
       postcss: 8.5.31
       postcss-selector-parser: 7.1.7
       semver: 7.5.4
-      tailwind-merge: 3.5.0
       ts-morph: 25.0.1
       tslib: 2.8.1
       typescript: 6.0.3
@@ -9257,6 +9260,8 @@ snapshots:
   clsx@2.0.0: {}
 
   clsx@2.1.1: {}
+
+  cn@0.5.2: {}
 
   code-block-writer@13.0.3: {}
 

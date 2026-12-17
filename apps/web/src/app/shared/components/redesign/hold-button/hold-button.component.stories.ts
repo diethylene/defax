@@ -55,7 +55,7 @@ class StoryHoldArmedDirective {
   }
 }
 
-/** Hold button in its idle, filling, complete, armed, and disabled states. */
+/** Hold button in its idle, filling, complete, armed, disabled, and pending states. */
 const meta: Meta<HoldButtonComponent> = {
   title: 'Redesign/HoldButton',
   component: HoldButtonComponent,
@@ -63,7 +63,7 @@ const meta: Meta<HoldButtonComponent> = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="p-4"><app-hold-button [label]="label" [duration]="duration" [successDuration]="successDuration" [keys]="keys" [disabled]="disabled" /></div>',
+      '<div class="p-4"><app-hold-button [label]="label" [duration]="duration" [successDuration]="successDuration" [keys]="keys" [disabled]="disabled" [pending]="pending" /></div>',
   }),
   args: {
     label: 'Hold to Accept',
@@ -71,6 +71,7 @@ const meta: Meta<HoldButtonComponent> = {
     successDuration: 1500,
     keys: ['Enter'],
     disabled: false,
+    pending: false,
   },
 };
 
@@ -107,3 +108,6 @@ export const ArmedFallback: Story = {
 
 /** Disabled hold button. */
 export const Disabled: Story = { args: { disabled: true } };
+
+/** Hold button waiting before the hold can start. */
+export const Pending: Story = { args: { pending: true } };

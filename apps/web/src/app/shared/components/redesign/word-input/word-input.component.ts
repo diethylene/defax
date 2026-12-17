@@ -12,6 +12,7 @@ import {
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
+import { provideBrnPopoverDefaultOptions } from '@spartan-ng/brain/popover';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmField, HlmFieldError, HlmFieldLabel } from '@spartan-ng/helm/field';
 import {
@@ -49,9 +50,8 @@ interface WordOption {
  * @returns Visual state for the field.
  */
 const fieldStateFor = (hasValue: boolean, invalid: boolean, touched: boolean): FieldState => {
-  if (!hasValue) return 'idle';
   if (invalid) return touched ? 'invalid' : 'idle';
-  return 'valid';
+  return hasValue ? 'valid' : 'idle';
 };
 
 /**
@@ -91,7 +91,10 @@ const errorMessageFor = (errors: readonly ValidationError.WithOptionalFieldTree[
     HlmPopoverPortal,
     ShortcutKbdComponent,
   ],
-  providers: [provideIcons({ lucideCheck })],
+  providers: [
+    provideIcons({ lucideCheck }),
+    provideBrnPopoverDefaultOptions({ restoreFocus: false }),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   templateUrl: './word-input.component.html',
@@ -199,6 +202,11 @@ export class WordInputComponent implements FormValueControl<string> {
   /** Focuses the inner text input. */
   focus(): void {
     this.inputElement().nativeElement.focus();
+  }
+
+  /** Closes the suggestion list until the next edit. */
+  dismiss(): void {
+    this.dismissed.set(true);
   }
 
   /** Copies the typed text into the model and reopens a dismissed popover. */

@@ -49,12 +49,15 @@ const queuedChunks = (count: number): readonly ChunkCell[] =>
 const failedChunks = (count: number): readonly ChunkCell[] =>
   Array.from({ length: count }, () => ({ state: 'failed' }));
 
-/** Chunks for an in-progress transfer of 771 chunks. */
+/** Chunks for an in-progress send whose current cell is orange. */
 const inProgressChunks: readonly ChunkCell[] = [
   ...ackedChunks(476),
   ...inFlightChunks(12),
   ...queuedChunks(283),
 ];
+
+/** Chunks for a receive in progress whose current cell is still queued. */
+const receivingChunks: readonly ChunkCell[] = [...ackedChunks(476), ...queuedChunks(295)];
 
 /** Chunks for a transfer with failures. */
 const withFailuresChunks: readonly ChunkCell[] = [
@@ -80,7 +83,7 @@ const mobileChunks: readonly ChunkCell[] = [
 /** Chunks for a complete transfer. */
 const completeChunks: readonly ChunkCell[] = ackedChunks(771);
 
-/** Chunk map in progress, failed, grouped, and complete states. */
+/** Chunk map in progress, receiving, failed, grouped, and complete states. */
 const meta: Meta<ChunkMapComponent> = {
   title: 'Redesign/ChunkMap',
   component: ChunkMapComponent,
@@ -88,7 +91,7 @@ const meta: Meta<ChunkMapComponent> = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="max-w-3xl p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes" [legend]="legend" [rowHeight]="rowHeight"></app-chunk-map></div>',
+      '<div class="max-w-3xl p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes" [legend]="legend" [rowHeight]="rowHeight" [stepWindow]="stepWindow"></app-chunk-map></div>',
   }),
   args: {
     chunks: inProgressChunks,
@@ -97,6 +100,7 @@ const meta: Meta<ChunkMapComponent> = {
     chunkBytes: 65536,
     legend: 'top',
     rowHeight: 12,
+    stepWindow: 1000,
   },
 };
 
@@ -104,8 +108,11 @@ export default meta;
 /** One chunk map story. */
 type Story = StoryObj<ChunkMapComponent>;
 
-/** Transfer in progress. */
+/** Transfer in progress with the current cell orange. */
 export const InProgress: Story = {};
+
+/** Receive in progress with the current cell orange after the acked cells. */
+export const Receiving: Story = { args: { chunks: receivingChunks } };
 
 /** Transfer with failed chunks. */
 export const WithFailures: Story = { args: { chunks: withFailuresChunks } };
@@ -120,7 +127,7 @@ export const MobileGrouping: Story = {
   render: (args) => ({
     props: args,
     template:
-      '<div class="w-80 p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes" [legend]="legend" [rowHeight]="rowHeight"></app-chunk-map></div>',
+      '<div class="w-80 p-4"><app-chunk-map [chunks]="chunks" [columns]="columns" [chunksPerCell]="chunksPerCell" [chunkBytes]="chunkBytes" [legend]="legend" [rowHeight]="rowHeight" [stepWindow]="stepWindow"></app-chunk-map></div>',
   }),
 };
 

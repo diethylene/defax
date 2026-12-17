@@ -2,6 +2,7 @@ import type { FileMetadata } from '@contract/signal/file-metadata.model';
 import type { Identity } from '@contract/signal/identity.model';
 import { createSelector, type MemoizedSelector } from '@ngrx/store';
 import { UNSET_VALUE } from '@web/core/constants/unset-value.constant';
+import type { ChunkMapView } from '@web/core/interfaces/chunk-map-view.interface';
 import type { FileSummary } from '@web/core/interfaces/file-summary.interface';
 import type { LinkStats } from '@web/core/interfaces/link-stats.interface';
 import type { LiveTransfer } from '@web/core/interfaces/live-transfer.interface';
@@ -17,6 +18,7 @@ import type { TransferSummary } from '@web/core/interfaces/transfer-summary.inte
 import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
 import type { VerifyView } from '@web/core/interfaces/verify-view.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
+import { chunkMapOf } from '@web/core/utils/chunk-map.util';
 import { formatReceiveCode } from '@web/core/utils/format-receive-code.util';
 import { linkStatsRows } from '@web/core/utils/link-stats-rows.util';
 import { normalizePassword } from '@web/core/utils/password.util';
@@ -34,7 +36,6 @@ import { environment } from '../../../environments/environment';
 import { selectPreflight } from '../connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '../transfer-metrics/transfer-metrics.reducer';
 import {
-  selectChunkMap,
   selectLinkStats,
   selectSpeedHistory,
 } from '../transfer-metrics/transfer-metrics.selectors';
@@ -374,11 +375,28 @@ export const selectSendProgress = createSelector(
   (status, sample): ProgressTransfer => toProgressTransfer(liveTransferOf(status), sample),
 );
 
+/** Chunk map of the send transfer, sized from the selected file before the first sample. */
+export const selectSendChunkMap = createSelector(
+  selectSendStatus,
+  selectSendProgress,
+  transferMetricsFeature.selectHistory,
+  selectLinkStats,
+  (status, progress, history, link): ChunkMapView =>
+    chunkMapOf({
+      total: progress.total,
+      fallbackTotal: metadataOf(status)?.size ?? 0,
+      transferred: progress.sent,
+      bufferedBytes: link?.bufferedBytes ?? 0,
+      chunkBytes: environment.transfer.chunkSize,
+      history,
+    }),
+);
+
 /** Display data the sender's transfer screen shows. */
 export const selectSendTransferView = createSelector(
   selectSendProgress,
   selectSpeedHistory,
-  selectChunkMap,
+  selectSendChunkMap,
   (progress, history, chunks): TransferView => toTransferView('send', progress, history, chunks),
 );
 

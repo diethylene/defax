@@ -12,6 +12,7 @@ type ChunkMapInput = Parameters<typeof chunkMapOf>[0];
  */
 const aMapInput = (overrides: Partial<ChunkMapInput> = {}): ChunkMapInput => ({
   total: 1_000,
+  fallbackTotal: 0,
   transferred: 0,
   bufferedBytes: 0,
   chunkBytes: 100,
@@ -22,6 +23,7 @@ const aMapInput = (overrides: Partial<ChunkMapInput> = {}): ChunkMapInput => ({
 /** Arbitrary valid chunk map inputs for invariant checks. */
 const inputArb: fc.Arbitrary<ChunkMapInput> = fc.record({
   total: fc.integer({ min: 0, max: 1_000 }),
+  fallbackTotal: fc.integer({ min: 0, max: 1_000 }),
   transferred: fc.integer({ min: 0, max: 1_000 }),
   bufferedBytes: fc.integer({ min: 0, max: 500 }),
   chunkBytes: fc.integer({ min: 1, max: 100 }),

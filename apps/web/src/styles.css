@@ -135,7 +135,6 @@
 
 .page-transition {
   view-transition-name: page;
-  contain: paint;
 }
 
 :root[data-theme-transition] .page-transition {

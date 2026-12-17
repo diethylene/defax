@@ -99,7 +99,9 @@ const peerOf = (summary: TransferSummary): string =>
  * @param seconds Duration of the transfer in seconds, or undefined when unknown.
  * @returns Duration label, or the unset value when unknown.
  */
-const durationOf = valueOrUnset((seconds: number): string => formatDuration(seconds * 1000));
+const durationOf = valueOrUnset((seconds: number): string =>
+  formatDuration(seconds * 1000, 'short'),
+);
 
 /**
  * Formats the average transfer speed.

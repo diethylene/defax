@@ -8,6 +8,7 @@ import { PageHeadingComponent } from '@web/shared/components/redesign/page-headi
 import { SparklineComponent } from '@web/shared/components/redesign/sparkline/sparkline.component';
 import { StatTileComponent } from '@web/shared/components/redesign/stat-tile/stat-tile.component';
 import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';
+import { environment } from '../../../../environments/environment';
 
 /** Transfer screen body shared by the sender and receiver flows. */
 @Component({
@@ -38,6 +39,8 @@ export class TransferProgressComponent {
   protected readonly phoneSummary = computed(
     () => `${this.view().chunkSummary}${this.view().phoneCellNote}`,
   );
+  /** Milliseconds over which pending chunk fills spread. */
+  protected readonly stepWindow = environment.ui.sampleInterval;
   /** Formats a speed sample for the sparkline tooltip. */
   protected readonly formatByteRate = formatByteRate;
 }

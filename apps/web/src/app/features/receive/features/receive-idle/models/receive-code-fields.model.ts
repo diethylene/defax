@@ -22,7 +22,7 @@ const PIN_OUTCOMES = {
 
 /** Validation outcome for each word validity. */
 const WORD_OUTCOMES = {
-  empty: '',
+  empty: 'Enter a code word.',
   incomplete: 'Finish the word, or pick a suggestion.',
   invalid: 'Not a code word. Check the spelling.',
   valid: true,
