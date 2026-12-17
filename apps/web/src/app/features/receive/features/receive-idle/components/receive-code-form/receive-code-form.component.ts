@@ -1,8 +1,10 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
+  inject,
   input,
   output,
   signal,
@@ -138,6 +140,8 @@ export class ReceiveCodeFormComponent {
   /** Shortcut keys shown on the Connect button. */
   protected readonly connectKeys = ['Enter'] as const;
 
+  /** Document used to read the active element. */
+  private readonly document = inject(DOCUMENT);
   /** PIN input host element used to focus its inner input. */
   private readonly pinInput = viewChild('pinInput', { read: ElementRef });
   /** First word input focused when the PIN completes. */
@@ -183,8 +187,9 @@ export class ReceiveCodeFormComponent {
     this.submit();
   }
 
-  /** Moves focus from a completed PIN to Word 1. */
+  /** Moves focus from a completed PIN to Word 1 only when focus is inside the PIN input. */
   protected onPinCompleted(): void {
+    if (!this.pinHasFocus()) return;
     this.word1Input()?.focus();
   }
 
@@ -254,6 +259,15 @@ export class ReceiveCodeFormComponent {
     if (this.codeForm.word2().value().length > 0) return;
     event.preventDefault();
     this.word1Input()?.focus();
+  }
+
+  /**
+   * Whether focus currently sits inside the PIN input host.
+   * @returns True when the active element is the PIN host or one of its descendants.
+   */
+  private pinHasFocus(): boolean {
+    const host = this.pinInput()?.nativeElement;
+    return host instanceof HTMLElement && host.contains(this.document.activeElement);
   }
 
   /** Focuses the PIN input's inner element. */
