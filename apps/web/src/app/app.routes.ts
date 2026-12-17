@@ -25,7 +25,6 @@ export const routes: Routes = [
   },
   {
     path: 'relay-help',
-    loadComponent: () =>
-      import('./features/relay-help/relay-help.component').then((m) => m.RelayHelpComponent),
+    redirectTo: '/help',
   },
 ];
