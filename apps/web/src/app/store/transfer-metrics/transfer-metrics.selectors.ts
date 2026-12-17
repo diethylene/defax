@@ -1,11 +1,8 @@
 import { createSelector } from '@ngrx/store';
-import type { ChunkMapView } from '@web/core/interfaces/chunk-map-view.interface';
 import type { LinkStats } from '@web/core/interfaces/link-stats.interface';
-import { chunkMapOf } from '@web/core/utils/chunk-map.util';
 import type { SparkSample } from '@web/shared/components/redesign/sparkline/spark-sample.interface';
 import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
-import { environment } from '../../../environments/environment';
 import { transferMetricsFeature } from './transfer-metrics.reducer';
 
 /** Maximum number of speed samples the sparkline shows. */
@@ -32,38 +29,6 @@ export const selectLinkStats = createSelector(
         ({ rttMs, bufferedBytes }): LinkStats => ({
           rttMs,
           bufferedBytes,
-        }),
-      ),
-      Match.exhaustive,
-    ),
-);
-
-/** Chunk map view of the latest transfer sample. */
-export const selectChunkMap = createSelector(
-  transferMetricsFeature.selectSample,
-  transferMetricsFeature.selectHistory,
-  selectLinkStats,
-  (sample, history, link): ChunkMapView =>
-    pipe(
-      Match.value(sample),
-      Match.when({ _tag: 'Idle' }, () =>
-        chunkMapOf({
-          total: 0,
-          fallbackTotal: 0,
-          transferred: 0,
-          bufferedBytes: 0,
-          chunkBytes: environment.transfer.chunkSize,
-          history: [],
-        }),
-      ),
-      Match.when({ _tag: 'Sampled' }, ({ total, transferred }) =>
-        chunkMapOf({
-          total,
-          fallbackTotal: 0,
-          transferred,
-          bufferedBytes: link?.bufferedBytes ?? 0,
-          chunkBytes: environment.transfer.chunkSize,
-          history,
         }),
       ),
       Match.exhaustive,
