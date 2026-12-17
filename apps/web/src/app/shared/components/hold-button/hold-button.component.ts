@@ -113,8 +113,9 @@ export class HoldButtonComponent {
       map(() => ({ kind: 'start' }) as const),
     );
     const keyStart$ = fromEvent<KeyboardEvent>(host, 'keydown').pipe(
-      filter((event) => isHoldKey(event.key) && !event.repeat && !this.blocked()),
+      filter((event) => isHoldKey(event.key)),
       tap((event) => event.preventDefault()),
+      filter((event) => !event.repeat && !this.blocked()),
       map(() => ({ kind: 'start' }) as const),
     );
     const start$ = merge(pointerStart$, keyStart$).pipe(
