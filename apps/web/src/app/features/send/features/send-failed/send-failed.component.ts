@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { TransferFailedComponent } from '@web/core/components/transfer/transfer-failed/transfer-failed.component';
+import { TransferFailedDialogComponent } from '@web/core/components/transfer-failed-dialog/transfer-failed-dialog.component';
 import { SendActions } from '@web/store/send/send.actions';
 import { selectSendErrorCopy } from '@web/store/send/send.selectors';
 
 /** Shows why a send stopped and offers to start over. */
 @Component({
   selector: 'app-send-failed',
-  imports: [TransferFailedComponent],
+  imports: [TransferFailedDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let copy = error();
     @if (copy) {
-      <app-transfer-failed mode="send" [error]="copy" (restart)="onRestart()" />
+      <app-transfer-failed-dialog mode="send" [error]="copy" (restart)="onRestart()" />
     }
   `,
 })

@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { receiveErrorCopy } from '@web/store/receive/receive.selectors';
 import { sendErrorCopy } from '@web/store/send/send.selectors';
-import { TransferFailedComponent } from './transfer-failed.component';
+import { TransferFailedDialogComponent } from './transfer-failed-dialog.component';
 
-/** Failure screen for each direction of transfer. */
-const meta: Meta<TransferFailedComponent> = {
-  title: 'Core/TransferFailed',
-  component: TransferFailedComponent,
+/** Blocking failure dialog for each direction of transfer. */
+const meta: Meta<TransferFailedDialogComponent> = {
+  title: 'Core/TransferFailedDialog',
+  component: TransferFailedDialogComponent,
   render: (args) => ({
     props: args,
-    template: '<app-transfer-failed [mode]="mode" [error]="error" />',
+    template: '<app-transfer-failed-dialog [mode]="mode" [error]="error" />',
   }),
   args: {
     mode: 'send',
@@ -18,8 +18,8 @@ const meta: Meta<TransferFailedComponent> = {
 };
 
 export default meta;
-/** One failure screen story. */
-type Story = StoryObj<TransferFailedComponent>;
+/** One failure dialog story. */
+type Story = StoryObj<TransferFailedDialogComponent>;
 
 /** A send that stopped at verification. */
 export const Send: Story = {};
@@ -27,9 +27,4 @@ export const Send: Story = {};
 /** A receive that stopped at verification. */
 export const Receive: Story = {
   args: { mode: 'receive', error: receiveErrorCopy['verification-failed'] },
-};
-
-/** The longest detail the screen has to wrap. */
-export const LongestDetail: Story = {
-  args: { mode: 'receive', error: receiveErrorCopy['missing-metadata'] },
 };
