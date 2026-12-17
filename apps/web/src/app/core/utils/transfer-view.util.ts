@@ -4,7 +4,7 @@ import type { ProgressTransfer } from '@web/core/interfaces/progress-transfer.in
 import type { TransferMode, TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { TransferView } from '@web/core/interfaces/transfer-view.interface';
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
-import type { SparkSample } from '@web/shared/components/redesign/sparkline/spark-sample.interface';
+import type { SparkSample } from '@web/shared/components/sparkline/spark-sample.interface';
 import type { StatusTone } from '@web/shared/types/status-tone.type';
 import { cellsFor } from '@web/shared/utils/cells-for.util';
 import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';

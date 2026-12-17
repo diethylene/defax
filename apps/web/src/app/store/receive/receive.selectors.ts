@@ -25,7 +25,7 @@ import { sessionStatus } from '@web/core/utils/session-status.util';
 import { toTransferReceiptView } from '@web/core/utils/transfer-receipt-view.util';
 import { toTransferView } from '@web/core/utils/transfer-view.util';
 import { toVerifyView } from '@web/core/utils/verify-view.util';
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import { selectPreflight } from '@web/store/connectivity/connectivity.selectors';
 import { transferMetricsFeature } from '@web/store/transfer-metrics/transfer-metrics.reducer';
 import {

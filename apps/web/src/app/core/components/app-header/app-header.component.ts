@@ -5,7 +5,7 @@ import { lucideArrowLeftRight, lucideHelpCircle } from '@ng-icons/lucide';
 import { Store } from '@ngrx/store';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { logoTarget } from '@web/core/utils/logo-target.util';
-import { ToneBadgeComponent } from '@web/shared/components/redesign/tone-badge/tone-badge.component';
+import { ToneBadgeComponent } from '@web/shared/components/tone-badge/tone-badge.component';
 import { selectSignalingBadge } from '@web/store/connectivity/connectivity.selectors';
 import { selectUrl } from '@web/store/router/router.selectors';
 import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';

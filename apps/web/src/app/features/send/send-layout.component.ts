@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { StepperComponent } from '@web/shared/components/redesign/stepper/stepper.component';
+import { StepperComponent } from '@web/shared/components/stepper/stepper.component';
 import { selectSendStepper } from '@web/store/send/send.selectors';
 
 /** Shows the send flow stepper above its routed step. */
@@ -9,25 +9,7 @@ import { selectSendStepper } from '@web/store/send/send.selectors';
   selector: 'app-send-layout',
   imports: [RouterOutlet, StepperComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="flex flex-col gap-5 sm:gap-6">
-      <div class="hidden sm:block">
-        <app-stepper
-          [steps]="stepper().steps"
-          [current]="stepper().current"
-          variant="circles"
-        />
-      </div>
-      <div class="sm:hidden">
-        <app-stepper
-          [steps]="stepper().steps"
-          [current]="stepper().current"
-          variant="bar"
-        />
-      </div>
-      <div class="page-transition"><router-outlet /></div>
-    </div>
-  `,
+  templateUrl: './send-layout.component.html',
 })
 export class SendLayoutComponent {
   /** Global store the send phase is read from. */

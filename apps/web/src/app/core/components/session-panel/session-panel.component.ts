@@ -15,7 +15,7 @@ import { lucideChevronDown, lucideChevronUp } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import type { SessionColumnView } from '@web/core/interfaces/session-column-view.interface';
-import { StatusDotComponent } from '@web/shared/components/redesign/status-dot/status-dot.component';
+import { StatusDotComponent } from '@web/shared/components/status-dot/status-dot.component';
 import { BottomBarActionsService } from '@web/shared/services/bottom-bar-actions.service';
 import { SideColumnComponent } from '../side-column/side-column.component';
 

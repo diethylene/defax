@@ -1,0 +1,13 @@
+<div data-icon>
+  <ng-icon name="lucideFile" class="overflow-visible! text-base" aria-hidden="true" />
+</div>
+<div data-content class="min-w-0">
+  <div class="flex items-center justify-between gap-2">
+    <div data-title>Preparing Your File</div>
+    <span class="shrink-0 tabular-nums text-muted-foreground">{{ view().percent }}%</span>
+  </div>
+  <div data-description class="truncate">{{ view().fileName }}</div>
+  <hlm-progress [value]="view().percent" class="mt-2">
+    <hlm-progress-indicator />
+  </hlm-progress>
+</div>

@@ -1,4 +1,4 @@
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import type { StatusTone } from '@web/shared/types/status-tone.type';
 
 /** Your Network card on the Help page. */

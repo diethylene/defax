@@ -1,4 +1,4 @@
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import type { SessionStatusView } from './session-status-view.interface';
 
 /** Session rows, status, live flag and Preflight visibility a flow hands the side column. */

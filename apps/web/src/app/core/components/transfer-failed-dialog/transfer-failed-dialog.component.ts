@@ -14,6 +14,7 @@ import {
 } from '@spartan-ng/helm/alert-dialog';
 import type { TransferMode } from '@web/core/interfaces/transfer.interface';
 import type { TransferErrorCopy } from '@web/core/interfaces/transfer-error-copy.interface';
+import { ShortcutKbdComponent } from '@web/shared/components/shortcut-kbd/shortcut-kbd.component';
 import { WarningArtworkComponent } from '@web/shared/components/warning-artwork/warning-artwork.component';
 import * as Match from 'effect/Match';
 
@@ -40,6 +41,7 @@ const subheadingFor = Match.type<TransferMode>().pipe(
     HlmAlertDialogTitle,
     HlmAlertTitle,
     NgIcon,
+    ShortcutKbdComponent,
     WarningArtworkComponent,
   ],
   providers: [provideIcons({ lucideCircleAlert })],

@@ -1,5 +1,5 @@
 import type { ChunkMapView } from '@web/core/interfaces/chunk-map-view.interface';
-import type { ChunkCell } from '@web/shared/components/redesign/chunk-map/chunk-cell.interface';
+import type { ChunkCell } from '@web/shared/components/chunk-map/chunk-cell.interface';
 import { formatClockTime } from '@web/shared/utils/format-clock-time.util';
 import type { SpeedSample } from '@web/store/transfer-metrics/speed-sample.interface';
 

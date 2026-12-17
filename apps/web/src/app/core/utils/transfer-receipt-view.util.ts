@@ -5,7 +5,7 @@ import type { TransferSummary } from '@web/core/interfaces/transfer-summary.inte
 import { transferRouteLabel } from '@web/core/mappings/transfer-route-label.mapping';
 import { peerLabel } from '@web/core/utils/peer-label.util';
 import { valueOrUnset } from '@web/core/utils/value-or-unset.util';
-import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
+import type { KeyValueItem } from '@web/shared/components/key-value-list/key-value-item.interface';
 import { formatByteRate } from '@web/shared/utils/format-byte-rate.util';
 import { formatDuration } from '@web/shared/utils/format-duration.util';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
