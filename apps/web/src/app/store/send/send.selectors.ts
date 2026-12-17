@@ -278,7 +278,7 @@ const sasOf = (status: SendStatus): string | undefined =>
   );
 
 /**
- * Name and size shown on the fingerprint card.
+ * Name and size shown on the verification and receipt cards.
  * @param metadata Metadata of the file being sent, or undefined when none is known.
  * @returns The summary, or undefined before metadata arrives.
  */

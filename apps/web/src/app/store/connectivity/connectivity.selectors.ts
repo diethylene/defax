@@ -2,42 +2,15 @@ import { createSelector, type MemoizedSelector } from '@ngrx/store';
 import type { NetworkView } from '@web/core/interfaces/network-view.interface';
 import type { PreflightView } from '@web/core/interfaces/preflight-view.interface';
 import type { SignalingBadgeView } from '@web/core/interfaces/signaling-badge-view.interface';
-import type { TransferRoute } from '@web/core/interfaces/transfer.interface';
 import type { KeyValueItem } from '@web/shared/components/redesign/key-value-list/key-value-item.interface';
 import type { StatusTone } from '@web/shared/types/status-tone.type';
-import { pipe } from 'effect/Function';
 import * as Match from 'effect/Match';
-import * as Option from 'effect/Option';
 import { connectivityFeature } from './connectivity.reducer';
-import type { ConnectivityStatus, Readiness } from './connectivity-status.type';
+import type { Readiness } from './connectivity-status.type';
 import type { SignalingLatency } from './signaling-latency.type';
 
-/** Status shown for each live transfer route. */
-export const statusForRoute = {
-  direct: { _tag: 'Direct' },
-  relay: { _tag: 'Relay' },
-} as const satisfies Record<TransferRoute, ConnectivityStatus>;
-
-/** Status of the connectivity slice: the live route when set, else the readiness. */
-export const selectStatus = createSelector(
-  connectivityFeature.selectReadiness,
-  connectivityFeature.selectLiveRoute,
-  (readiness, liveRoute): ConnectivityStatus =>
-    pipe(
-      Option.fromUndefinedOr(liveRoute),
-      Option.map((route) => statusForRoute[route]),
-      Option.getOrElse((): ConnectivityStatus => readiness),
-    ),
-);
-
-/** Whether the self-check found that a transfer needs a relay. */
-export const selectNeedsRelay = createSelector(
-  connectivityFeature.selectReadiness,
-  (readiness): boolean => readiness._tag === 'RelayRequired',
-);
-
 /** Latest signaling latency measurement. */
-export const selectSignalingLatency = connectivityFeature.selectSignaling;
+const selectSignalingLatency = connectivityFeature.selectSignaling;
 
 /** Header badge view derived from the latest signaling latency measurement. */
 export const selectSignalingBadge = createSelector(
