@@ -1,25 +1,83 @@
-<app-page-shell
-  heading="Receive a file"
-  subheading="Enter the code the sender gave you. You'll see who's sending and what before anything downloads."
-  [steps]="steps"
-  [stepsVisible]="!connecting()"
->
-  <app-receive-code-form
-    class="w-full"
-    [connecting]="connecting()"
-    (connect)="onConnect($event)"
-  />
+<app-page-heading heading="Receive a File">
+  <span class="hidden sm:inline">
+    Enter the code the sender gave you. You will see who is sending and what before anything
+    downloads.
+  </span>
+  <span class="sm:hidden">
+    Enter the code from the sender. You will review it before anything downloads.
+  </span>
+</app-page-heading>
 
-  @if (connecting()) {
+<section
+  hlmCard
+  class="w-full gap-4 [--card-spacing:--spacing(6)] max-sm:overflow-visible max-sm:rounded-none max-sm:bg-transparent max-sm:p-0 max-sm:ring-0 max-sm:shadow-none"
+>
+  <div hlmCardHeader class="hidden sm:grid">
+    <h2 hlmCardTitle class="font-semibold">Code from the Sender</h2>
+    <p hlmCardDescription>Pasting into any field also fills all three.</p>
+    @if (canReadClipboard) {
+      <div hlmCardAction>
+        <button
+          type="button"
+          hlmBtn
+          variant="outline"
+          size="sm"
+          class="h-8 px-3"
+          [disabled]="connecting()"
+          (click)="pasteFromClipboard()"
+        >
+          <ng-icon name="lucideClipboard" size="14px" aria-hidden="true" />
+          Paste Code
+          <app-shortcut-kbd [keys]="pasteKeys" />
+        </button>
+      </div>
+    }
+  </div>
+  <div hlmCardContent class="flex flex-col gap-4 max-sm:px-0">
+    <app-receive-code-form
+      [connecting]="connecting()"
+      [chips]="chips()"
+      (connect)="onConnect($event)"
+      (fieldChecked)="onFieldChecked($event)"
+    />
+  </div>
+</section>
+
+<hlm-alert>
+  <ng-icon name="lucideShieldCheck" aria-hidden="true" />
+  <h3 hlmAlertTitle>The Code Is Never Sent</h3>
+  <p hlmAlertDescription>
+    Both devices prove they hold the same code. Nothing downloads until you accept.
+  </p>
+</hlm-alert>
+
+<ng-template appBottomBarActions>
+  <button
+    type="button"
+    hlmBtn
+    class="h-11 w-full text-[15px]"
+    [disabled]="connecting() || !valid()"
+    (click)="submitCode()"
+  >
+    Connect
+    @if (connecting()) {
+      <hlm-spinner aria-label="Connecting" />
+    }
+  </button>
+  @if (canReadClipboard) {
     <button
       type="button"
       hlmBtn
       variant="outline"
-      size="lg"
-      class="self-end"
-      (click)="onCancel()"
+      class="h-11 w-full text-[15px]"
+      [disabled]="connecting()"
+      (click)="pasteFromClipboard()"
     >
-      Cancel
+      <ng-icon name="lucideClipboard" size="16px" aria-hidden="true" />
+      Paste Code
     </button>
   }
-</app-page-shell>
+  <p class="text-center text-xs text-muted-foreground">
+    Pasting into any field also fills all three.
+  </p>
+</ng-template>

@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { apiEnvelopeOf } from '@contract/http/api-envelope.model';
 import { IceServersResponse } from '@contract/turn/ice-servers.model';
@@ -7,6 +7,7 @@ import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import { catchError, map, type Observable, of, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { httpErrorBody } from '../../shared/utils/http-error-body.util';
 import {
   type TurnCredentialApiError,
   TurnCredentialRequestFailed,
@@ -15,14 +16,6 @@ import {
 
 /** Envelope the credential endpoint returns on success. */
 const IceServersEnvelope = apiEnvelopeOf(IceServersResponse);
-
-/**
- * Reads the response body of a failure; undefined when there was no HTTP response.
- * @param error The failure.
- * @returns The raw error body.
- */
-const bodyOf = (error: unknown): unknown =>
-  error instanceof HttpErrorResponse ? error.error : undefined;
 
 /**
  * Decodes a successful body into the minted ICE servers.
@@ -45,7 +38,7 @@ const decodeIceServers = (
  */
 const decodeFailure = (error: unknown): Result.Result<never, TurnCredentialApiError> =>
   pipe(
-    Schema.decodeUnknownResult(TurnCredentialWireError)(bodyOf(error)),
+    Schema.decodeUnknownResult(TurnCredentialWireError)(httpErrorBody(error)),
     Result.match({
       onSuccess: (problem) => Result.fail(problem),
       onFailure: () => Result.fail(new TurnCredentialRequestFailed({ cause: error })),

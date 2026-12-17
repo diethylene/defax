@@ -1,0 +1,41 @@
+<div class="hidden h-full sm:block">
+  <section hlmCard class="flex h-full flex-col gap-4 [--card-spacing:--spacing(6)]">
+    <div hlmCardHeader>
+      <h2 hlmCardTitle class="font-semibold">Verification Number</h2>
+      <p hlmCardDescription>{{ description() }}</p>
+      <div hlmCardAction>
+        <app-tone-badge tone="warning" [dot]="true" [pulse]="true">Compare</app-tone-badge>
+      </div>
+    </div>
+    <div hlmCardContent>
+      <app-code-display size="lg" [digits]="view().sas" [label]="view().sasLabel" />
+    </div>
+    <div hlmCardFooter class="mt-auto">
+      <hlm-alert>
+        <ng-icon name="lucideCheck" size="16px" class="text-success" aria-hidden="true" />
+        <h3 hlmAlertTitle>Key Exchange Complete</h3>
+        <p hlmAlertDescription>The number comes from the shared key.</p>
+      </hlm-alert>
+    </div>
+  </section>
+</div>
+
+<div class="h-full sm:hidden">
+  <section hlmCard class="flex h-full flex-col gap-3 [--card-spacing:--spacing(4)]">
+    <div class="flex items-center justify-between gap-3 px-(--card-spacing)">
+      <h2 class="text-[15px] font-semibold">Verification Number</h2>
+      <app-tone-badge tone="warning" [dot]="true" [pulse]="true">Compare</app-tone-badge>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-3">
+      <app-code-display size="lg" [digits]="view().sas" [label]="view().sasLabel" />
+      <p class="text-[13px] text-muted-foreground">{{ phoneNote() }}</p>
+    </div>
+    <div hlmCardFooter class="mt-auto">
+      <hlm-alert>
+        <ng-icon name="lucideCheck" size="16px" class="text-success" aria-hidden="true" />
+        <h3 hlmAlertTitle>Key Exchange Complete</h3>
+        <p hlmAlertDescription>The number comes from the shared key.</p>
+      </hlm-alert>
+    </div>
+  </section>
+</div>

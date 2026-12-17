@@ -1,23 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { TransferCompleteComponent } from '@web/core/components/transfer/transfer-complete/transfer-complete.component';
+import { TransferReceiptComponent } from '@web/core/components/transfer-receipt/transfer-receipt.component';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
-import { selectReceiveSummary } from '@web/store/receive/receive.selectors';
+import { selectReceiveReceiptView } from '@web/store/receive/receive.selectors';
 
 /** Shows the result of a finished receive. */
 @Component({
   selector: 'app-receive-complete',
-  imports: [TransferCompleteComponent],
+  imports: [TransferReceiptComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-transfer-complete
-      mode="receive"
-      [fileName]="summary().fileName"
-      [fileSize]="summary().fileSize"
-      [peerBrowser]="summary().peerBrowser"
-      [peerOs]="summary().peerOs"
-      [timeTaken]="summary().timeTaken"
-      [checksum]="summary().digest"
+    <app-transfer-receipt
+      [view]="view()"
+      [finishedAt]="finishedAt"
       (restart)="onRestart()"
     />
   `,
@@ -25,8 +20,10 @@ import { selectReceiveSummary } from '@web/store/receive/receive.selectors';
 export class ReceiveCompleteComponent {
   /** Global store. */
   private readonly store = inject(Store);
-  /** Result of the finished receive. */
-  protected readonly summary = this.store.selectSignal(selectReceiveSummary);
+  /** Local time the complete page opened. */
+  protected readonly finishedAt = new Date();
+  /** Receipt page display data. */
+  protected readonly view = this.store.selectSignal(selectReceiveReceiptView);
 
   /** Starts a new receive. */
   protected onRestart(): void {

@@ -1,11 +1,9 @@
-<div class="grid h-dvh grid-rows-[auto_1fr_auto]">
-  <app-navbar />
+<div class="app-surface grid h-dvh grid-rows-[auto_1fr]">
+  <app-header />
 
-  <main appKeyboardPadding class="min-h-0 overflow-y-auto">
+  <main appKeyboardPadding appKeepFocusVisible class="min-h-0 overflow-y-auto">
     <router-outlet />
   </main>
-
-  <app-status-bar />
 </div>
 
 @defer (on idle) {

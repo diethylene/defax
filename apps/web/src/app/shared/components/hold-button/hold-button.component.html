@@ -1,0 +1,39 @@
+<button
+  #button
+  type="button"
+  hlmBtn
+  size="lg"
+  class="relative isolate min-w-48 w-full overflow-hidden max-sm:h-11 max-sm:text-[15px]"
+  [disabled]="blocked()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-busy]="pending() ? 'true' : null"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-y-0 left-0 bg-success motion-safe:transition-[width] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none"
+    [style.width]="store.holding() || store.completed() ? '100%' : '0%'"
+    [style.transition-duration]="holdTransitionDuration()"
+    [style.transition-timing-function]="holdTransitionTiming()"
+  ></span>
+  <ng-container [ngTemplateOutlet]="labelContent" />
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-success-foreground motion-safe:transition-[clip-path] motion-safe:duration-150 motion-safe:ease-out motion-reduce:transition-none"
+    [style.clip-path]="labelClipPath()"
+    [style.transition-duration]="holdTransitionDuration()"
+    [style.transition-timing-function]="holdTransitionTiming()"
+  >
+    <ng-container [ngTemplateOutlet]="labelContent" />
+  </span>
+</button>
+<ng-template #labelContent>
+  <span class="relative z-10 inline-flex items-center gap-2">
+    <span>{{ displayLabel() }}</span>
+    @if (showSpinner()) {
+      <hlm-spinner />
+    }
+    @if (showShortcut()) {
+      <app-shortcut-kbd [keys]="keys()" />
+    }
+  </span>
+</ng-template>

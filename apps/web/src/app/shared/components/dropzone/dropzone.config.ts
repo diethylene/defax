@@ -104,7 +104,7 @@ export const parseDropzoneConfig = (input: DropzoneConfigInput): DropzoneConfig 
   const config = Result.match({
     onSuccess: toConfig,
     onFailure: (error: Schema.SchemaError) => {
-      console.error('[app-dropzone] invalid config:', error.message);
+      console.error('[appDropzone] invalid config:', error.message);
       return defaultConfig;
     },
   })(result);

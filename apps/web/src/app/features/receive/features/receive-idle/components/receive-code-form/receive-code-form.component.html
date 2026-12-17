@@ -1,61 +1,111 @@
-<section hlmCard #card class="w-full">
-  <div hlmCardContent class="flex flex-col gap-3">
-    <form class="flex flex-col gap-2" (submit)="submit($event)">
-      <label hlmLabel for="receive-code">Code from the sender</label>
+<form class="flex flex-col gap-4" (submit)="onSubmit($event)">
+  <div class="flex flex-col gap-2">
+    <div class="flex items-center justify-between sm:justify-start">
+      <label hlmLabel for="receive-pin" class="text-sm font-medium">PIN</label>
+      @if (pinState() === 'valid') {
+        <span class="sm:hidden">
+          <ng-icon name="lucideCheck" size="16px" class="text-success" aria-hidden="true" />
+        </span>
+      }
+    </div>
 
-      <div class="flex items-center gap-2">
-        <div class="relative flex-1">
-          <input
-            hlmInput
-            [appInputMask]="mask"
-            [formField]="codeForm.code"
-            id="receive-code"
-            class="h-11 pr-9"
-            [forceInvalid]="showError()"
-            [class.border-success]="valid()"
-            placeholder="123456-apple-orca"
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck="false"
-            (focus)="focused.set(true); scrollCardToTop()"
-            (blur)="focused.set(false)"
-          />
-          @if (valid()) {
-            <ng-icon
-              @check
-              name="lucideCheck"
-              size="18"
-              class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-success"
+    <div class="flex items-center gap-3">
+      <brn-input-otp
+        #pinInput
+        hlmInputOtp
+        inputId="receive-pin"
+        inputMode="numeric"
+        [length]="6"
+        [formField]="codeForm.pin"
+        (completed)="onPinCompleted()"
+        (focusout)="onFieldBlur('pin')"
+      >
+        <div hlmInputOtpGroup>
+          @for (index of pinLeftSlots; track index) {
+            <hlm-input-otp-slot
+              [index]="index"
+              [forceInvalid]="pinState() === 'invalid'"
+              class="h-[52px] w-[54px] font-mono text-[22px] tabular-nums sm:h-14 sm:w-12 sm:text-2xl"
+              [class.border-success]="pinState() === 'valid'"
+              [class.border-destructive]="pinState() === 'invalid'"
             />
           }
         </div>
+        <hlm-input-otp-separator class="w-[18px] sm:w-4" />
+        <div hlmInputOtpGroup>
+          @for (index of pinRightSlots; track index) {
+            <hlm-input-otp-slot
+              [index]="index"
+              [forceInvalid]="pinState() === 'invalid'"
+              class="h-[52px] w-[54px] font-mono text-[22px] tabular-nums sm:h-14 sm:w-12 sm:text-2xl"
+              [class.border-success]="pinState() === 'valid'"
+              [class.border-destructive]="pinState() === 'invalid'"
+            />
+          }
+        </div>
+      </brn-input-otp>
 
-        <button
-          type="submit"
-          hlmBtn
-          size="lg"
-          class="h-11"
-          [disabled]="connecting() || !hasText()"
-        >
-          Connect
-        </button>
-      </div>
-
-      @if (showError()) {
-        <p class="text-sm text-destructive" aria-live="polite">
-          That code doesn't look right. Check it and try again.
-        </p>
+      @if (pinState() === 'valid') {
+        <span class="hidden sm:inline-flex">
+          <ng-icon name="lucideCheck" size="18px" class="text-success" aria-hidden="true" />
+        </span>
       }
-    </form>
+    </div>
 
-    @if (connecting()) {
-      <div @grow class="flex flex-col gap-4 overflow-hidden">
-        <hlm-separator />
-        <app-spinner
-          heading="Connecting securely to the sender..."
-          subheading="Both devices prove they have the same code. The code itself is never sent."
-        />
-      </div>
+    @if (pinError(); as message) {
+      <hlm-field-error [forceShow]="true" class="text-sm">{{ message }}</hlm-field-error>
     }
   </div>
-</section>
+
+  <div class="flex flex-col gap-4 sm:grid sm:grid-cols-2">
+    <div class="min-w-0">
+      <app-word-input
+        #word1Input
+        [formField]="codeForm.word1"
+        label="Word 1"
+        inputId="receive-word-1"
+        [suggestions]="suggestions"
+        [vocabularySize]="vocabularySize"
+        [mode]="wordMode()"
+        (accepted)="onWord1Accepted()"
+        (touch)="onFieldBlur('word1')"
+        (keydown)="onWord1Keydown($event)"
+      />
+    </div>
+    <div class="min-w-0">
+      <app-word-input
+        #word2Input
+        [formField]="codeForm.word2"
+        label="Word 2"
+        inputId="receive-word-2"
+        [suggestions]="suggestions"
+        [vocabularySize]="vocabularySize"
+        [mode]="wordMode()"
+        (touch)="onFieldBlur('word2')"
+        (keydown)="onWord2Keydown($event)"
+      />
+    </div>
+  </div>
+
+  <div class="hidden sm:block">
+    <hlm-separator />
+  </div>
+
+  <div class="hidden flex-wrap items-center gap-3 sm:flex">
+    <button
+      type="submit"
+      hlmBtn
+      class="h-10 px-5"
+      [appShortcut]="connectKeys"
+      [disabled]="connecting() || !valid()"
+    >
+      Connect
+      @if (connecting()) {
+        <hlm-spinner aria-label="Connecting" />
+      } @else {
+        <app-shortcut-kbd [keys]="connectKeys" />
+      }
+    </button>
+    <span class="text-[13px] text-muted-foreground">Unlocks when all three are valid.</span>
+  </div>
+</form>

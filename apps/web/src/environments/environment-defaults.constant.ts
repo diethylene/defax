@@ -8,5 +8,5 @@ export const ENVIRONMENT_DEFAULTS: Omit<Environment, 'apiBaseUrl'> = {
   },
   transfer: { chunkSize: 256 * 1024, bufferLow: 1024 * 1024, relayThrottleBytesPerSecond: 625_000 },
   timeouts: { connect: 30_000, request: 10_000 },
-  ui: { copiedReset: 2000, sampleInterval: 1000 },
+  ui: { copiedReset: 2000, sampleInterval: 1000, signalingLatencyInterval: 180_000 },
 };

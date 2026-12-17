@@ -1,0 +1,125 @@
+<div hlmField>
+  <label hlmFieldLabel for="{{ inputId() }}">{{ label() }}</label>
+
+  <div
+    #anchor
+    hlmPopover
+    [attachTo]="anchor"
+    [align]="'start'"
+    [sideOffset]="6"
+    [state]="popoverOpen() ? 'open' : 'closed'"
+    (stateChanged)="onPopoverState($event)"
+    class="relative"
+  >
+    <div
+      hlmInputGroup
+      class="font-mono transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none data-[state=valid]:border-success data-[state=valid]:ring-success/20 data-[state=invalid]:border-destructive data-[state=invalid]:ring-destructive/20 data-[disabled=true]:opacity-50"
+      [attr.data-state]="fieldState()"
+      [attr.data-disabled]="disabled()"
+    >
+      <div class="relative min-w-0 flex-1">
+        <input
+          #inputElement
+          hlmInputGroupInput
+          class="block font-mono text-transparent caret-foreground selection:text-transparent"
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          [id]="inputId()"
+          [value]="value()"
+          [disabled]="disabled()"
+          [attr.aria-invalid]="invalid()"
+          aria-expanded="false"
+          [attr.aria-expanded]="popoverOpen() ? 'true' : 'false'"
+          [attr.aria-controls]="popoverOpen() ? listboxId() : null"
+          [attr.aria-activedescendant]="activeDescendant()"
+          [attr.aria-describedby]="errorMessage() ? errorId() : null"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          (input)="onInput()"
+          (keydown)="onKeydown($event)"
+          (focus)="onFocus()"
+          (blur)="onBlur()"
+        />
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre border-0 px-2.5 font-mono text-base md:text-sm"
+        >
+          <span class="text-foreground">{{ value() }}</span><span class="text-muted-foreground">{{ ghost() }}</span>
+        </span>
+      </div>
+      @if (valid()) {
+        <div hlmInputGroupAddon align="inline-end">
+          <ng-icon name="lucideCheck" class="text-success" aria-hidden="true" />
+        </div>
+      }
+    </div>
+
+    <ng-template hlmPopoverPortal>
+      <div hlmPopoverContent class="w-64 p-2">
+        <div
+          role="listbox"
+          [id]="listboxId()"
+          [attr.aria-label]="label()"
+          class="flex flex-col gap-0.5"
+        >
+          @for (option of options(); track option.id) {
+            <button
+              type="button"
+              role="option"
+              tabindex="-1"
+              [id]="option.id"
+              [attr.aria-selected]="option.highlighted"
+              [attr.data-highlighted]="option.highlighted"
+              class="flex items-center justify-between rounded-sm px-2 py-1.5 text-left font-mono text-sm outline-none data-[highlighted=true]:bg-accent"
+              (mousedown)="$event.preventDefault()"
+              (click)="accept(option.word)"
+            >
+              <span>{{ option.word }}</span>
+              @if (option.showTab) {
+                <app-shortcut-kbd [keys]="tabKey" />
+              }
+            </button>
+          }
+        </div>
+        <div class="mt-2 px-2 text-xs text-muted-foreground">
+          {{ matches().length }} of {{ vocabularySize() }} Words Match
+        </div>
+      </div>
+    </ng-template>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <hlm-field-error [id]="errorId()" [forceShow]="true" class="text-sm">
+      {{ message }}
+    </hlm-field-error>
+  }
+
+  @if (mode() === 'chips' && chipsVisible()) {
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <span class="text-xs text-muted-foreground">Tap to Fill</span>
+      <div role="listbox" [attr.aria-label]="label()" class="flex flex-wrap gap-1.5">
+        @for (match of chipMatches(); track $index) {
+          <button
+            type="button"
+            role="option"
+            [attr.aria-selected]="match === value()"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            class="rounded-full font-mono"
+            [disabled]="disabled()"
+            (pointerdown)="$event.preventDefault()"
+            (click)="accept(match)"
+          >
+            {{ match }}
+          </button>
+        }
+      </div>
+      <span class="ml-auto text-xs tabular-nums text-muted-foreground">
+        {{ matches().length }} of {{ vocabularySize() }}
+      </span>
+    </div>
+  }
+</div>

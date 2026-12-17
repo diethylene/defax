@@ -24,7 +24,7 @@ import { BroadcastChannelTransport } from './core/services/broadcast-channel-tra
 import { ServerTransport } from './core/services/server-transport.service';
 import { SignalTransport } from './core/services/signal-transport.service';
 import { WEB_SOCKET_CONSTRUCTOR } from './core/services/web-socket-constructor.token';
-import { navDirection } from './core/utils/navigation-direction.util';
+import { flowOfSnapshot } from './core/utils/navigation-direction.util';
 import { readAppliedMode } from './core/utils/theme-preference.util';
 import { provideMaskedUrls } from './shared/services/masking-location-strategy.service';
 import { ApplicationConfigActions } from './store/application-config/application-config.actions';
@@ -35,8 +35,21 @@ import {
 } from './store/application-config/application-config.effects';
 import { applicationConfigFeature } from './store/application-config/application-config.reducer';
 import { ConnectivityActions } from './store/connectivity/connectivity.actions';
-import { liveRoute$, recheck$, startCheck$ } from './store/connectivity/connectivity.effects';
+import {
+  measureSignaling$,
+  recheck$,
+  startCheck$,
+} from './store/connectivity/connectivity.effects';
 import { connectivityFeature } from './store/connectivity/connectivity.reducer';
+import {
+  clearLogOnFlowSwitch$,
+  logKeysDerived$,
+  logReceiveActions$,
+  logSendActions$,
+  logSignalMessages$,
+} from './store/session-log/session-log.effects';
+import { sessionLogFeature } from './store/session-log/session-log.reducer';
+import { linkStats$ } from './store/transfer-metrics/transfer-metrics.effects';
 import { transferMetricsFeature } from './store/transfer-metrics/transfer-metrics.reducer';
 
 export const appConfig: ApplicationConfig = {
@@ -48,11 +61,20 @@ export const appConfig: ApplicationConfig = {
       applicationConfig: applicationConfigFeature.reducer,
       connectivity: connectivityFeature.reducer,
       router: routerReducer,
+      sessionLog: sessionLogFeature.reducer,
       transferMetrics: transferMetricsFeature.reducer,
     }),
     provideEffects(
       { applyThemeMode$, persistThemeMode$, transitionThemeMode$ },
-      { startCheck$, recheck$, liveRoute$ },
+      { startCheck$, recheck$, measureSignaling$ },
+      {
+        logSendActions$,
+        logReceiveActions$,
+        logSignalMessages$,
+        logKeysDerived$,
+        clearLogOnFlowSwitch$,
+      },
+      { linkStats$ },
     ),
     provideRouter(
       routes,
@@ -62,9 +84,13 @@ export const appConfig: ApplicationConfig = {
         onViewTransitionCreated: ({ from, to, transition }) => {
           const document = inject(DOCUMENT);
           const root = document.documentElement;
-          root.setAttribute('data-nav-direction', navDirection(from, to));
-          const clearDirection = (): void => root.removeAttribute('data-nav-direction');
-          void transition.finished.then(clearDirection, clearDirection);
+          root.toggleAttribute('data-route-transition', true);
+          root.toggleAttribute('data-flow-switch', flowOfSnapshot(from) !== flowOfSnapshot(to));
+          const clearAttributes = (): void => {
+            root.removeAttribute('data-route-transition');
+            root.removeAttribute('data-flow-switch');
+          };
+          void transition.finished.then(clearAttributes, clearAttributes);
         },
       }),
     ),

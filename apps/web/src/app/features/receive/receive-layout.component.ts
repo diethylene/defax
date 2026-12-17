@@ -1,11 +1,19 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { StepperComponent } from '@web/shared/components/stepper/stepper.component';
+import { selectReceiveStepper } from '@web/store/receive/receive.selectors';
 
-/** Wraps the child routes of the receive flow. */
+/** Shows the receive flow stepper above its routed step. */
 @Component({
   selector: 'app-receive-layout',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, StepperComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '<div class="page-transition"><router-outlet /></div>',
+  templateUrl: './receive-layout.component.html',
 })
-export class ReceiveLayoutComponent {}
+export class ReceiveLayoutComponent {
+  /** Global store the receive status is read from. */
+  private readonly store = inject(Store);
+  /** Labels and position of the receive stepper. */
+  protected readonly stepper = this.store.selectSignal(selectReceiveStepper);
+}

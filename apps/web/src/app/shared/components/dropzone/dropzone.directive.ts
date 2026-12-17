@@ -17,17 +17,29 @@ import {
   type Validator,
 } from '@angular/forms';
 import * as Match from 'effect/Match';
+import * as Result from 'effect/Result';
 import {
+  catchError,
+  defer,
   distinctUntilChanged,
   filter,
+  from,
   fromEvent,
   map,
   merge,
+  of,
   Subject,
   scan,
+  switchMap,
   takeUntil,
 } from 'rxjs';
 import { AbstractControlValueAccessor } from '../../abstractions/control-value-accessor';
+import type { ClipboardReadError } from '../../types/clipboard-read-error.type';
+import {
+  clipboardFailure,
+  filesFromDataTransfer,
+  imageFromClipboard,
+} from '../../utils/clipboard-files.util';
 import { parseDropzoneConfig } from './dropzone.config';
 import type { DropzoneResult, ExtractedDrop } from './dropzone.interface';
 import { DropzoneStore } from './dropzone.store';
@@ -39,6 +51,19 @@ import type {
 } from './dropzone.type';
 import { matchesMimeType } from './dropzone-accept.util';
 import { evaluateFiles } from './dropzone-validator.util';
+
+/** Element the directive listens on for drag events. */
+type DropTarget = 'host' | 'document';
+
+/**
+ * Checks whether a paste target accepts typed text.
+ * @param target Event target of the paste.
+ * @returns Whether the target is an input, textarea, or contenteditable element.
+ */
+const isEditableTarget = (target: EventTarget | null): boolean => {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.matches('input, textarea') || target.isContentEditable;
+};
 
 /** Empty drop used when an item yields neither files nor directories. */
 const EMPTY_DROP: ExtractedDrop = { files: [], directories: [] };
@@ -157,6 +182,10 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   readonly noKeyboard = input(false);
   /** Whether the dropzone is disabled. */
   readonly disabled = input(false);
+  /** Where drag events are captured; document accepts drags anywhere on the page. */
+  readonly dropTarget = input<DropTarget>('host');
+  /** Whether pasting files anywhere on the page selects them. */
+  readonly acceptPaste = input(false);
 
   /** Emits the result of every selection. */
   readonly filesChange = output<DropzoneResult>();
@@ -164,6 +193,8 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   readonly dragStateChange = output<DragState>();
   /** Emits every picker open or close. */
   readonly pickerStateChange = output<boolean>();
+  /** Emits when reading an image from the clipboard fails. */
+  readonly pasteFailed = output<ClipboardReadError>();
 
   /** Current interaction with the disabled flag applied. */
   readonly phase = this.store.phase;
@@ -207,12 +238,17 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     this.fileInput.type = 'file';
     this.fileInput.hidden = true;
     this.elementRef.nativeElement.appendChild(this.fileInput);
-    this.elementRef.nativeElement.setAttribute('role', 'button');
 
     effect(() => this.store.setDisabled(this.config().disabled || this.formDisabled()));
     effect(() => this.syncAccessibility());
 
-    this.bindDragEvents();
+    effect((onCleanup) => {
+      onCleanup(this.bindDragEvents(this.dropTarget()));
+    });
+    effect((onCleanup) => {
+      if (!this.acceptPaste()) return;
+      onCleanup(this.bindPasteEvents());
+    });
     this.bindActivationEvents();
     this.bindPickerEvents();
   }
@@ -287,9 +323,93 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     this.onValidatorChange?.();
   }
 
-  /** Subscribes to drag enter, over, leave, and drop. */
-  private bindDragEvents(): void {
-    const element = this.elementRef.nativeElement;
+  /** Whether the browser can read images from the clipboard. */
+  get canReadClipboard(): boolean {
+    return typeof this.clipboard()?.read === 'function';
+  }
+
+  /** Reads the first clipboard image and feeds it through the dropzone. */
+  pasteFromClipboard(): void {
+    const clipboard = this.clipboard();
+    if (!this.canPasteFrom(clipboard)) return;
+    const at = new Date();
+    defer(() => from(clipboard.read()))
+      .pipe(
+        switchMap((items) => imageFromClipboard(items, at)),
+        catchError(() => of(clipboardFailure({ _tag: 'ClipboardDenied' }))),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((result) => this.applyClipboardResult(result));
+  }
+
+  /**
+   * Reads the navigator clipboard when the browser exposes it.
+   * @returns Clipboard API, or undefined when unavailable.
+   */
+  private clipboard(): Clipboard | undefined {
+    return this.document.defaultView?.navigator.clipboard;
+  }
+
+  /**
+   * Checks whether a clipboard read can start.
+   * @param clipboard Clipboard API, or undefined.
+   * @returns Whether the clipboard can be read while the dropzone is enabled.
+   */
+  private canPasteFrom(clipboard: Clipboard | undefined): clipboard is Clipboard {
+    return clipboard !== undefined && typeof clipboard.read === 'function' && !this.isDisabled();
+  }
+
+  /**
+   * Subscribes to document paste events.
+   * @returns Teardown that removes the paste subscription.
+   */
+  private bindPasteEvents(): () => void {
+    const subscription = fromEvent<ClipboardEvent>(this.document, 'paste')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((event) => this.onPaste(event));
+    return () => subscription.unsubscribe();
+  }
+
+  /**
+   * Selects pasted files unless the paste is disabled, targets a text field, or carries no files.
+   * @param event Document paste event.
+   */
+  private onPaste(event: ClipboardEvent): void {
+    const files = filesFromDataTransfer(event.clipboardData);
+    Match.value({
+      disabled: this.isDisabled(),
+      editable: isEditableTarget(event.target),
+      hasFiles: files.length > 0,
+    }).pipe(
+      Match.when({ disabled: false, editable: false, hasFiles: true }, () =>
+        this.process([...files], []),
+      ),
+      Match.orElse(() => undefined),
+    );
+  }
+
+  /**
+   * Feeds a clipboard image into the dropzone or reports why it failed.
+   * @param result Clipboard image read result.
+   */
+  private applyClipboardResult(result: Result.Result<File, ClipboardReadError>): void {
+    Result.match(result, {
+      onSuccess: (file) => this.process([file], []),
+      onFailure: (error) => this.pasteFailed.emit(error),
+    });
+  }
+
+  /**
+   * Subscribes to drag enter, over, leave, and drop on the chosen target.
+   * @param target Element that receives the drag events.
+   * @returns Teardown that removes every drag subscription.
+   */
+  private bindDragEvents(target: DropTarget): () => void {
+    const element = Match.value(target).pipe(
+      Match.when('host', () => this.elementRef.nativeElement),
+      Match.when('document', () => this.document),
+      Match.exhaustive,
+    );
     const enter$ = fromEvent<DragEvent>(element, 'dragenter');
     const over$ = fromEvent<DragEvent>(element, 'dragover');
     const leave$ = fromEvent<DragEvent>(element, 'dragleave');
@@ -301,7 +421,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
       drop$.pipe(map(() => ({ kind: 'reset' }) as const)),
     ).pipe(scan(reduceDepth, 0));
 
-    depth$
+    const depthSubscription = depth$
       .pipe(
         map((depth) => depth > 0),
         distinctUntilChanged(),
@@ -309,7 +429,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
       )
       .subscribe((active) => this.onDragActive(active));
 
-    merge(enter$, over$)
+    const dragSubscription = merge(enter$, over$)
       .pipe(takeUntil(this.destroy$))
       .subscribe((event) => {
         event.preventDefault();
@@ -317,13 +437,19 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
         if (!this.isDisabled()) this.updateDragState(event);
       });
 
-    drop$.pipe(takeUntil(this.destroy$)).subscribe((event) => {
+    const dropSubscription = drop$.pipe(takeUntil(this.destroy$)).subscribe((event) => {
       event.preventDefault();
       event.stopPropagation();
       if (this.isDisabled()) return;
       const { files, directories } = extractDrop(event.dataTransfer);
       this.process(files, directories);
     });
+
+    return () => {
+      depthSubscription.unsubscribe();
+      dragSubscription.unsubscribe();
+      dropSubscription.unsubscribe();
+    };
   }
 
   /** Subscribes to click and keyboard activation. */
@@ -423,10 +549,19 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     this.onValidatorChange?.();
   }
 
-  /** Mirrors the disabled state to ARIA attributes. */
+  /** Mirrors the host's activation role and disabled state to ARIA attributes. */
   private syncAccessibility(): void {
-    const disabled = this.isDisabled();
     const element = this.elementRef.nativeElement;
+    const { noClick, noKeyboard } = this.config();
+    const activatable = !noClick || !noKeyboard;
+    if (!activatable) {
+      element.removeAttribute('role');
+      element.removeAttribute('tabindex');
+      element.removeAttribute('aria-disabled');
+      return;
+    }
+    const disabled = this.isDisabled();
+    element.setAttribute('role', 'button');
     element.setAttribute('aria-disabled', String(disabled));
     element.setAttribute('tabindex', disabled ? '-1' : '0');
   }

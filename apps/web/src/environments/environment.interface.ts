@@ -31,5 +31,7 @@ export interface Environment {
     readonly copiedReset: number;
     /** Milliseconds between transfer speed samples. */
     readonly sampleInterval: number;
+    /** Milliseconds between signaling latency measurements. */
+    readonly signalingLatencyInterval: number;
   };
 }

@@ -1,0 +1,11 @@
+<div class="flex flex-col gap-3">
+  @if (legend() === 'top') {
+    <app-chunk-legend [failed]="hasFailed()" />
+  }
+  @if (chartOptions(); as options) {
+    <tanstack-chart hlmChart [options]="options" />
+  }
+  @if (legend() === 'bottom') {
+    <app-chunk-legend [failed]="hasFailed()" />
+  }
+</div>

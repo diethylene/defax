@@ -192,6 +192,7 @@ describe('receiveFeature.reducer', () => {
         file,
         peerIdentity,
         digest,
+        route: 'direct',
         elapsedMs: 4200,
       });
     });

@@ -1,0 +1,24 @@
+<fieldset [attr.aria-label]="label()" [class]="classes().fieldset">
+  <div #digitsSegment [class]="classes().digitsSegment" (click)="selectText(digitsSegment)">
+    @for (group of digitGroups(); track $index; let groupIndex = $index) {
+      @if (groupIndex > 0) {
+        <hlm-input-otp-separator />
+      }
+      <div [class]="classes().digitGroup">
+        <div hlmInputOtpGroup>
+          @for (digit of group; track $index) {
+            <div [class]="classes().digit">
+              {{ digit }}
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+  <div [class]="classes().words">
+    @for (word of words(); track $index) {
+      <span [class]="classes().dash" aria-hidden="true">-</span>
+      <span #wordBox [class]="classes().word" (click)="selectText(wordBox)">{{ word }}</span>
+    }
+  </div>
+</fieldset>

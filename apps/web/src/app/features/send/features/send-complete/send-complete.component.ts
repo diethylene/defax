@@ -1,23 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { TransferCompleteComponent } from '@web/core/components/transfer/transfer-complete/transfer-complete.component';
+import { TransferReceiptComponent } from '@web/core/components/transfer-receipt/transfer-receipt.component';
 import { SendActions } from '@web/store/send/send.actions';
-import { selectSendSummary } from '@web/store/send/send.selectors';
+import { selectSendReceiptView } from '@web/store/send/send.selectors';
 
 /** Shows the result of a finished send. */
 @Component({
   selector: 'app-send-complete',
-  imports: [TransferCompleteComponent],
+  imports: [TransferReceiptComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-transfer-complete
-      mode="send"
-      [fileName]="summary().fileName"
-      [fileSize]="summary().fileSize"
-      [peerBrowser]="summary().peerBrowser"
-      [peerOs]="summary().peerOs"
-      [timeTaken]="summary().timeTaken"
-      [checksum]="summary().digest"
+    <app-transfer-receipt
+      [view]="view()"
+      [finishedAt]="finishedAt"
       (restart)="onRestart()"
     />
   `,
@@ -25,9 +20,10 @@ import { selectSendSummary } from '@web/store/send/send.selectors';
 export class SendCompleteComponent {
   /** Global store. */
   private readonly store = inject(Store);
-
-  /** Result the complete screen shows. */
-  protected readonly summary = this.store.selectSignal(selectSendSummary);
+  /** Local time the complete page opened. */
+  protected readonly finishedAt = new Date();
+  /** Receipt page display data. */
+  protected readonly view = this.store.selectSignal(selectSendReceiptView);
 
   /** Starts a new send. */
   protected onRestart(): void {

@@ -1,18 +1,18 @@
-<app-page-shell
-  heading="Receiving"
-  subheading="Keep this tab open until the transfer finishes."
->
-  <app-progress-transfer mode="receive" [progress]="progress()" />
+<app-transfer-progress [view]="view()" />
 
-  <div class="flex w-full justify-end">
-    <button
-      type="button"
-      hlmBtn
-      variant="outline"
-      size="lg"
-      (click)="cancel()"
-    >
-      Cancel transfer
-    </button>
-  </div>
-</app-page-shell>
+<div class="hidden justify-end sm:flex">
+  <app-confirm-button
+    label="Cancel Transfer"
+    [keys]="escapeKeys"
+    (confirmed)="cancel()"
+  />
+</div>
+
+<ng-template appBottomBarActions>
+  <app-confirm-button
+    class="w-full"
+    label="Cancel Transfer"
+    [keys]="escapeKeys"
+    (confirmed)="cancel()"
+  />
+</ng-template>

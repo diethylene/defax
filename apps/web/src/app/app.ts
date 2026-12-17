@@ -1,18 +1,18 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HlmToaster } from '@spartan-ng/helm/sonner';
-import { NavbarComponent } from './core/components/navbar/navbar.component';
-import { StatusBarComponent } from './core/components/status-bar/status-bar.component';
+import { AppHeaderComponent } from './core/components/app-header/app-header.component';
+import { KeepFocusVisibleDirective } from './shared/directives/keep-focus-visible.directive';
 import { KeyboardPaddingDirective } from './shared/directives/keyboard-padding.directive';
 
-/** Root component hosting the router, navbar, status bar and toasts. */
+/** Root component hosting the router, header and toasts. */
 @Component({
   imports: [
     RouterOutlet,
-    NavbarComponent,
-    StatusBarComponent,
+    AppHeaderComponent,
     // The class, not HlmToasterImports: @defer only splits off a directly imported class.
     HlmToaster,
+    KeepFocusVisibleDirective,
     KeyboardPaddingDirective,
   ],
   selector: 'app-root',

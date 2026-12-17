@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { TransferFailedComponent } from '@web/core/components/transfer/transfer-failed/transfer-failed.component';
+import { TransferFailedDialogComponent } from '@web/core/components/transfer-failed-dialog/transfer-failed-dialog.component';
 import { ReceiveActions } from '@web/store/receive/receive.actions';
 import { selectReceiveErrorCopy } from '@web/store/receive/receive.selectors';
 
 /** Shows why a receive stopped and offers to start over. */
 @Component({
   selector: 'app-receive-failed',
-  imports: [TransferFailedComponent],
+  imports: [TransferFailedDialogComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let copy = error();
     @if (copy) {
-      <app-transfer-failed mode="receive" [error]="copy" (restart)="onRestart()" />
+      <app-transfer-failed-dialog mode="receive" [error]="copy" (restart)="onRestart()" />
     }
   `,
 })

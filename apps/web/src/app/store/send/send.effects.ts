@@ -34,7 +34,13 @@ import {
 import { timeTransferEvents } from '../../core/utils/transfer-event-time.util';
 import type { FileHashEvent } from '../../shared/utils/hash-protocol.interface';
 import { SendActions } from './send.actions';
-import { hashOf, selectSendPhase, selectSendStatus, transferProgressOf } from './send.selectors';
+import {
+  hashOf,
+  selectSendFileName,
+  selectSendPhase,
+  selectSendStatus,
+  transferProgressOf,
+} from './send.selectors';
 import type { SendPhase } from './send-phase.type';
 import { routeForPhase } from './send-phase.util';
 import type { SendErrorTag, SendStatus } from './send-transitions';
@@ -87,6 +93,7 @@ export const sendRouteToPhase$ = createRouteToPhaseEffect<SendPhase, SendPhase>(
   selectStatus: selectSendPhase,
   phaseForStatus: (phase) => phase,
   routeForPhase,
+  flowRoot: routeForPhase('idle'),
 });
 
 /**
@@ -261,9 +268,10 @@ const HASH_PROGRESS_TOAST_ID = 'file-hash-progress';
 export const sendHashToast$ = createEffect(
   (store = inject(Store)) =>
     store.select(selectSendStatus).pipe(
-      map(hashOf),
-      distinctUntilChanged((previous, current) => previous._tag === current._tag),
-      tap((hash) =>
+      withLatestFrom(store.select(selectSendFileName)),
+      map(([status, fileName]) => ({ hash: hashOf(status), fileName })),
+      distinctUntilChanged((previous, current) => previous.hash._tag === current.hash._tag),
+      tap(({ hash, fileName }) =>
         Match.value(hash).pipe(
           Match.tag('Hashing', () => {
             toast.custom(HashProgressToastComponent, {
@@ -272,10 +280,11 @@ export const sendHashToast$ = createEffect(
               duration: Infinity,
             });
           }),
-          Match.tag('Complete', ({ digest }) => {
+          Match.tag('Complete', () => {
+            // Sonner keeps the custom component on an id update, so dismiss before showing the stock toast.
             toast.dismiss(HASH_PROGRESS_TOAST_ID);
-            toast.success('SHA-256 checksum complete', {
-              description: digest,
+            toast.success('File Ready', {
+              description: fileName,
             });
           }),
           Match.tag('Idle', () => {

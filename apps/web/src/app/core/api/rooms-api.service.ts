@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { apiEnvelopeOf } from '@contract/http/api-envelope.model';
 import { RoomCreated } from '@contract/signal/room-created.model';
@@ -7,18 +7,11 @@ import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import { catchError, map, type Observable, of, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { httpErrorBody } from '../../shared/utils/http-error-body.util';
 import { type RoomsApiError, RoomsRequestFailed, RoomsWireError } from './rooms-api-errors.model';
 
 /** Envelope the rooms endpoint returns on success. */
 const RoomCreatedEnvelope = apiEnvelopeOf(RoomCreated);
-
-/**
- * Reads the response body of a failure; undefined when there was no HTTP response.
- * @param error The failure.
- * @returns The raw error body.
- */
-const bodyOf = (error: unknown): unknown =>
-  error instanceof HttpErrorResponse ? error.error : undefined;
 
 /**
  * Decodes a successful body into the created room.
@@ -39,7 +32,7 @@ const decodeRoomCreated = (body: unknown): Result.Result<RoomCreated, RoomsApiEr
  */
 const decodeFailure = (error: unknown): Result.Result<never, RoomsApiError> =>
   pipe(
-    Schema.decodeUnknownResult(RoomsWireError)(bodyOf(error)),
+    Schema.decodeUnknownResult(RoomsWireError)(httpErrorBody(error)),
     Result.match({
       onSuccess: (problem) => Result.fail(problem),
       onFailure: () => Result.fail(new RoomsRequestFailed({ cause: error })),

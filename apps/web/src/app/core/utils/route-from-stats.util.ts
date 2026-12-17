@@ -2,47 +2,9 @@ import { pipe } from 'effect/Function';
 import * as Result from 'effect/Result';
 import * as Schema from 'effect/Schema';
 import type { TransferRoute } from '../interfaces/transfer.interface';
-
-/** One stat entry, reduced to the fields that decide the route. */
-const IceStatEntry = Schema.Struct({
-  /** Stats entry identifier. */
-  id: Schema.String,
-  /** Stats entry kind, such as `candidate-pair` or `local-candidate`. */
-  type: Schema.String,
-  /** Whether this pair carried the selected traffic. */
-  selected: Schema.optional(Schema.Boolean),
-  /** Whether this pair was nominated by the controlling agent. */
-  nominated: Schema.optional(Schema.Boolean),
-  /** Local candidate a pair refers to. */
-  localCandidateId: Schema.optional(Schema.String),
-  /** Remote candidate a pair refers to. */
-  remoteCandidateId: Schema.optional(Schema.String),
-  /** ICE candidate kind, such as `host`, `srflx`, or `relay`. */
-  candidateType: Schema.optional(Schema.String),
-});
-
-/** The stat fields the route decision reads. */
-type IceStatEntry = typeof IceStatEntry.Type;
-
-/** Decoder for a whole stats snapshot. */
-const IceStats = Schema.Array(IceStatEntry);
-
-/** Whether an entry is a candidate pair. */
-const isPair = (entry: IceStatEntry): boolean => entry.type === 'candidate-pair';
-
-/** Whether a pair was selected or nominated as the one in use. */
-const isChosen = (entry: IceStatEntry): boolean =>
-  entry.selected === true || entry.nominated === true;
-
-/**
- * Picks the candidate pair carrying the connection's traffic.
- * @param entries Parsed stats entries.
- * @returns The selected pair, else the nominated pair, else undefined.
- */
-const chosenPair = (entries: readonly IceStatEntry[]): IceStatEntry | undefined => {
-  const pairs = entries.filter(isPair);
-  return pairs.find((pair) => pair.selected === true) ?? pairs.find(isChosen);
-};
+import type { IceStatEntry } from '../models/ice-stat-entry.model';
+import { IceStats } from '../models/ice-stats.model';
+import { chosenPair } from './chosen-pair.util';
 
 /**
  * Reads each candidate's type by its stats id.

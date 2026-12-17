@@ -1,18 +1,17 @@
 import { Pipe, type PipeTransform } from '@angular/core';
+import type { DurationStyle } from '../types/duration-style.type';
+import { formatDuration } from '../utils/format-duration.util';
 
-/** Tells whether a value is a duration the pipe can format. */
-const isDuration = (seconds: number | null | undefined): seconds is number =>
-  seconds !== null && seconds !== undefined && seconds >= 0;
-
+/** Formats millisecond durations for display in templates. */
 @Pipe({ name: 'duration' })
 export class DurationPipe implements PipeTransform {
-  transform(seconds: number | null | undefined): string {
-    if (!isDuration(seconds)) return '';
-    const total = Math.round(seconds);
-    const minutes = Math.floor(total / 60);
-    const remainder = total % 60;
-    if (minutes === 0) return `${remainder}s`;
-    if (remainder === 0) return `${minutes}m`;
-    return `${minutes}m ${remainder}s`;
+  /**
+   * Formats a duration in milliseconds in the requested style.
+   * @param ms Duration in milliseconds.
+   * @param style How the duration is written: clock or short.
+   * @returns Formatted duration label.
+   */
+  transform(ms: number, style: DurationStyle): string {
+    return formatDuration(ms, style);
   }
 }

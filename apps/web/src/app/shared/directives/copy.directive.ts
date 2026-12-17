@@ -1,6 +1,7 @@
-import { DestroyRef, Directive, inject, input, signal } from '@angular/core';
+import { DestroyRef, Directive, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, EMPTY, from } from 'rxjs';
+import * as Result from 'effect/Result';
+import { catchError, defer, from, map, type Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 /** Directive that writes its bound value to the clipboard and shows a brief confirmation. */
@@ -11,6 +12,10 @@ import { environment } from '../../../environments/environment';
 export class CopyDirective {
   /** Text written to the clipboard when the host is clicked. */
   readonly value = input.required<string>();
+  /** Emits the copied text after a successful clipboard write. */
+  readonly copySucceeded = output<string>();
+  /** Emits when the clipboard write fails. */
+  readonly copyFailed = output<void>();
 
   /** Whether the copied confirmation is currently shown. */
   private readonly copiedState = signal(false);
@@ -24,16 +29,38 @@ export class CopyDirective {
 
   /** Writes the bound value to the clipboard and briefly shows the confirmation. */
   copy(): void {
-    from(navigator.clipboard.writeText(this.value()))
+    const text = this.value();
+    defer(() => from(navigator.clipboard.writeText(text)))
       .pipe(
+        map((): Result.Result<string, unknown> => Result.succeed(text)),
+        catchError(
+          (cause: unknown): Observable<Result.Result<string, unknown>> => of(Result.fail(cause)),
+        ),
         takeUntilDestroyed(this.destroyRef),
-        catchError(() => EMPTY),
       )
-      .subscribe(() => {
-        this.copiedState.set(true);
-        clearTimeout(this.resetTimer);
-        this.resetTimer = setTimeout(() => this.copiedState.set(false), environment.ui.copiedReset);
-      });
+      .subscribe((result) => this.handleCopy(result));
+  }
+
+  /**
+   * Shows the confirmation or reports the failure for a clipboard write result.
+   * @param result Outcome of writing the text to the clipboard.
+   */
+  private handleCopy(result: Result.Result<string, unknown>): void {
+    Result.match(result, {
+      onSuccess: (text) => this.confirmCopied(text),
+      onFailure: () => this.copyFailed.emit(),
+    });
+  }
+
+  /**
+   * Marks the text as copied and starts the reset timer.
+   * @param text Text written to the clipboard.
+   */
+  private confirmCopied(text: string): void {
+    this.copiedState.set(true);
+    this.copySucceeded.emit(text);
+    clearTimeout(this.resetTimer);
+    this.resetTimer = setTimeout(() => this.copiedState.set(false), environment.ui.copiedReset);
   }
 
   /** Clears the pending confirmation timer when the host is destroyed. */

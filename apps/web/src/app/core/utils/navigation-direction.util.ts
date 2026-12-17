@@ -1,7 +1,6 @@
 import type { ActivatedRouteSnapshot } from '@angular/router';
 import * as Match from 'effect/Match';
 import type { Flow } from '../types/flow.type';
-import type { NavDirection } from '../types/nav-direction.type';
 
 /** Ordered step names for each transfer flow. */
 const STEP_ORDER: Record<Flow, readonly string[]> = {
@@ -57,21 +56,9 @@ const routeStep = (snapshot: ActivatedRouteSnapshot): RouteStep | null => {
 };
 
 /**
- * Tells whether a transition moves back within the same flow.
- * @param from Step the transition leaves.
- * @param to Step the transition enters.
- * @returns True when both steps share a flow and the target is earlier.
+ * Reads the transfer flow a snapshot points at.
+ * @param snapshot Snapshot to resolve.
+ * @returns The flow, or undefined when the snapshot is not inside a flow.
  */
-const isBackward = (from: RouteStep | null, to: RouteStep | null): boolean =>
-  from !== null && to !== null && from.flow === to.flow && to.step < from.step;
-
-/**
- * Derives the animation direction between two snapshots.
- * @param from Snapshot the transition leaves.
- * @param to Snapshot the transition enters.
- * @returns Backward when the target step precedes the source within a flow.
- */
-export const navDirection = (
-  from: ActivatedRouteSnapshot,
-  to: ActivatedRouteSnapshot,
-): NavDirection => (isBackward(routeStep(from), routeStep(to)) ? 'backward' : 'forward');
+export const flowOfSnapshot = (snapshot: ActivatedRouteSnapshot): Flow | undefined =>
+  routeStep(snapshot)?.flow;

@@ -14,18 +14,7 @@ import { applicationConfigFeature } from '../../../store/application-config/appl
   providers: [provideIcons({ lucideMoon, lucideSun })],
   host: { class: 'flex' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <button
-      type="button"
-      hlmBtn
-      variant="ghost"
-      size="sm"
-      [attr.aria-label]="label()"
-      (click)="toggle()"
-    >
-      <ng-icon [name]="icon()" size="16px" />
-    </button>
-  `,
+  templateUrl: './theme-toggle.component.html',
 })
 export class ThemeToggleComponent {
   /** Global store. */

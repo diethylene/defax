@@ -1,0 +1,42 @@
+<header class="sticky top-0 z-50 w-full border-b backdrop-blur-sm">
+  <div class="mx-auto flex h-13 w-full max-w-300 items-center gap-3 px-4 sm:h-14 sm:px-6">
+    @let target = logo();
+    @let signal = badge();
+    <a
+      class="flex items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      [routerLink]="target.route"
+      href="/send"
+      [attr.aria-label]="target.label"
+    >
+      <span
+        class="flex size-6 items-center justify-center rounded-md bg-foreground text-background"
+      >
+        <ng-icon name="lucideArrowLeftRight" size="16px" />
+      </span>
+      <span class="font-semibold">DeFax</span>
+    </a>
+
+    <div class="ml-auto flex items-center gap-2">
+      <span class="hidden sm:inline-flex">
+        <app-tone-badge [tone]="signal.tone" [dot]="true" [pulse]="signal.pulse">
+          <span class="tabular-nums">{{ signal.label }}</span>
+        </app-tone-badge>
+      </span>
+      <a
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        class="text-muted-foreground"
+        routerLink="/help"
+        href="/help"
+        routerLinkActive="text-foreground!"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        <ng-icon name="lucideHelpCircle" size="16px" />
+        <span class="sr-only">Help</span>
+      </a>
+      <app-theme-toggle />
+    </div>
+  </div>
+</header>
