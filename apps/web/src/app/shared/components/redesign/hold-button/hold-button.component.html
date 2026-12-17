@@ -4,8 +4,9 @@
   hlmBtn
   size="lg"
   class="relative isolate min-w-48 w-full overflow-hidden max-sm:h-11 max-sm:text-[15px]"
-  [disabled]="disabled()"
+  [disabled]="blocked()"
   [attr.aria-label]="ariaLabel()"
+  [attr.aria-busy]="pending() ? 'true' : null"
 >
   <span
     aria-hidden="true"
@@ -20,7 +21,10 @@
     [attr.data-complete]="store.completed() ? 'true' : null"
   >
     <span>{{ displayLabel() }}</span>
-    @if (!armed()) {
+    @if (showSpinner()) {
+      <hlm-spinner />
+    }
+    @if (showShortcut()) {
       <app-shortcut-kbd [keys]="keys()" />
     }
   </span>

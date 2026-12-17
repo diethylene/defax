@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { outputToObservable, takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmSpinner } from '@spartan-ng/helm/spinner';
 import * as Match from 'effect/Match';
 import { filter, fromEvent, map, merge, share, switchMap, takeUntil, tap, timer } from 'rxjs';
 import { ConfirmPressDirective } from '../../../directives/confirm-press.directive';
@@ -38,7 +39,7 @@ const isHoldKey = (key: string): boolean => HOLD_KEYS.has(key);
 /** Primary button that fills while held and emits when the hold completes. */
 @Component({
   selector: 'app-hold-button',
-  imports: [HlmButton, ShortcutKbdComponent],
+  imports: [HlmButton, HlmSpinner, ShortcutKbdComponent],
   providers: [HoldButtonStore],
   hostDirectives: [ConfirmPressDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +56,8 @@ export class HoldButtonComponent {
   readonly keys = input<readonly string[]>(['Enter']);
   /** Whether the button ignores input. */
   readonly disabled = input(false);
+  /** Whether the button waits for something before the hold can start, showing a spinner and blocking the hold. */
+  readonly pending = input(false);
   /** Emits when the hold completes or the assistive confirmation succeeds. */
   readonly held = output<void>();
 
@@ -73,6 +76,12 @@ export class HoldButtonComponent {
 
   /** Whether the assistive fallback is armed for a second activation. */
   protected readonly armed = this.confirmPress.armed;
+  /** Whether the button ignores input or waits before the hold can start. */
+  protected readonly blocked = computed(() => this.disabled() || this.pending());
+  /** Whether the pending spinner shows in place of the shortcut keys. */
+  protected readonly showSpinner = computed(() => !this.armed() && this.pending());
+  /** Whether the shortcut keys show beside the label. */
+  protected readonly showShortcut = computed(() => !this.armed() && !this.pending());
   /** Button text for the current confirmation state. */
   protected readonly displayLabel = computed(() =>
     this.armed() ? 'Press Again to Confirm' : this.label(),
@@ -96,11 +105,11 @@ export class HoldButtonComponent {
   constructor() {
     const host = this.host.nativeElement;
     const pointerStart$ = fromEvent<PointerEvent>(host, 'pointerdown').pipe(
-      filter((event) => event.button === 0 && !this.disabled()),
+      filter((event) => event.button === 0 && !this.blocked()),
       map(() => ({ kind: 'start' }) as const),
     );
     const keyStart$ = fromEvent<KeyboardEvent>(host, 'keydown').pipe(
-      filter((event) => isHoldKey(event.key) && !event.repeat && !this.disabled()),
+      filter((event) => isHoldKey(event.key) && !event.repeat && !this.blocked()),
       tap((event) => event.preventDefault()),
       map(() => ({ kind: 'start' }) as const),
     );
@@ -108,8 +117,8 @@ export class HoldButtonComponent {
       filter(() => !this.store.completed()),
       share(),
     );
-    const disabled$ = toObservable(this.disabled).pipe(
-      filter((disabled) => disabled),
+    const disabled$ = toObservable(this.blocked).pipe(
+      filter((blocked) => blocked),
       map(() => ({ kind: 'release' }) as const),
     );
     const release$ = merge(
@@ -149,7 +158,7 @@ export class HoldButtonComponent {
     fromEvent<MouseEvent>(host, 'click')
       .pipe(
         filter((event) => event.detail === 0),
-        filter(() => !this.disabled()),
+        filter(() => !this.blocked()),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.confirmPress.press());

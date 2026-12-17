@@ -28,7 +28,7 @@
       #holdButton
       label="Hold to Accept"
       [keys]="acceptKeys"
-      [disabled]="!fingerprintReady()"
+      [pending]="!fingerprintReady()"
       (held)="accept()"
     />
   </div>
@@ -39,7 +39,7 @@
     <app-hold-button
       label="Hold to Accept"
       [keys]="acceptKeys"
-      [disabled]="!fingerprintReady()"
+      [pending]="!fingerprintReady()"
       (held)="accept()"
     />
   </div>
