@@ -6,6 +6,7 @@ import type { ReceiveCode } from '@web/core/utils/passcode.util';
 import { firstValueFrom, timeout } from 'rxjs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BroadcastChannelTransport } from './broadcast-channel-transport.service';
+import { HandshakeCryptoService } from './handshake-crypto.service';
 import { HandshakeEventsService } from './handshake-events.service';
 import { ObservedHandshakeService } from './observed-handshake.service';
 import { SignalTransport } from './signal-transport.service';
@@ -38,6 +39,7 @@ const createSignaling = (transport: SignalTransport): SignalingService => {
     providers: [
       { provide: SignalTransport, useValue: transport },
       { provide: ObservedHandshakeService, useClass: ObservedHandshakeService },
+      { provide: HandshakeCryptoService, useClass: HandshakeCryptoService },
       { provide: HandshakeEventsService, useClass: HandshakeEventsService },
       { provide: SignalingService, useClass: SignalingService },
     ],

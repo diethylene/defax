@@ -22,8 +22,8 @@ const runHandshakePair = async (
 }> => {
   const initiatorTransport = transport();
   const responderTransport = transport();
-  const initiator = new HandshakeService();
-  const responder = new HandshakeService();
+  const initiator = TestBed.runInInjectionContext(() => new HandshakeService());
+  const responder = TestBed.runInInjectionContext(() => new HandshakeService());
 
   const { roomId, sid } = await firstValueFrom(initiatorTransport.createRoom());
   const [initiatorResult, responderResult] = await Promise.all([
