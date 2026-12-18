@@ -11,7 +11,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClipboard, lucideShieldCheck } from '@ng-icons/lucide';
 import { Store } from '@ngrx/store';
-import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlert, HlmAlertDescription, HlmAlertTitle } from '@spartan-ng/helm/alert';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -20,6 +19,7 @@ import { parseReceiveCode, type ReceiveCode } from '@web/core/utils/passcode.uti
 import { PageHeadingComponent } from '@web/shared/components/page-heading/page-heading.component';
 import { ShortcutKbdComponent } from '@web/shared/components/shortcut-kbd/shortcut-kbd.component';
 import { BottomBarActionsDirective } from '@web/shared/directives/bottom-bar-actions.directive';
+import { ToastService } from '@web/shared/services/toast.service';
 import type { ClipboardReadError } from '@web/shared/types/clipboard-read-error.type';
 import { canReadClipboardText, clipboardText } from '@web/shared/utils/clipboard-text.util';
 import { mediaQuery } from '@web/shared/utils/media-query.util';
@@ -66,6 +66,8 @@ export class ReceiveIdleComponent {
   private readonly document = inject(DOCUMENT);
   /** Tears down the paste subscription with the page. */
   private readonly destroyRef = inject(DestroyRef);
+  /** Service showing toast notifications. */
+  private readonly toast = inject(ToastService);
   /** Clipboard API, or undefined when unavailable. */
   private readonly clipboard = this.document.defaultView?.navigator.clipboard;
   /** Whether the browser can read text from the clipboard. */
@@ -144,7 +146,7 @@ export class ReceiveIdleComponent {
   private handleClipboardResult(result: Result.Result<string, ClipboardReadError>): void {
     Result.match(result, {
       onSuccess: (text) => this.fillPastedText(text),
-      onFailure: (error) => toast.error(PASTE_ERROR_COPY[error._tag]),
+      onFailure: (error) => this.toast.error(PASTE_ERROR_COPY[error._tag]),
     });
   }
 
@@ -155,7 +157,7 @@ export class ReceiveIdleComponent {
   private fillPastedText(text: string): void {
     Option.match(parseReceiveCode(text), {
       onSome: (code) => this.codeForm()?.fill(fieldsFromCode(code)),
-      onNone: () => toast.error(PASTE_ERROR_COPY.ClipboardEmpty),
+      onNone: () => this.toast.error(PASTE_ERROR_COPY.ClipboardEmpty),
     });
   }
 }

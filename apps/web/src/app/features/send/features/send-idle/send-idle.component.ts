@@ -9,7 +9,6 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClipboard } from '@ng-icons/lucide';
 import { Store } from '@ngrx/store';
-import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard } from '@spartan-ng/helm/card';
 import type { DropzoneResult } from '@web/shared/components/dropzone/dropzone.interface';
@@ -20,6 +19,7 @@ import { ShortcutKbdComponent } from '@web/shared/components/shortcut-kbd/shortc
 import type { StepItem } from '@web/shared/components/step-list/step-item.interface';
 import { StepListComponent } from '@web/shared/components/step-list/step-list.component';
 import { ShortcutDirective } from '@web/shared/directives/shortcut.directive';
+import { ToastService } from '@web/shared/services/toast.service';
 import type { ClipboardReadError } from '@web/shared/types/clipboard-read-error.type';
 import { SendActions } from '@web/store/send/send.actions';
 import * as Match from 'effect/Match';
@@ -87,6 +87,8 @@ const rejectionCopyOf = (result: DropzoneResult): string | undefined => {
 export class SendIdleComponent {
   /** Global store. */
   private readonly store = inject(Store);
+  /** Service showing toast notifications. */
+  private readonly toast = inject(ToastService);
   /** Drop surface whose dropzone reads images from the clipboard. */
   private readonly fileDrop = viewChild(FileDropComponent);
   /** Inline copy shown after a selection with no accepted file. */
@@ -145,7 +147,7 @@ export class SendIdleComponent {
    * @param error Why the clipboard read failed.
    */
   protected onPasteFailed(error: ClipboardReadError): void {
-    toast.error(pasteErrorCopy[error._tag]);
+    this.toast.error(pasteErrorCopy[error._tag]);
   }
 
   /** Opens the file picker from the Choose File button or its shortcut. */

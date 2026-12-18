@@ -1,7 +1,6 @@
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { type Action, Store } from '@ngrx/store';
-import { toast } from '@spartan-ng/brain/sonner';
 import { HashProgressToastComponent } from '@web/core/components/hash-progress-toast/hash-progress-toast.component';
 import * as Match from 'effect/Match';
 import * as Option from 'effect/Option';
@@ -32,6 +31,7 @@ import {
   transferEventActionFor,
 } from '../../core/utils/transfer-event-action.util';
 import { timeTransferEvents } from '../../core/utils/transfer-event-time.util';
+import { ToastService } from '../../shared/services/toast.service';
 import type { FileHashEvent } from '../../shared/utils/hash-protocol.interface';
 import { SendActions } from './send.actions';
 import {
@@ -172,7 +172,7 @@ export const sendDisconnect$ = createEffect(
 
 /** Resets the send when the receiver cancels. */
 export const sendPeerDisconnected$ = createEffect(
-  (signaling = inject(SignalingService)) =>
+  (signaling = inject(SignalingService), toast = inject(ToastService)) =>
     signaling.peerDisconnected$.pipe(
       filter((notice) => notice.cancelledBy === 'receiver'),
       tap(() => toast.warning('The receiver canceled the transfer.')),
@@ -266,7 +266,7 @@ const HASH_PROGRESS_TOAST_ID = 'file-hash-progress';
 
 /** Shows, updates and clears the file hash toast as the send hash status changes. */
 export const sendHashToast$ = createEffect(
-  (store = inject(Store)) =>
+  (store = inject(Store), toast = inject(ToastService)) =>
     store.select(selectSendStatus).pipe(
       withLatestFrom(store.select(selectSendFileName)),
       map(([status, fileName]) => ({ hash: hashOf(status), fileName })),

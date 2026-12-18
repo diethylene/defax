@@ -1,7 +1,6 @@
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { type Action, Store } from '@ngrx/store';
-import { toast } from '@spartan-ng/brain/sonner';
 import { createRouteToPhaseEffect } from '@web/core/effects/route-to-phase.effect';
 import { createTransferSamplingEffect } from '@web/core/effects/transfer-sampling.effect';
 import { IdentityService } from '@web/core/services/identity.service';
@@ -12,6 +11,7 @@ import {
   transferEventActionFor,
 } from '@web/core/utils/transfer-event-action.util';
 import { timeTransferEvents } from '@web/core/utils/transfer-event-time.util';
+import { ToastService } from '@web/shared/services/toast.service';
 import * as Match from 'effect/Match';
 import {
   catchError,
@@ -120,7 +120,7 @@ export const disconnect$ = createEffect(
 
 /** Resets the receive when the sender cancels. */
 export const peerDisconnected$ = createEffect(
-  (signaling = inject(SignalingService)) =>
+  (signaling = inject(SignalingService), toast = inject(ToastService)) =>
     signaling.peerDisconnected$.pipe(
       filter((notice) => notice.cancelledBy === 'sender'),
       tap(() => toast.warning('The sender canceled the transfer.')),
