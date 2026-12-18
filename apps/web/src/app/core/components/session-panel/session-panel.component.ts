@@ -11,12 +11,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown, lucideChevronUp } from '@ng-icons/lucide';
+import { lucideChevronUp } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import type { SessionColumnView } from '@web/core/interfaces/session-column-view.interface';
 import { StatusDotComponent } from '@web/shared/components/status-dot/status-dot.component';
 import { BottomBarActionsService } from '@web/shared/services/bottom-bar-actions.service';
+import { SessionDrawerComponent } from '../session-drawer/session-drawer.component';
 import { SideColumnComponent } from '../side-column/side-column.component';
 
 /** Shows the side column as cards on desktop and as a bottom bar with a drawer on phones. */
@@ -26,11 +26,12 @@ import { SideColumnComponent } from '../side-column/side-column.component';
     NgTemplateOutlet,
     NgIcon,
     HlmButtonImports,
-    HlmDrawerImports,
     SideColumnComponent,
     StatusDotComponent,
+    // The class, not a barrel: @defer only splits off a directly imported class.
+    SessionDrawerComponent,
   ],
-  providers: [provideIcons({ lucideChevronDown, lucideChevronUp })],
+  providers: [provideIcons({ lucideChevronUp })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   templateUrl: './session-panel.component.html',

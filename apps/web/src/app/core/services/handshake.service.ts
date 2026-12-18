@@ -1,34 +1,14 @@
-import { Injectable } from '@angular/core';
-import { decodeBase64Url, encodeBase64Url } from '@contract/signal/base64url.util';
+import { Injectable, injectAsync } from '@angular/core';
+import { encodeBase64Url } from '@contract/signal/base64url.util';
 import type { RoomId } from '@contract/signal/room-id.model';
 import { type Sid, sidToBytes } from '@contract/signal/sid.model';
-import { utf8ToBytes } from '@noble/hashes/utils.js';
-import {
-  combineLatest,
-  defer,
-  filter,
-  from,
-  map,
-  type Observable,
-  switchMap,
-  take,
-  tap,
-} from 'rxjs';
-import {
-  deriveGeneratorString,
-  derivePublicKey,
-  deriveSharedSecret,
-  isValidPublicKey,
-  mapToGroup,
-  secretFromBytes,
-} from '../../shared/utils/cpace.util';
-import { deriveIsk } from '../../shared/utils/isk.util';
-import { CPACE_CI } from '../constants/cpace-ci.constant';
+import { combineLatest, defer, filter, from, map, type Observable, switchMap, take } from 'rxjs';
 import type { HandshakeResult, InitiatorSession } from '../interfaces/handshake.interface';
+import type { HandshakeKeyPair } from '../interfaces/handshake-key-pair.interface';
 import type { ReceiveCode } from '../utils/passcode.util';
-import { normalizePassword } from '../utils/password.util';
 import { deriveSessionKeys } from '../utils/session-keys.util';
 import type { SignalMessage } from '../utils/signal-message.util';
+import type { HandshakeCryptoService } from './handshake-crypto.service';
 import type { SignalTransport } from './signal-transport.service';
 
 /** PAKE message carrying the sender's public key. */
@@ -40,6 +20,11 @@ type PeerJoinedMessage = Extract<SignalMessage, { type: 'peer-joined' }>;
 /** Runs the CPace handshake and derives the signalling key. */
 @Injectable({ providedIn: 'root' })
 export class HandshakeService {
+  /** Loads the CPace math when a handshake starts. */
+  private readonly crypto = injectAsync(() =>
+    import('./handshake-crypto.service').then((m) => m.HandshakeCryptoService),
+  );
+
   /**
    * Waits for a peer and completes the handshake as the initiator.
    * @param transport Transport carrying the handshake messages.
@@ -51,14 +36,18 @@ export class HandshakeService {
     session: InitiatorSession,
   ): Observable<HandshakeResult> {
     const { roomId, sid, password } = session;
-    const { secret, publicKey } = this.deriveKeyPair(sid, password);
 
-    return this.peerJoined(transport).pipe(
-      tap(() => transport.send({ type: 'pake', y: encodeBase64Url(publicKey) })),
-      switchMap(() => this.peerKey(transport)),
-      switchMap((peerPublicKey) =>
-        this.finish(secret, publicKey, peerPublicKey, sid, roomId, true),
-      ),
+    return combineLatest([this.peerJoined(transport), from(this.crypto())]).pipe(
+      switchMap(([, crypto]) => {
+        const keyPair = crypto.deriveKeyPair(sid, password);
+        transport.send({ type: 'pake', y: encodeBase64Url(keyPair.publicKey) });
+        return this.peerPake(transport).pipe(
+          map((value) => crypto.decodePeerKey(value)),
+          switchMap((peerPublicKey) =>
+            this.finish(crypto, keyPair, peerPublicKey, sid, roomId, true),
+          ),
+        );
+      }),
     );
   }
 
@@ -71,42 +60,18 @@ export class HandshakeService {
   runAsResponder(transport: SignalTransport, code: ReceiveCode): Observable<HandshakeResult> {
     const { roomId, password } = code;
 
-    return combineLatest([this.peerKey(transport), defer(() => transport.joinRoom(roomId))]).pipe(
-      switchMap(([peerPublicKey, sid]) => {
-        const { secret, publicKey } = this.deriveKeyPair(sid, password);
-        transport.send({ type: 'pake', y: encodeBase64Url(publicKey) });
-        return this.finish(secret, publicKey, peerPublicKey, sid, roomId, false);
+    return combineLatest([
+      this.peerPake(transport),
+      defer(() => transport.joinRoom(roomId)),
+      from(this.crypto()),
+    ]).pipe(
+      switchMap(([peerPake, sid, crypto]) => {
+        const peerPublicKey = crypto.decodePeerKey(peerPake);
+        const keyPair = crypto.deriveKeyPair(sid, password);
+        transport.send({ type: 'pake', y: encodeBase64Url(keyPair.publicKey) });
+        return this.finish(crypto, keyPair, peerPublicKey, sid, roomId, false);
       }),
     );
-  }
-
-  /**
-   * Derives the CPace secret and public key for a session.
-   * @param sid Session id both peers share.
-   * @param password Password both peers share.
-   * @returns The secret scalar and the public key.
-   */
-  private deriveKeyPair(sid: Sid, password: string): { secret: bigint; publicKey: Uint8Array } {
-    const generator = mapToGroup(
-      deriveGeneratorString(sidToBytes(sid), utf8ToBytes(normalizePassword(password)), {
-        ci: CPACE_CI,
-      }),
-    );
-    const secret = this.generateSecret();
-    return { secret, publicKey: derivePublicKey(secret, generator) };
-  }
-
-  /**
-   * Draws a random CPace secret and zeroes its buffer.
-   * @returns The secret scalar.
-   */
-  private generateSecret(): bigint {
-    const bytes = crypto.getRandomValues(new Uint8Array(32));
-    try {
-      return secretFromBytes(bytes);
-    } finally {
-      bytes.fill(0);
-    }
   }
 
   /**
@@ -122,35 +87,22 @@ export class HandshakeService {
   }
 
   /**
-   * Waits for the peer's PAKE message and decodes its public key.
+   * Waits for the peer's PAKE message.
    * @param transport Transport carrying the handshake messages.
-   * @returns Observable of the peer's public key.
+   * @returns Observable of the peer's base64url public key.
    */
-  private peerKey(transport: SignalTransport): Observable<Uint8Array> {
+  private peerPake(transport: SignalTransport): Observable<string> {
     return transport.messages$.pipe(
       filter((message): message is PakeMessage => message.type === 'pake'),
-      map((message) => this.decodePeerKey(message.y)),
+      map((message) => message.y),
       take(1),
     );
   }
 
   /**
-   * Decodes a peer public key and rejects one outside the group.
-   * @param value Base64url encoded public key.
-   * @returns The decoded public key.
-   */
-  private decodePeerKey(value: string): Uint8Array {
-    const key = decodeBase64Url(value);
-    if (!isValidPublicKey(key)) {
-      throw new Error('invalid peer public key');
-    }
-    return key;
-  }
-
-  /**
-   * Derives the shared secret, ISK, and session keys.
-   * @param secret Own CPace secret.
-   * @param ownPublicKey Own public key.
+   * Derives the implicit session key, and the session keys from it.
+   * @param crypto Loaded CPace math service.
+   * @param keyPair Own CPace secret and public key.
    * @param peerPublicKey Peer public key.
    * @param sid Session id both peers share.
    * @param roomId Room the handshake ran in.
@@ -158,19 +110,15 @@ export class HandshakeService {
    * @returns Observable of the signalling key, sas, and room id.
    */
   private finish(
-    secret: bigint,
-    ownPublicKey: Uint8Array,
+    crypto: HandshakeCryptoService,
+    keyPair: HandshakeKeyPair,
     peerPublicKey: Uint8Array,
     sid: Sid,
     roomId: RoomId,
     ownIsInitiator: boolean,
   ): Observable<HandshakeResult> {
-    const sharedSecret = deriveSharedSecret(secret, peerPublicKey, ownPublicKey);
-    const yInitiator = ownIsInitiator ? ownPublicKey : peerPublicKey;
-    const yResponder = ownIsInitiator ? peerPublicKey : ownPublicKey;
     const sidBytes = sidToBytes(sid);
-    const isk = deriveIsk(sidBytes, sharedSecret, yInitiator, yResponder);
-    sharedSecret.fill(0);
+    const isk = crypto.deriveIsk(keyPair, peerPublicKey, sid, ownIsInitiator);
 
     // Noble types widen to ArrayBufferLike; WebCrypto requires ArrayBuffer.
     return from(deriveSessionKeys(isk as Uint8Array<ArrayBuffer>, sidBytes)).pipe(

@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCopy, lucideFile, lucideShare } from '@ng-icons/lucide';
 import { Store } from '@ngrx/store';
-import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSeparator } from '@spartan-ng/helm/separator';
@@ -23,6 +22,7 @@ import { ShortcutDirective } from '@web/shared/directives/shortcut.directive';
 import { DurationPipe } from '@web/shared/pipes/duration.pipe';
 import { FileSizePipe } from '@web/shared/pipes/file-size.pipe';
 import { FileTypePipe } from '@web/shared/pipes/file-type.pipe';
+import { ToastService } from '@web/shared/services/toast.service';
 import { formatFileSize } from '@web/shared/utils/format-file-size.util';
 import { canShareText, type ShareError, shareText } from '@web/shared/utils/share-text.util';
 import { withElapsed } from '@web/shared/utils/with-elapsed.util';
@@ -93,6 +93,8 @@ export class SendCodeComponent {
   private readonly router = inject(Router);
   /** Tear-down scope cancelling the share stream. */
   private readonly destroyRef = inject(DestroyRef);
+  /** Service showing toast notifications. */
+  private readonly toast = inject(ToastService);
   /** Code, file and checksum the waiting screen shows. */
   protected readonly sendCode = this.store.selectSignal(selectSendCode);
   /** Code shared and copied, empty until the room exists. */
@@ -154,12 +156,12 @@ export class SendCodeComponent {
    * @param code Text written to the clipboard.
    */
   protected onCopied(code: string): void {
-    toast.success('Code Copied', { description: code });
+    this.toast.success('Code Copied', { description: code });
   }
 
   /** Shows the copy failure toast. */
   protected onCopyFailed(): void {
-    toast.error('Copy Failed');
+    this.toast.error('Copy Failed');
   }
 
   /** Opens the share sheet with the current code. */
@@ -187,7 +189,7 @@ export class SendCodeComponent {
   private showShareFailure(error: ShareError): void {
     Match.value(error).pipe(
       Match.tag('ShareDismissed', () => undefined),
-      Match.tag('ShareFailed', () => toast.error('Share Failed')),
+      Match.tag('ShareFailed', () => this.toast.error('Share Failed')),
       Match.exhaustive,
     );
   }

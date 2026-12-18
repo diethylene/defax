@@ -1,21 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import {
-  computed,
-  Directive,
-  ElementRef,
-  effect,
-  forwardRef,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
-import {
-  NG_VALIDATORS,
-  NG_VALUE_ACCESSOR,
-  type ValidationErrors,
-  type Validator,
-} from '@angular/forms';
+import { computed, Directive, ElementRef, effect, inject, input, output } from '@angular/core';
 import * as Match from 'effect/Match';
 import * as Result from 'effect/Result';
 import {
@@ -33,7 +17,6 @@ import {
   switchMap,
   takeUntil,
 } from 'rxjs';
-import { AbstractControlValueAccessor } from '../../abstractions/control-value-accessor';
 import type { ClipboardReadError } from '../../types/clipboard-read-error.type';
 import {
   clipboardFailure,
@@ -132,25 +115,13 @@ const dragStateFor = (transfer: DataTransfer | null, accept: readonly string[]):
   return 'unknown';
 };
 
-/** Drag-and-drop file picker that binds to a form control. */
+/** Drag-and-drop file picker. */
 @Directive({
   selector: '[appDropzone]',
   exportAs: 'appDropzone',
-  providers: [
-    DropzoneStore,
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => DropzoneDirective),
-      multi: true,
-    },
-    {
-      provide: NG_VALIDATORS,
-      useExisting: forwardRef(() => DropzoneDirective),
-      multi: true,
-    },
-  ],
+  providers: [DropzoneStore],
 })
-export class DropzoneDirective extends AbstractControlValueAccessor<File[]> implements Validator {
+export class DropzoneDirective {
   /** Store holding the dropzone interaction and files. */
   readonly store = inject(DropzoneStore);
   /** Host element that receives the drag and click events. */
@@ -204,15 +175,11 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   readonly files = this.store.files;
   /** Rejections from the last selection, or null when clean. */
   readonly error = this.store.error;
-  /** Whether the control is disabled. */
+  /** Whether the dropzone is disabled. */
   readonly isDisabled = this.store.disabled;
 
-  /** Disabled state coming from the form control. */
-  private readonly formDisabled = signal(false);
   /** Hidden input used to open the file picker. */
   private readonly fileInput: HTMLInputElement;
-  /** Callback the forms API registers for validator changes. */
-  private onValidatorChange: (() => void) | null = null;
 
   /** Resolved config from the directive inputs. */
   private readonly config = computed(() =>
@@ -233,13 +200,12 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
 
   /** Creates the hidden file input and binds the host events. */
   constructor() {
-    super();
     this.fileInput = this.document.createElement('input');
     this.fileInput.type = 'file';
     this.fileInput.hidden = true;
     this.elementRef.nativeElement.appendChild(this.fileInput);
 
-    effect(() => this.store.setDisabled(this.config().disabled || this.formDisabled()));
+    effect(() => this.store.setDisabled(this.config().disabled));
     effect(() => this.syncAccessibility());
 
     effect((onCleanup) => {
@@ -260,49 +226,6 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
     this.fileInput.remove();
   }
 
-  /**
-   * Writes a form-control value into the store.
-   * @param value Files from the form control.
-   */
-  override writeValue(value: File[] | null): void {
-    super.writeValue(value);
-    this.store.setFiles(value ?? []);
-    this.store.clearError();
-    this.onValidatorChange?.();
-  }
-
-  /**
-   * Applies the form control's disabled state.
-   * @param isDisabled Whether the control is disabled.
-   */
-  override setDisabledState(isDisabled: boolean): void {
-    this.formDisabled.set(isDisabled);
-  }
-
-  /**
-   * Reports the current rejections to the forms API.
-   * @returns Validation errors, or null when clean.
-   */
-  validate(): ValidationErrors | null {
-    const error = this.store.error();
-    if (error === null) return null;
-    if (error.length === 0) return null;
-    return {
-      dropzone: error.map((rejection) => ({
-        name: rejection.file.name,
-        reasons: rejection.reasons,
-      })),
-    };
-  }
-
-  /**
-   * Registers the callback the forms API runs after a change.
-   * @param fn Callback to run.
-   */
-  registerOnValidatorChange(fn: () => void): void {
-    this.onValidatorChange = fn;
-  }
-
   /** Opens the hidden file picker. */
   openPicker(): void {
     if (this.isDisabled()) return;
@@ -318,9 +241,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   /** Clears the selected files. */
   clear(): void {
     this.store.clearFiles();
-    this.commit([]);
     this.filesChange.emit({ accepted: [], rejected: [] });
-    this.onValidatorChange?.();
   }
 
   /** Whether the browser can read images from the clipboard. */
@@ -544,9 +465,7 @@ export class DropzoneDirective extends AbstractControlValueAccessor<File[]> impl
   private process(files: File[], directories: File[]): void {
     const result = evaluateFiles(files, directories, this.store.files(), this.config());
     this.store.applyResult(result);
-    this.commit(result.accepted);
     this.filesChange.emit(result);
-    this.onValidatorChange?.();
   }
 
   /** Mirrors the host's activation role and disabled state to ARIA attributes. */

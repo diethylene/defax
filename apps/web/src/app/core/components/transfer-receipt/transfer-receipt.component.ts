@@ -1,8 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideCopy } from '@ng-icons/lucide';
-import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import type { TransferReceiptView } from '@web/core/interfaces/transfer-receipt-view.interface';
@@ -14,6 +13,7 @@ import { ShortcutKbdComponent } from '@web/shared/components/shortcut-kbd/shortc
 import { BottomBarActionsDirective } from '@web/shared/directives/bottom-bar-actions.directive';
 import { CopyDirective } from '@web/shared/directives/copy.directive';
 import { ShortcutDirective } from '@web/shared/directives/shortcut.directive';
+import { ToastService } from '@web/shared/services/toast.service';
 
 /** Receipt page body shared by the sender and receiver flows. */
 @Component({
@@ -47,6 +47,8 @@ export class TransferReceiptComponent {
   protected readonly restartKeys = ['Enter'] as const;
   /** Plain-text receipt written by the copy buttons. */
   protected readonly text = computed(() => receiptText(this.view(), this.finishedAt()));
+  /** Service showing toast notifications. */
+  private readonly toast = inject(ToastService);
 
   /** Emits the restart request. */
   protected onRestart(): void {
@@ -55,11 +57,11 @@ export class TransferReceiptComponent {
 
   /** Shows the receipt copied toast. */
   protected onCopied(): void {
-    toast.success('Receipt Copied');
+    this.toast.success('Receipt Copied');
   }
 
   /** Shows the receipt copy failure toast. */
   protected onCopyFailed(): void {
-    toast.error("Couldn't Copy the Receipt");
+    this.toast.error("Couldn't Copy the Receipt");
   }
 }
